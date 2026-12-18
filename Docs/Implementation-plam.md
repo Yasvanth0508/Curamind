@@ -521,17 +521,19 @@ Python, Pydantic, JSON.
 
 **Query Processing (`query_processor.py`)**
 
-- Accept natural-language clinical query and validated structured patient JSON (from Phase 9).
+- Accept natural-language clinical query alongside patient JSON file path, JSON string, decoded `dict`, `LoadedPatientInput`, or already-processed `StructuredPatientContext` (avoiding re-processing already-processed contexts).
+- Route raw patient inputs through `PatientInputLoader` (preserving `raw_json` and `original_dict` locally) and optional `PatientContextProcessor` before invoking Gemini.
 - Clean and normalize the original clinical query while preserving it verbatim.
 - Coordinate patient-aware query generation and validate outputs with Pydantic.
-- Manage temporary per-query storage (local per-query JSON file or in-memory store keyed by `query_id`, e.g., `QUERY_001`) without persisting generated retrieval queries permanently in PostgreSQL.
-- Delete temporary query files after all retrieval operations complete, including during error handling.
+- Manage temporary per-query storage (`TemporaryQueryStore`: local per-query JSON file or in-memory store keyed by `query_id`, e.g., `QUERY_001`) without persisting generated retrieval queries permanently in PostgreSQL.
+- Delete temporary query files after all retrieval operations complete, including during error handling (`retrieval_session`).
 
 **Patient Context Selection & Patient-Aware Query Generation (`patient_aware_query_generator.py`)**
 
-- Send the clinical query and relevant structured patient context to the configurable Gemini LLM (`gemini-2.5-flash-lite` default).
+- Strip direct patient identifiers (`patient_id`, `demographics.name`, and PII keys via `sanitize_patient_context_for_llm`) before transmitting context to Gemini, and never log patient-identifying data or complete patient payloads.
+- Send the clinical query and sanitized clinical context (including calculated BMI when present and missing-category/field indicators) to the configurable Gemini LLM (`gemini-3.1-flash-lite` default).
 - Classify the clinical intent.
-- Select only patient attributes relevant to the query (excluding irrelevant attributes, handling missing attributes, and never inventing patient attributes).
+- Select only patient attributes relevant to the query (excluding irrelevant attributes, never treating missing information as a negative clinical finding, and never inventing patient attributes — enforced via `_verify_selected_attributes_grounded`).
 - Generate three retrieval-specific representations without generating diagnosis/treatment recommendations or unrestricted executable Cypher:
   - **BM25 Query:** `{"keywords": [...]}` containing relevant medical keywords, clinical terms, and important phrases.
   - **Semantic Query:** Patient-aware natural-language query preserving the original clinical question and incorporating relevant patient context.
