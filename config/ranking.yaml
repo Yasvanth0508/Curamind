@@ -1,0 +1,36 @@
+# ==============================================================================
+# CuraMind Evidence Deduplication and Patient-Aware Ranking Configuration
+# ==============================================================================
+
+deduplication:
+  exact_match_key: "chunk_id"
+  preserve_all_methods: true
+  near_duplicate:
+    enabled: true
+    similarity_metric: "cosine"
+    similarity_threshold: 0.90
+    keep_highest_score: true
+
+ranking:
+  score_range:
+    min: 0.0
+    max: 1.0
+  normalization_method: "min_max"
+  weights:
+    query_relevance: 0.30
+    patient_relevance: 0.30
+    graph_relevance: 0.15
+    evidence_quality: 0.15
+    evidence_recency: 0.10
+
+  evidence_quality_scores:
+    "Clinical Guideline": 1.00
+    "Systematic Review": 0.95
+    "RCT": 0.85
+    "Original Research": 0.75
+    "Clinical Trial": 0.65
+
+  recency:
+    reference_year: 2026
+    max_age_years: 15
+    min_score: 0.10

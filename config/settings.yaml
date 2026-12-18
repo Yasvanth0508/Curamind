@@ -47,9 +47,22 @@ storage:
 
 embedding:
   model_family: "BioBERT-based Sentence-Transformers"
+  model_name: "pritamdeka/S-PubMedBert-MS-MARCO"
   dimension: 768
   distance_metric: "cosine"
   normalize_embeddings: true
+  batch_size: 32
+  device: "auto"
+
+llm:
+  provider: "google_gemini"
+  model: "gemini-2.5-flash-lite"
+  model_env: "GEMINI_MODEL"
+  api_key_env: "GEMINI_API_KEY"
+  temperature: 0.1
+  max_output_tokens: 1024
+  structured_output: true
+  timeout_seconds: 30
 
 contracts:
   document_id_prefix: "CAD_DOC_"

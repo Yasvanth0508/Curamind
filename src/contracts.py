@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Annotated, Any, TypeVar
 from uuid import UUID, uuid4
 
+import yaml
+
 from pydantic import (
     AliasChoices,
     BaseModel,
@@ -74,6 +76,30 @@ class DataExchangeError(CuraMindError):
 
 class StorageAlignmentError(CuraMindError):
     """Raised when data fails PostgreSQL, pgvector, BM25, or Neo4j alignment checks."""
+
+
+class ConfigurationError(CuraMindError):
+    """Raised when configuration files or environment variables are missing or invalid."""
+
+
+class DatabaseConnectionError(CuraMindError):
+    """Raised when PostgreSQL or Neo4j connection setup fails."""
+
+
+class LLMServiceError(CuraMindError):
+    """Raised when Gemini LLM requests or structured output parsing fail."""
+
+
+class RetrievalError(CuraMindError):
+    """Raised when BM25, semantic, or knowledge graph retrieval fails."""
+
+
+class RankingError(CuraMindError):
+    """Raised when evidence deduplication or weighted ranking fails."""
+
+
+class ExportError(CuraMindError):
+    """Raised when exporting ranked clinical evidence fails."""
 
 
 # ---------------------------------------------------------------------------
@@ -624,3 +650,92 @@ def write_jsonl_models(path: Path | str, models: list[BaseModel]) -> Path:
     except OSError as exc:
         raise DataExchangeError(f"Failed to write JSONL file {file_path}: {exc}") from exc
     return file_path
+
+
+# ---------------------------------------------------------------------------
+# Part 2 Configuration Contracts and YAML Loader
+# ---------------------------------------------------------------------------
+
+
+class EmbeddingConfig(ContractBaseModel):
+    """Validated embedding configuration from config/settings.yaml."""
+
+    model_family: str = Field(..., min_length=1)
+    model_name: str = Field(..., min_length=1)
+    dimension: PositiveInt
+    distance_metric: str = Field(..., pattern=r"^(cosine|l2|inner_product)$")
+    normalize_embeddings: bool = True
+    batch_size: PositiveInt = 32
+    device: str = "auto"
+
+
+class LLMConfig(ContractBaseModel):
+    """Validated LLM configuration from config/settings.yaml."""
+
+    provider: str = Field(..., min_length=1)
+    model: str = Field(..., min_length=1)
+    model_env: str = Field(..., min_length=1)
+    api_key_env: str = Field(..., min_length=1)
+    temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+    max_output_tokens: PositiveInt = 1024
+    structured_output: bool = True
+    timeout_seconds: PositiveInt = 30
+
+
+class RetrievalSettingsConfig(ContractBaseModel):
+    """Validated retrieval settings from config/retrieval.yaml."""
+
+    parallel_execution: bool = True
+    default_top_k: PositiveInt = 10
+    methods: list[RetrievalMethod] = Field(..., min_length=1)
+    bm25: dict[str, Any]
+    semantic: dict[str, Any]
+    graph: dict[str, Any]
+
+
+class RankingWeightsConfig(ContractBaseModel):
+    """Validated 5-criteria weights summing to 1.0."""
+
+    query_relevance: NormalizedScore
+    patient_relevance: NormalizedScore
+    graph_relevance: NormalizedScore
+    evidence_quality: NormalizedScore
+    evidence_recency: NormalizedScore
+
+    @model_validator(mode="after")
+    def check_weights_sum(self) -> RankingWeightsConfig:
+        total = (
+            self.query_relevance
+            + self.patient_relevance
+            + self.graph_relevance
+            + self.evidence_quality
+            + self.evidence_recency
+        )
+        if abs(total - 1.0) > 1e-6:
+            raise ValueError(f"Ranking weights must sum to 1.0, got {total:.6f}")
+        return self
+
+
+class RankingSettingsConfig(ContractBaseModel):
+    """Validated ranking & deduplication settings from config/ranking.yaml."""
+
+    score_range: dict[str, float]
+    normalization_method: str = Field(..., min_length=1)
+    weights: RankingWeightsConfig
+    evidence_quality_scores: dict[str, NormalizedScore]
+    recency: dict[str, Any]
+
+
+def load_yaml_config(path: Path | str) -> dict[str, Any]:
+    """Load and parse a YAML configuration file, raising ConfigurationError on failure."""
+    config_path = Path(path)
+    if not config_path.exists():
+        raise ConfigurationError(f"Configuration file not found: {config_path}")
+    try:
+        parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise ConfigurationError(f"Failed to load YAML configuration {config_path}: {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise ConfigurationError(f"Configuration file must contain a YAML mapping: {config_path}")
+    return parsed
+
