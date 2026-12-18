@@ -1,0 +1,49 @@
+# ==============================================================================
+# CuraMind Central Configuration (Phase 1)
+# ==============================================================================
+
+project:
+  name: "CuraMind"
+  description: "Knowledge Graph-Centric Patient-Aware Clinical Evidence Retrieval and Decision Support"
+  domain: "Coronary Artery Disease (CAD)"
+  version: "0.1.0"
+  environment: "development"
+
+paths:
+  data_dir: "data"
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  sample_data_dir: "data/sample"
+  storage_dir: "storage"
+  results_dir: "results"
+  logs_dir: "logs"
+
+database:
+  postgres:
+    host_env: "POSTGRES_HOST"
+    port_env: "POSTGRES_PORT"
+    database_env: "POSTGRES_DB"
+    user_env: "POSTGRES_USER"
+    password_env: "POSTGRES_PASSWORD"
+    url_env: "DATABASE_URL"
+    default_host: "localhost"
+    default_port: 5432
+    default_database: "curamind"
+    vector_extension: "pgvector"
+
+  neo4j:
+    uri_env: "NEO4J_URI"
+    user_env: "NEO4J_USER"
+    password_env: "NEO4J_PASSWORD"
+    database_env: "NEO4J_DATABASE"
+    default_uri: "bolt://localhost:7687"
+    default_database: "neo4j"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+  console_enabled: true
+  file_enabled: true
+  log_dir: "logs"
+  log_file: "curamind.log"

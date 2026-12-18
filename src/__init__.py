@@ -1,0 +1,1 @@
+"""CuraMind source package."""

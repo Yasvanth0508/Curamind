@@ -1,0 +1,51 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables & credentials
+.env
+.env.*
+!.env.example
+
+# Downloaded datasets & intermediate processed files
+data/raw/*
+data/processed/*
+
+# Generated indexes, vector/graph dumps, and model caches
+storage/bm25/*.pkl
+storage/bm25/*.json
+*.pkl
+*.bin
+*.pt
+*.onnx
+models/
+
+# Generated evaluation & export outputs
+results/*
+
+# Execution logs
+logs/
+*.log
+
+# Temporary & OS/IDE files
+*.tmp
+*.temp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

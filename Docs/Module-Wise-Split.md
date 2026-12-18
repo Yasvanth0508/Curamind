@@ -1,0 +1,500 @@
+# CURAMIND – TECHNICAL DESIGN AND IMPLEMENTATION
+## Finalized Module-Wise Architecture
+
+### Module 1: Medical Document Collection
+
+**Objective:** Collection of CAD-related clinical evidence from selected medical sources.
+
+**Document Categories and Sources:**
+
+- **Clinical Practice Guidelines**
+  - Source: ESC Guidelines
+  - Collection: CAD diagnosis, risk assessment, symptoms, treatment recommendations, medications, PCI, CABG, follow-up.
+  - Technology: Python, Requests.
+
+- **Original Clinical Research Papers**
+  - Source: PubMed Central
+  - Collection: Abstracts, methodology, patient population, findings, results, conclusions.
+  - Technology: NCBI E-utilities, BioC API.
+
+- **Systematic Reviews and Meta-Analyses**
+  - Source: Cochrane Library
+  - Collection: Review objectives, included studies, treatment comparisons, pooled results, evidence quality.
+  - Technology: Manual retrieval, Python extraction.
+
+- **Randomized Controlled Trials (RCTs)**
+  - Source: PubMed / PubMed Central
+  - Collection: Study design, patient characteristics, interventions, treatment groups, outcomes, results, adverse events.
+  - Technology: NCBI E-utilities, BioC API.
+
+- **Clinical Trial Records**
+  - Source: ClinicalTrials.gov
+  - Collection: Trial ID, objectives, eligibility criteria, interventions, study design, outcomes, status, posted results.
+  - Technology: ClinicalTrials.gov API v2.
+
+**Implementation Process:**
+1. CAD document identification.
+2. Source selection and retrieval.
+3. Document downloading / API extraction.
+4. Original format preservation.
+5. Document ID assignment.
+6. Metadata and source URL collection.
+7. Raw document storage.
+
+**Output:** CAD clinical documents in PDF, HTML, XML and JSON formats.
+
+---
+
+### Module 2: Document Preprocessing
+
+**Objective:** Conversion of collected documents into structured clinical evidence chunks.
+
+**Technologies:**
+- PDF Extraction – PyMuPDF.
+- HTML Extraction – BeautifulSoup4.
+- XML Extraction – Python ElementTree.
+- JSON Extraction – Python JSON.
+- Text Cleaning – Python, Regular Expressions.
+- Section Identification – Python, heading-based parsing.
+- Chunking – Custom Python chunking pipeline.
+- Tokenization and Token Counting – tiktoken.
+- Metadata Validation – Pydantic.
+
+**Chunking Configuration:**
+
+| Document Category | Chunk Size | Overlap |
+|---|---:|---:|
+| Clinical Practice Guidelines | 500 tokens | 75 tokens |
+| Original Research Papers | 500 tokens | 75 tokens |
+| Systematic Reviews / Meta-Analyses | 500 tokens | 75 tokens |
+| RCT Publications | 450 tokens | 60 tokens |
+| Clinical Trial Records | 250–350 tokens | 0 tokens |
+
+**Implementation Process:**
+1. Document text extraction.
+2. Formatting noise removal.
+3. Document section identification.
+4. Section-aware text chunking.
+5. Token counting and chunk-size validation.
+6. Preservation of clinical recommendations and supporting explanations.
+7. Unique document ID and chunk ID generation.
+8. Metadata association.
+9. Structured chunk record generation.
+
+**Chunk Metadata:**
+- chunk_id
+- document_id
+- title
+- document_type
+- section
+- publication_year
+- source
+- DOI (when available)
+- text
+- chunk_index
+- token_count
+- source_url
+
+**Output:** Cleaned, structured and metadata-enriched clinical evidence chunks.
+
+---
+
+### Module 3: Medical Knowledge Base Construction
+
+**Objective:** Construction of three complementary evidence retrieval resources.
+
+**Technologies:**
+- Relational Database – Supabase PostgreSQL.
+- Vector Storage – pgvector.
+- Embedding Generation – BioBERT-based Sentence-Transformers model.
+- Keyword Retrieval – BM25 using rank_bm25.
+- Knowledge Graph – Neo4j Community Edition.
+- Medical Entity Extraction – ScispaCy.
+- Graph Query Language – Cypher.
+
+**Implementation Process:**
+
+**1. Relational Evidence Storage**
+- Document metadata storage.
+- Chunk text storage.
+- Document ID and chunk ID storage.
+- Source reference storage.
+- Technology: Supabase PostgreSQL.
+
+**2. Vector Knowledge Storage**
+- Clinical chunk embedding generation.
+- Biomedical semantic representation.
+- Embedding storage.
+- Similarity search support.
+- Technology: Sentence-Transformers, pgvector.
+
+**3. BM25 Index Construction**
+- Evidence text tokenization.
+- Searchable text indexing.
+- Keyword-based retrieval preparation.
+- Technology: rank_bm25.
+
+**4. Knowledge Graph Construction**
+- Medical entity extraction.
+- Disease, symptom, medication, treatment and risk factor identification.
+- Clinical relationship extraction using predefined rules and entity patterns.
+- Node and relationship creation.
+- Supporting document and chunk ID linking.
+- Technology: ScispaCy, Python, Neo4j, Cypher.
+
+**Proposed Graph Entities:**
+- Disease
+- Symptom
+- Medication
+- Treatment
+- Risk Factor
+- Diagnostic Test
+- Clinical Outcome
+- Document / Evidence Chunk
+
+**Output:** Supabase PostgreSQL, pgvector index, BM25 index and Neo4j Medical Knowledge Graph.
+
+---
+
+### Module 4: Patient Context Processing
+
+**Objective:** Collection and structuring of patient-specific clinical information.
+
+**Patient Context Categories:**
+
+**1. Demographic Information**
+- Age
+- Sex
+- Height
+- Weight
+- BMI – Automatic calculation
+
+**2. Symptoms**
+- Chest pain
+- Breathlessness
+- Fatigue
+- Dizziness
+- Palpitations
+
+**3. Medical History**
+- Previous CAD
+- Myocardial infarction
+- Heart failure
+- Stroke
+- Hypertension
+- Diabetes
+- High cholesterol
+- Kidney disease
+
+**4. Medication History**
+- Current medications
+- Dosages
+- Allergies
+- Previous treatments
+
+**5. Clinical Measurements**
+- Blood pressure
+- Heart rate
+- Cholesterol
+- Blood glucose
+
+**6. Diagnostic Findings**
+- ECG
+- Echocardiography
+- Coronary angiography
+
+**7. Lifestyle and Risk Factors**
+- Smoking
+- Alcohol use
+- Physical activity
+- Family history of CAD
+
+**Technologies:**
+- Patient Input Interface – React.js.
+- Backend API – FastAPI.
+- Data Validation – Pydantic.
+- Patient Storage – Supabase PostgreSQL.
+- BMI Calculation and Normalization – Python.
+
+**Implementation Process:**
+1. Patient information collection through structured forms.
+2. Input validation.
+3. BMI calculation.
+4. Clinical term and measurement normalization.
+5. Patient context storage.
+6. Missing attribute identification.
+7. Patient context retrieval for query processing.
+
+**Output:** Structured patient context profile with available clinical attributes.
+
+---
+
+### Module 5: Clinical Query Processing and Patient-Aware Query Generation
+
+**Objective:** Generation of patient-aware clinical queries for three retrieval methods.
+
+**Technologies:**
+- Query Preprocessing – Python.
+- Medical Entity Extraction – ScispaCy.
+- Clinical Intent Classification – Gemini 2.5 Flash-Lite API.
+- Patient Attribute Selection – Gemini API, Python validation.
+- Query Reformulation – Gemini API.
+- Structured Output Validation – Pydantic.
+- Retrieval Query Generation – Python templates.
+
+**Implementation Process:**
+1. Natural-language clinical query input.
+2. Query cleaning and normalization.
+3. Medical entity extraction.
+4. Clinical intent classification.
+5. Patient context retrieval from Supabase.
+6. Relevant patient attribute selection.
+7. Patient-aware query generation using Gemini.
+8. Structured JSON output validation.
+9. Three retrieval-specific query generation.
+
+**Three Retrieval Query Representations:**
+
+**BM25 Query**
+- Medical keywords.
+- Clinical phrases.
+- Relevant patient conditions.
+- Keyword-based search terms.
+
+**Semantic Query**
+- Original clinical question.
+- Relevant patient context.
+- Natural-language reformulation.
+- Embedding generation.
+
+**Knowledge Graph Query**
+- Medical entities.
+- Clinical concepts.
+- Relationship conditions.
+- Parameterized Cypher query generation.
+
+**Example:**
+
+Original Query:
+
+"What treatment options are available for coronary artery disease?"
+
+Selected Patient Context:
+- Age: 62
+- Sex: Male
+- Symptoms: Chest pain
+- Conditions: Hypertension, diabetes
+- Medication: Aspirin
+- Lifestyle: Current smoker
+
+Generated BM25 Query:
+
+CAD treatment, hypertension, diabetes, chest pain, smoking.
+
+Generated Semantic Query:
+
+Treatment evidence for CAD in a 62-year-old male with chest pain, hypertension, diabetes and current aspirin use.
+
+Generated Knowledge Graph Entities:
+
+CAD, Chest Pain, Hypertension, Diabetes, Aspirin, Smoking.
+
+**Output:** Validated patient-aware BM25, semantic and Knowledge Graph queries.
+
+---
+
+### Module 6: Hybrid Evidence Retrieval
+
+**Objective:** Retrieval of relevant clinical evidence from three complementary retrieval resources.
+
+**Technologies:**
+- Keyword Retrieval – rank_bm25.
+- Semantic Retrieval – Sentence-Transformers, pgvector.
+- Graph Retrieval – Neo4j, Cypher.
+- Parallel Execution – Python asyncio.
+- Backend Orchestration – FastAPI.
+
+**Implementation Process:**
+
+**1. BM25 Keyword Retrieval**
+- BM25 query input.
+- Tokenized query processing.
+- Keyword matching.
+- BM25 relevance scoring.
+- Evidence chunk retrieval.
+
+**2. Dense Semantic Retrieval**
+- Semantic query input.
+- Query embedding generation.
+- pgvector similarity search.
+- Cosine similarity scoring.
+- Relevant evidence chunk retrieval.
+
+**3. Knowledge Graph Retrieval**
+- Medical entity identification.
+- Relationship matching.
+- Cypher query execution.
+- Connected evidence identification.
+- Supporting chunk retrieval.
+
+**4. Candidate Evidence Collection**
+- Three retrieval result collection.
+- Common chunk ID preservation.
+- Retrieval score preservation.
+- Source metadata collection.
+- Candidate evidence consolidation.
+
+**Output:** Combined candidate evidence from BM25, semantic retrieval and Knowledge Graph retrieval.
+
+---
+
+### Module 7: Evidence Deduplication, Fusion and Patient-Aware Ranking
+
+**Objective:** Duplicate removal, evidence consolidation and patient-aware evidence ranking.
+
+#### A. Evidence Fusion and Deduplication
+
+**Technologies:**
+- Evidence Fusion – Python.
+- Exact Duplicate Detection – Python Set / Dictionary.
+- Near-Duplicate Detection – Sentence-Transformers.
+- Similarity Calculation – Cosine Similarity.
+- Metadata Retrieval – Supabase PostgreSQL.
+
+**Implementation Process:**
+1. Collect results from all three retrieval methods.
+2. Merge candidate evidence into one list.
+3. Group evidence using common chunk IDs.
+4. Remove exact duplicate chunk records.
+5. Preserve retrieval methods and associated scores.
+6. Compare different chunk IDs using embedding similarity.
+7. Identify substantially overlapping evidence.
+8. Group or suppress near-duplicates while retaining source references.
+9. Generate consolidated unique evidence list.
+
+**Important Deduplication Rules:**
+- Same chunk ID – Exact duplicate.
+- Different chunk IDs with substantially overlapping text – Near-duplicate candidate.
+- Different sections of the same document – Separate evidence unless substantially overlapping.
+- Multiple retrieval methods returning the same chunk – One evidence record with all retrieval methods preserved.
+
+#### B. Patient-Aware Evidence Ranking
+
+**Ranking Criteria:**
+
+| Criterion | Weight | Implementation |
+|---|---:|---|
+| Query Relevance | 30% | Normalized retrieval relevance |
+| Patient Context Relevance | 30% | Patient attribute and clinical concept matching |
+| Knowledge Graph Relevance | 15% | Graph entity and relationship matching |
+| Evidence Quality | 15% | Source type and available quality indicators |
+| Evidence Recency | 10% | Publication / update date |
+
+**Technologies:**
+- Ranking Engine – Python.
+- Score Normalization – Scikit-learn.
+- Semantic Similarity – Sentence-Transformers.
+- Graph Relevance – Neo4j.
+- Evidence Metadata – Supabase PostgreSQL.
+
+**Weighted Scoring Formula:**
+
+Final Score = (0.30 × Q) + (0.30 × P) + (0.15 × G) + (0.15 × C) + (0.10 × R)
+
+Where:
+
+- Q – Query Relevance.
+- P – Patient Context Relevance.
+- G – Knowledge Graph Relevance.
+- C – Evidence Quality.
+- R – Evidence Recency.
+
+**Implementation Process:**
+1. Query relevance score calculation.
+2. Patient context relevance calculation.
+3. Knowledge Graph relevance calculation.
+4. Evidence quality scoring.
+5. Evidence recency scoring.
+6. Score normalization between 0 and 1.
+7. Weighted score calculation.
+8. Descending score-based sorting.
+9. Final evidence ranking.
+10. Source and score preservation.
+
+**Output:** Deduplicated, consolidated and patient-aware ranked clinical evidence.
+
+---
+
+### Module 8: Evidence Presentation
+
+**Objective:** Presentation of ranked clinical evidence with source traceability.
+
+**Technologies:**
+- Frontend – React.js.
+- Backend API – FastAPI.
+- Evidence Metadata – Supabase PostgreSQL.
+- Evidence Organization – Python.
+- Source References – Original document URLs.
+
+**Implementation Process:**
+1. Receive final ranked evidence.
+2. Retrieve associated document metadata.
+3. Display evidence in descending relevance order.
+4. Present evidence text and document title.
+5. Display document type, section and publication year.
+6. Provide original source URLs.
+7. Display ranking scores and relevance factors.
+8. Group related evidence where appropriate.
+9. Display clinical evidence support disclaimer.
+
+**Output:** Ranked clinical evidence with relevance information, document details and source traceability.
+
+---
+
+# Final Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React.js |
+| Backend | Python, FastAPI |
+| Data Validation | Pydantic |
+| Relational Database | Supabase PostgreSQL |
+| Vector Database | pgvector |
+| Embedding Model | BioBERT-based Sentence-Transformers model |
+| Keyword Retrieval | rank_bm25 |
+| Medical NLP | ScispaCy |
+| Knowledge Graph | Neo4j Community Edition |
+| Graph Query | Cypher |
+| LLM | Gemini 2.5 Flash-Lite API |
+| PDF Extraction | PyMuPDF |
+| HTML Extraction | BeautifulSoup4 |
+| XML Processing | Python ElementTree |
+| Tokenization | tiktoken |
+| Similarity Calculation | Sentence-Transformers |
+| Score Normalization | Scikit-learn |
+| Parallel Retrieval | Python asyncio |
+| API Testing | Postman |
+| Development Languages | Python, JavaScript |
+
+# Overall Architecture Flow
+
+**Offline Knowledge Preparation Pipeline:**
+
+Medical Document Collection → Document Preprocessing → Medical Knowledge Base Construction → BM25 Index + Vector Index + Neo4j Knowledge Graph.
+
+**Online Patient-Aware Retrieval Pipeline:**
+
+Patient Context Processing → Clinical Query Processing → Patient-Aware Query Generation → Hybrid Evidence Retrieval → Evidence Fusion and Deduplication → Patient-Aware Evidence Ranking → Evidence Presentation.
+
+**Implementation Notes:**
+- Common document IDs and chunk IDs across retrieval resources.
+- Same processed clinical corpus for all retrieval methods.
+- Section-aware evidence chunking.
+- Relevance-based patient attribute selection.
+- Structured LLM output with validation.
+- Exact and near-duplicate detection.
+- Weighted multi-criteria evidence ranking.
+- Original source traceability.
+- Initial model, chunking and scoring configurations subject to implementation testing and evaluation.
+
+**System Boundary:** Clinical evidence retrieval and decision support; no autonomous diagnosis, treatment prescription or replacement of clinical judgment.
