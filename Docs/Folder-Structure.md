@@ -1,4 +1,6 @@
+# CURAMIND – PROJECT FOLDER STRUCTURE
 
+```text
 CuraMind/
 │
 ├── data/
@@ -113,3 +115,4 @@ CuraMind/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+```
