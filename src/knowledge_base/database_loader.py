@@ -328,10 +328,16 @@ class DatabaseLoader:
         query_embedding: Sequence[float],
         top_k: int = 10,
         min_similarity: float = 0.0,
+        ef_search: int | None = None,
     ) -> list[dict[str, Any]]:
-        """Interface for pgvector cosine similarity search over `chunk_embeddings`."""
+        """Interface for pgvector cosine similarity search over `chunk_embeddings`.
+
+        When ef_search is given, hnsw.ef_search is set for this transaction only.
+        """
         if top_k <= 0:
             raise ValueError(f"top_k must be positive, got {top_k}")
+        if ef_search is not None and (isinstance(ef_search, bool) or not isinstance(ef_search, int) or ef_search <= 0):
+            raise ValueError(f"ef_search must be a positive integer, got {ef_search!r}")
         vector_lit = format_vector_literal(query_embedding, self.embedding_config.dimension)
         sql = """
             SELECT
@@ -351,11 +357,14 @@ class DatabaseLoader:
             ORDER BY ce.embedding <=> %s::vector ASC
             LIMIT %s;
         """
-        return self.execute_query(
-            sql,
-            params=(vector_lit, vector_lit, float(min_similarity), vector_lit, int(top_k)),
-            fetch="all",
-        )
+        params = (vector_lit, vector_lit, float(min_similarity), vector_lit, int(top_k))
+        if ef_search is None:
+            return self.execute_query(sql, params=params, fetch="all")
+        with self.conn_manager.get_connection() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SELECT set_config('hnsw.ef_search', %s, true);", (str(ef_search),))
+                cur.execute(sql, params)
+                return [dict(row) for row in cur.fetchall()]
 
     def get_chunks_by_ids(self, chunk_ids: Sequence[str]) -> list[dict[str, Any]]:
         """Fetch evidence chunks and document metadata by chunk_id list."""

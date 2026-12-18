@@ -28,7 +28,7 @@ retrieval:
   graph:
     enabled: true
     top_k: 10
-    max_hops: 2
+    max_hops: 1  # graph evidence comes from direct validated edges only
     include_evidence_links: true
     relationship_types:
       - "HAS_SYMPTOM"

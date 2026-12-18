@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.contracts import (
     ConfigurationError,
+    CuraMindError,
     DatabaseConnectionError,
     QueryId,
     RetrievalError,
@@ -51,6 +52,10 @@ class SemanticRetriever:
         self.top_k: int = int(sem_cfg.get("top_k", self.retrieval_settings.default_top_k))
         self.distance_metric: str = str(sem_cfg.get("distance_metric", "cosine")).lower()
         self.min_similarity: float = float(sem_cfg.get("min_similarity", 0.0))
+        ef_search = sem_cfg.get("ef_search")
+        if ef_search is not None and (isinstance(ef_search, bool) or not isinstance(ef_search, int) or ef_search <= 0):
+            raise ConfigurationError(f"retrieval.semantic.ef_search must be a positive integer, got {ef_search!r}")
+        self.ef_search: int | None = ef_search
 
         self.embedding_generator = embedding_generator or EmbeddingGenerator(settings_path=settings_path)
         self.database_loader = database_loader or DatabaseLoader(settings_path=settings_path)
@@ -85,6 +90,7 @@ class SemanticRetriever:
                 query_embedding=query_vector,
                 top_k=k,
                 min_similarity=self.min_similarity,
+                ef_search=self.ef_search,
             )
         except (DatabaseConnectionError, ConfigurationError, StorageAlignmentError, ValueError) as exc:
             raise RetrievalError(f"Semantic retrieval failed for query {query_id}: {exc}") from exc
@@ -94,19 +100,22 @@ class SemanticRetriever:
             return []
 
         results: list[RetrievalResult] = []
-        for rank, row in enumerate(rows, start=1):
-            chunk_id = str(row["chunk_id"])
-            doc_id = str(row.get("document_id") or extract_document_id_from_chunk_id(chunk_id))
-            raw_sim = row.get("similarity")
-            score = round(min(1.0, max(0.0, float(raw_sim))), 6) if raw_sim is not None else None
-            results.append(
-                RetrievalResult(
-                    query_id=query_id,
-                    chunk_id=chunk_id,
-                    document_id=doc_id,
-                    retrieval_method=RetrievalMethod.SEMANTIC,
-                    retrieval_score=score,
-                    retrieval_rank=rank,
+        try:
+            for rank, row in enumerate(rows, start=1):
+                chunk_id = str(row["chunk_id"])
+                doc_id = str(row.get("document_id") or extract_document_id_from_chunk_id(chunk_id))
+                raw_sim = row.get("similarity")
+                score = round(min(1.0, max(0.0, float(raw_sim))), 6) if raw_sim is not None else None
+                results.append(
+                    RetrievalResult(
+                        query_id=query_id,
+                        chunk_id=chunk_id,
+                        document_id=doc_id,
+                        retrieval_method=RetrievalMethod.SEMANTIC,
+                        retrieval_score=score,
+                        retrieval_rank=rank,
+                    )
                 )
-            )
+        except (CuraMindError, KeyError, TypeError, ValueError) as exc:
+            raise RetrievalError(f"Invalid semantic search row for query {query_id}: {exc}") from exc
         return results

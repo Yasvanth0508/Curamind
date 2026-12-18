@@ -7,6 +7,7 @@ Does not load model weights or embed any corpus unless explicitly invoked.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -59,16 +60,24 @@ class EmbeddingGenerator:
 
         device = None if self.config.device == "auto" else self.config.device
         logger.info("Loading biomedical embedding model: %s", self.config.model_name)
-        self._model = SentenceTransformer(self.config.model_name, device=device)
+        try:
+            self._model = SentenceTransformer(self.config.model_name, device=device)
+        except (OSError, ValueError, RuntimeError) as exc:
+            raise ConfigurationError(
+                f"Failed to load embedding model {self.config.model_name!r}: {type(exc).__name__}."
+            ) from exc
         return self._model
 
     def validate_dimension(self, vector: Sequence[float]) -> list[float]:
-        """Verify that an embedding vector matches the configured pgvector dimension."""
+        """Verify that an embedding vector matches the configured dimension and is finite."""
         if len(vector) != self.config.dimension:
             raise StorageAlignmentError(
                 f"Embedding vector length {len(vector)} does not match configured dimension {self.config.dimension}."
             )
-        return [float(x) for x in vector]
+        values = [float(x) for x in vector]
+        if not all(math.isfinite(x) for x in values):
+            raise StorageAlignmentError("Embedding vector contains NaN or infinite values.")
+        return values
 
     def encode_texts(self, texts: Sequence[str]) -> list[list[float]]:
         """Encode a sequence of texts into dimension-validated embedding vectors."""

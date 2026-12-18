@@ -95,7 +95,13 @@ class BM25Retriever:
 
         tokens: list[str] = []
         for phrase in keywords:
-            tokens.extend(self.index_builder.tokenizer.tokenize(phrase))
+            # Ignore tokens with no letters or digits (e.g. "--"); hyphenated terms such as
+            # "beta-blocker" are kept. Query-side only, so the index needs no rebuild.
+            tokens.extend(
+                tok
+                for tok in self.index_builder.tokenizer.tokenize(phrase)
+                if any(ch.isalnum() for ch in tok)
+            )
         if not tokens:
             raise RetrievalError("Invalid BM25 query: no searchable tokens after tokenization.")
         return tokens
@@ -124,6 +130,12 @@ class BM25Retriever:
             raise RetrievalError(f"BM25 scoring failed for query {query_id}: {exc}") from exc
 
         chunk_ids = bundle.mapping.index_to_chunk_id
+        if not (len(raw_scores) == len(chunk_ids) == len(bundle.tokenized_corpus)):
+            raise RetrievalError(
+                f"BM25 index/mapping misalignment for query {query_id}: "
+                f"{len(raw_scores)} scored positions, {len(chunk_ids)} mapped chunk IDs, "
+                f"{len(bundle.tokenized_corpus)} tokenized documents."
+            )
         scored_pairs = [
             (chunk_ids[idx], float(score))
             for idx, score in enumerate(raw_scores)

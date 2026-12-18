@@ -1,0 +1,43 @@
+# ==============================================================================
+# CuraMind Retrieval Configuration - FUNCTIONAL TEST OVERRIDE
+# Identical to config/retrieval.yaml except the BM25 artifact paths point to the
+# isolated synthetic test index. Pass via BM25Retriever(retrieval_config_path=...).
+# ==============================================================================
+
+retrieval:
+  parallel_execution: true
+  default_top_k: 10
+  methods:
+    - "BM25"
+    - "SEMANTIC"
+    - "GRAPH"
+
+  bm25:
+    enabled: true
+    top_k: 10
+    index_path: "storage/test/bm25/bm25_index.pkl"
+    mapping_path: "storage/test/bm25/chunk_mapping.json"
+    lowercase: true
+    remove_punctuation: true
+
+  semantic:
+    enabled: true
+    top_k: 10
+    distance_metric: "cosine"
+    min_similarity: 0.0
+    ef_search: 64
+
+  graph:
+    enabled: true
+    top_k: 10
+    max_hops: 1  # graph evidence comes from direct validated edges only
+    include_evidence_links: true
+    relationship_types:
+      - "HAS_SYMPTOM"
+      - "TREATED_BY"
+      - "HAS_TREATMENT"
+      - "ASSOCIATED_WITH"
+      - "DIAGNOSED_BY"
+      - "HAS_OUTCOME"
+      - "INTERACTS_WITH"
+      - "SUPPORTED_BY"
