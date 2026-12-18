@@ -13,8 +13,10 @@ import re
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Annotated, Any, TypeVar
+from typing import Annotated, Any, Literal, TypeVar
 from uuid import UUID, uuid4
+
+import yaml
 
 from pydantic import (
     AliasChoices,
@@ -47,6 +49,7 @@ RANKING_WEIGHTS: dict[str, float] = {
 NormalizedScore = Annotated[float, Field(ge=SCORE_MIN, le=SCORE_MAX)]
 PositiveInt = Annotated[int, Field(gt=0)]
 NonNegativeInt = Annotated[int, Field(ge=0)]
+QueryId = PositiveInt | Annotated[str, Field(min_length=1)]
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
@@ -74,6 +77,30 @@ class DataExchangeError(CuraMindError):
 
 class StorageAlignmentError(CuraMindError):
     """Raised when data fails PostgreSQL, pgvector, BM25, or Neo4j alignment checks."""
+
+
+class ConfigurationError(CuraMindError):
+    """Raised when configuration files or environment variables are missing or invalid."""
+
+
+class DatabaseConnectionError(CuraMindError):
+    """Raised when PostgreSQL or Neo4j connection setup fails."""
+
+
+class LLMServiceError(CuraMindError):
+    """Raised when Gemini LLM requests or structured output parsing fail."""
+
+
+class RetrievalError(CuraMindError):
+    """Raised when BM25, semantic, or knowledge graph retrieval fails."""
+
+
+class RankingError(CuraMindError):
+    """Raised when evidence deduplication or weighted ranking fails."""
+
+
+class ExportError(CuraMindError):
+    """Raised when exporting ranked clinical evidence fails."""
 
 
 # ---------------------------------------------------------------------------
@@ -327,7 +354,7 @@ class PatientContext(ContractBaseModel):
 class ClinicalQuery(ContractBaseModel):
     """Contract D: Clinical query record aligned with PostgreSQL `clinical_queries`."""
 
-    query_id: PositiveInt
+    query_id: QueryId
     patient_id: UUID | None = None
     original_query: str = Field(..., min_length=1)
     patient_aware_query: str | None = None
@@ -343,7 +370,7 @@ class RetrievalResult(ContractBaseModel):
     """Contract E: Single retriever hit aligned with PostgreSQL `retrieval_results`."""
 
     retrieval_id: PositiveInt | None = None
-    query_id: PositiveInt
+    query_id: QueryId
     chunk_id: str = Field(..., max_length=80)
     document_id: str | None = Field(default=None, max_length=50)
     retrieval_method: RetrievalMethod
@@ -371,7 +398,7 @@ class EvidenceRanking(ContractBaseModel):
     """Contract F: Multi-criteria evidence ranking aligned with `evidence_ranking`."""
 
     ranking_id: PositiveInt | None = None
-    query_id: PositiveInt
+    query_id: QueryId
     chunk_id: str = Field(..., max_length=80)
     query_relevance: NormalizedScore
     patient_relevance: NormalizedScore
@@ -526,7 +553,7 @@ class RetrievalQueryBundle(ContractBaseModel):
 class ConsolidatedCandidate(ContractBaseModel):
     """Consolidated candidate passed from Hybrid Retrieval / Deduplication to Ranking."""
 
-    query_id: PositiveInt
+    query_id: QueryId
     chunk_id: str = Field(..., max_length=80)
     document_id: str = Field(..., max_length=50)
     retrieval_methods: list[RetrievalMethod] = Field(..., min_length=1)
@@ -541,6 +568,20 @@ class ConsolidatedCandidate(ContractBaseModel):
             raise ValueError(f"Invalid chunk_id format: {self.chunk_id!r}")
         validate_chunk_belongs_to_document(self.chunk_id, self.document_id)
         return self
+
+
+class HybridRetrievalOutput(ContractBaseModel):
+    """Unified output of Hybrid Evidence Retrieval (no deduplication or ranking fusion)."""
+
+    query_id: QueryId
+    results: list[RetrievalResult] = Field(default_factory=list)
+    succeeded_methods: list[RetrievalMethod] = Field(default_factory=list)
+    failed_methods: dict[str, str] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+
+    @property
+    def is_partial_failure(self) -> bool:
+        return bool(self.failed_methods and self.succeeded_methods)
 
 
 class ExportedEvidenceRecord(ContractBaseModel):
@@ -624,3 +665,349 @@ def write_jsonl_models(path: Path | str, models: list[BaseModel]) -> Path:
     except OSError as exc:
         raise DataExchangeError(f"Failed to write JSONL file {file_path}: {exc}") from exc
     return file_path
+
+
+# ---------------------------------------------------------------------------
+# Part 2 Configuration Contracts and YAML Loader
+# ---------------------------------------------------------------------------
+
+
+class EmbeddingConfig(ContractBaseModel):
+    """Validated embedding configuration from config/settings.yaml."""
+
+    model_family: str = Field(..., min_length=1)
+    model_name: str = Field(..., min_length=1)
+    dimension: PositiveInt
+    distance_metric: str = Field(..., pattern=r"^(cosine|l2|inner_product)$")
+    normalize_embeddings: bool = True
+    batch_size: PositiveInt = 32
+    device: str = "auto"
+
+
+class LLMConfig(ContractBaseModel):
+    """Validated LLM configuration from config/settings.yaml."""
+
+    provider: str = Field(..., min_length=1)
+    model: str = Field(..., min_length=1)
+    model_env: str = Field(..., min_length=1)
+    api_key_env: str = Field(..., min_length=1)
+    temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+    max_output_tokens: PositiveInt = 1024
+    structured_output: bool = True
+    timeout_seconds: PositiveInt = 30
+
+
+class RetrievalSettingsConfig(ContractBaseModel):
+    """Validated retrieval settings from config/retrieval.yaml."""
+
+    parallel_execution: bool = True
+    default_top_k: PositiveInt = 10
+    methods: list[RetrievalMethod] = Field(..., min_length=1)
+    bm25: dict[str, Any]
+    semantic: dict[str, Any]
+    graph: dict[str, Any]
+
+
+class RankingWeightsConfig(ContractBaseModel):
+    """Validated 5-criteria weights summing to 1.0."""
+
+    query_relevance: NormalizedScore
+    patient_relevance: NormalizedScore
+    graph_relevance: NormalizedScore
+    evidence_quality: NormalizedScore
+    evidence_recency: NormalizedScore
+
+    @model_validator(mode="after")
+    def check_weights_sum(self) -> RankingWeightsConfig:
+        total = (
+            self.query_relevance
+            + self.patient_relevance
+            + self.graph_relevance
+            + self.evidence_quality
+            + self.evidence_recency
+        )
+        if abs(total - 1.0) > 1e-6:
+            raise ValueError(f"Ranking weights must sum to 1.0, got {total:.6f}")
+        return self
+
+
+class NearDuplicateConfig(ContractBaseModel):
+    """Near-duplicate detection settings."""
+
+    enabled: bool = True
+    similarity_metric: str = Field(default="cosine", pattern=r"^(cosine)$")
+    similarity_threshold: NormalizedScore = 0.90
+    keep_highest_score: bool = True
+
+
+class DeduplicationSettingsConfig(ContractBaseModel):
+    """Validated deduplication settings from config/ranking.yaml."""
+
+    exact_match_key: str = "chunk_id"
+    preserve_all_methods: bool = True
+    same_document_distinct_chunks: bool = True
+    near_duplicate: NearDuplicateConfig = Field(default_factory=NearDuplicateConfig)
+
+
+class MissingValuesConfig(ContractBaseModel):
+    """Explicit fallback scores when evidence metadata or context is missing."""
+
+    default_query_relevance: NormalizedScore = 0.0
+    default_patient_relevance: NormalizedScore = 0.0
+    default_graph_relevance: NormalizedScore = 0.0
+    default_evidence_quality: NormalizedScore = 0.0
+    default_evidence_recency: NormalizedScore = 0.0
+
+
+class RankingSettingsConfig(ContractBaseModel):
+    """Validated ranking & deduplication settings from config/ranking.yaml."""
+
+    score_range: dict[str, float]
+    normalization_method: str = Field(..., min_length=1)
+    weights: RankingWeightsConfig
+    evidence_quality_scores: dict[str, NormalizedScore]
+    recency: dict[str, Any]
+    missing_values: MissingValuesConfig = Field(default_factory=MissingValuesConfig)
+    scoring: dict[str, float] = Field(default_factory=dict)
+
+
+class ExportSettingsConfig(ContractBaseModel):
+    """Validated evidence export settings from config/settings.yaml."""
+
+    output_dir: str = Field(default="results/ranked_evidence", min_length=1)
+    formats: list[Literal["json", "csv"]] = Field(default_factory=lambda: ["json", "csv"], min_length=1)
+    filename_template: str = Field(default="{query_id}_ranked_evidence_{timestamp}", min_length=1)
+    include_timestamp: bool = True
+    top_k: PositiveInt | None = None
+    include_detailed_scores: bool = True
+    include_clinical_disclaimer: bool = True
+    clinical_disclaimer: str = Field(
+        default="Clinical evidence support only; does not replace clinical judgment.",
+        min_length=1,
+    )
+
+
+class ExportedRankedEvidenceItem(ContractBaseModel):
+    """Standardized Step 7 ranked evidence export record (JSON item / CSV row)."""
+
+    # Query Information
+    query_id: QueryId
+    original_query: str | None = None
+    patient_aware_query: str | None = None
+
+    # Document Information
+    document_id: str = Field(..., max_length=50)
+    chunk_id: str = Field(..., max_length=80)
+    title: str | None = None
+    document_type: str | None = None
+    source: str | None = None
+    publication_year: int | None = Field(default=None, gt=1900, le=2100)
+    source_url: str | None = None
+
+    # Evidence Information
+    content: str | None = None
+    retrieval_methods: list[RetrievalMethod] = Field(default_factory=list)
+    individual_retrieval_scores: dict[str, NormalizedScore] | None = None
+    query_relevance: NormalizedScore | None = None
+    patient_relevance: NormalizedScore | None = None
+    graph_relevance: NormalizedScore | None = None
+    evidence_quality: NormalizedScore | None = None
+    evidence_recency: NormalizedScore | None = None
+    final_score: NormalizedScore
+    final_rank: PositiveInt
+
+    @model_validator(mode="after")
+    def check_document_chunk_link(self) -> ExportedRankedEvidenceItem:
+        if not DOCUMENT_ID_PATTERN.match(self.document_id):
+            raise ValueError(f"Invalid document_id format: {self.document_id!r}")
+        if not CHUNK_ID_PATTERN.match(self.chunk_id):
+            raise ValueError(f"Invalid chunk_id format: {self.chunk_id!r}")
+        validate_chunk_belongs_to_document(self.chunk_id, self.document_id)
+        return self
+
+
+class ExportBundle(ContractBaseModel):
+    """Top-level JSON export payload produced by ResultExporter."""
+
+    query_id: QueryId
+    original_query: str | None = None
+    patient_aware_query: str | None = None
+    total_results: NonNegativeInt
+    exported_at: datetime
+    clinical_disclaimer: str | None = None
+    results: list[ExportedRankedEvidenceItem] = Field(default_factory=list)
+
+
+def load_yaml_config(path: Path | str) -> dict[str, Any]:
+    """Load and parse a YAML configuration file, raising ConfigurationError on failure."""
+    config_path = Path(path)
+    if not config_path.exists():
+        raise ConfigurationError(f"Configuration file not found: {config_path}")
+    try:
+        parsed = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise ConfigurationError(f"Failed to load YAML configuration {config_path}: {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise ConfigurationError(f"Configuration file must contain a YAML mapping: {config_path}")
+    return parsed
+
+
+# ---------------------------------------------------------------------------
+# Step 2/3 Revised Patient Context & Query Generation Contracts
+# ---------------------------------------------------------------------------
+
+CYPHER_FORBIDDEN_TOKENS = re.compile(
+    r"\b(MATCH|OPTIONAL\s+MATCH|CREATE|MERGE|DELETE|DETACH|DROP|SET|REMOVE|CALL|RETURN|UNWIND|FOREACH)\b",
+    re.IGNORECASE,
+)
+
+
+class MedicalEntityType(str, Enum):
+    """Allowed medical entity types in the Neo4j Knowledge Graph."""
+
+    DISEASE = "Disease"
+    SYMPTOM = "Symptom"
+    MEDICATION = "Medication"
+    TREATMENT = "Treatment"
+    RISK_FACTOR = "RiskFactor"
+    DIAGNOSTIC_TEST = "DiagnosticTest"
+    CLINICAL_OUTCOME = "ClinicalOutcome"
+
+
+class DemographicContext(ContractBaseModel):
+    """Demographics section of the structured patient JSON."""
+
+    name: str | None = None
+    age: int | None = Field(default=None, ge=0, le=120)
+    gender: str | None = Field(default=None, max_length=50)
+    height_cm: float | None = Field(default=None, gt=0)
+    weight_kg: float | None = Field(default=None, gt=0)
+    bmi: float | None = Field(default=None, gt=0)
+    additional_attributes: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def fold_extra_attributes(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        known = {"name", "age", "gender", "height_cm", "weight_kg", "bmi", "additional_attributes"}
+        normalized = dict(data)
+        extra = dict(normalized.get("additional_attributes") or {})
+        for key in list(normalized.keys()):
+            if key not in known:
+                extra[key] = normalized.pop(key)
+        normalized["additional_attributes"] = extra
+        return normalized
+
+
+class CategoryContext(ContractBaseModel):
+    """Structure for each of the six non-demographic patient categories."""
+
+    attributes: dict[str, Any] | None = None
+    text: str | None = None
+
+
+class StructuredPatientContext(ContractBaseModel):
+    """Revised 7-category structured patient JSON contract consumed by Step 3."""
+
+    patient_id: UUID | str | None = None
+    demographics: DemographicContext = Field(default_factory=DemographicContext)
+    symptoms: CategoryContext = Field(default_factory=CategoryContext)
+    medical_history: CategoryContext = Field(default_factory=CategoryContext)
+    medication_history: CategoryContext = Field(default_factory=CategoryContext)
+    clinical_measurements: CategoryContext = Field(default_factory=CategoryContext)
+    diagnostic_findings: CategoryContext = Field(default_factory=CategoryContext)
+    lifestyle_and_risk_factors: CategoryContext = Field(default_factory=CategoryContext)
+    missing_categories: list[str] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
+
+
+class BM25Query(ContractBaseModel):
+    """Structured keyword query for BM25 retrieval."""
+
+    keywords: list[str] = Field(..., min_length=1)
+
+    @field_validator("keywords")
+    @classmethod
+    def clean_keywords(cls, values: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for kw in values:
+            item = kw.strip()
+            if item and item.lower() not in seen:
+                seen.add(item.lower())
+                cleaned.append(item)
+        if not cleaned:
+            raise ValueError("bm25_query.keywords must contain at least one non-empty keyword.")
+        return cleaned
+
+
+class GraphQueryEntity(ContractBaseModel):
+    """Structured medical entity reference for Knowledge Graph retrieval."""
+
+    name: str = Field(..., min_length=1)
+    type: MedicalEntityType
+
+    @field_validator("name")
+    @classmethod
+    def check_name(cls, value: str) -> str:
+        return _validate_non_empty_str(value, "entity.name")
+
+
+class GraphQuery(ContractBaseModel):
+    """Structured Knowledge Graph query parameters (no unrestricted Cypher)."""
+
+    entities: list[GraphQueryEntity] = Field(default_factory=list)
+    relationships: list[Neo4jRelationshipType] = Field(default_factory=list)
+    parameters: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("parameters")
+    @classmethod
+    def reject_raw_cypher(cls, params: dict[str, Any]) -> dict[str, Any]:
+        for key, value in params.items():
+            if CYPHER_FORBIDDEN_TOKENS.search(str(key)):
+                raise ValueError(f"Unsafe Cypher keyword detected in graph_query.parameters key: {key!r}")
+            if isinstance(value, str) and CYPHER_FORBIDDEN_TOKENS.search(value):
+                raise ValueError(
+                    f"Unsafe Cypher statement detected in graph_query.parameters[{key!r}]."
+                )
+        return params
+
+
+class GeneratedQueryPayload(ContractBaseModel):
+    """Exact Step 3 output structure for temporary storage and retrieval handoff."""
+
+    query_id: str = Field(..., min_length=1)
+    bm25_query: BM25Query
+    semantic_query: str = Field(..., min_length=1)
+    graph_query: GraphQuery
+
+    @field_validator("query_id", "semantic_query")
+    @classmethod
+    def check_non_empty(cls, value: str, info: Any) -> str:
+        return _validate_non_empty_str(value, info.field_name)
+
+
+class QueryProcessingResult(ContractBaseModel):
+    """Full validated Step 3 query processing result."""
+
+    query_id: str = Field(..., min_length=1)
+    patient_id: UUID | str | None = None
+    original_query: str = Field(..., min_length=1)
+    cleaned_query: str = Field(..., min_length=1)
+    clinical_intent: str = Field(..., min_length=1)
+    selected_patient_attributes: dict[str, Any] = Field(default_factory=dict)
+    bm25_query: BM25Query
+    semantic_query: str = Field(..., min_length=1)
+    graph_query: GraphQuery
+
+    def to_retrieval_payload(self) -> GeneratedQueryPayload:
+        """Return the exact retrieval-handoff JSON payload without extra metadata."""
+        return GeneratedQueryPayload(
+            query_id=self.query_id,
+            bm25_query=self.bm25_query,
+            semantic_query=self.semantic_query,
+            graph_query=self.graph_query,
+        )
+
+

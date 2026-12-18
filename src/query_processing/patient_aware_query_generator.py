@@ -1,0 +1,372 @@
+"""Gemini-based patient-aware clinical query generator for CuraMind (Part 2, Step 3).
+
+Transforms a cleaned clinical query and validated structured patient JSON
+into three retrieval-specific query representations (BM25, Semantic, Graph)
+using Google Gemini and strict Pydantic validation.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+from typing import Any, Callable
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from pydantic import Field, ValidationError
+
+from src.contracts import (
+    BM25Query,
+    ContractBaseModel,
+    ContractValidationError,
+    GraphQuery,
+    GraphQueryEntity,
+    LLMConfig,
+    LLMServiceError,
+    MedicalEntityType,
+    Neo4jRelationshipType,
+    QueryProcessingResult,
+    StructuredPatientContext,
+    load_yaml_config,
+)
+from src.logging_config import get_logger
+
+DEFAULT_SETTINGS_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "settings.yaml"
+
+logger = get_logger("query_processing.generator")
+
+SYSTEM_INSTRUCTION = """You are a clinical evidence retrieval query generator for CuraMind (Coronary Artery Disease evidence search).
+
+Your ONLY role is to reformulate a clinical question and validated patient context into structured search queries for three retrieval engines: BM25 keyword search, dense semantic search, and a Neo4j medical Knowledge Graph.
+
+STRICT SAFETY & GROUNDING RULES:
+1. NEVER provide a medical diagnosis, treatment recommendation, prescription, or clinical advice.
+2. NEVER invent, infer, or assume patient attributes that are NOT explicitly present in the provided patient JSON. If the patient JSON has no relevant attributes, return an empty object `{}` for `selected_patient_attributes`.
+3. Preserve the intent and medical meaning of the original clinical question in `semantic_query`, integrating only relevant patient facts that are actually present.
+4. NEVER generate raw or unrestricted Cypher queries. Populate `graph_query` ONLY with structured `entities` (with `name` and `type`), `relationships`, and safe key-value `parameters`.
+5. Allowed `entities[].type` values: Disease, Symptom, Medication, Treatment, RiskFactor, DiagnosticTest, ClinicalOutcome.
+6. Allowed `relationships` values: HAS_SYMPTOM, TREATED_BY, HAS_TREATMENT, ASSOCIATED_WITH, DIAGNOSED_BY, HAS_OUTCOME, INTERACTS_WITH.
+7. Output ONLY valid JSON matching the exact schema requested."""
+
+
+class _GeminiSelectedAttribute(ContractBaseModel):
+    category: str = Field(..., min_length=1)
+    key: str = Field(..., min_length=1)
+    value: str = Field(..., min_length=1)
+
+
+class _GeminiGraphParameter(ContractBaseModel):
+    key: str = Field(..., min_length=1)
+    value: str = Field(..., min_length=1)
+
+
+class _GeminiStructuredGraphQuery(ContractBaseModel):
+    entities: list[GraphQueryEntity] = Field(default_factory=list)
+    relationships: list[Neo4jRelationshipType] = Field(default_factory=list)
+    parameters: list[_GeminiGraphParameter] = Field(default_factory=list)
+
+
+class GeminiQuerySchema(ContractBaseModel):
+    """Schema enforced on Gemini API structured JSON output."""
+
+    clinical_intent: str = Field(..., min_length=1)
+    selected_patient_attributes: list[_GeminiSelectedAttribute] = Field(default_factory=list)
+    bm25_keywords: list[str] = Field(..., min_length=1)
+    semantic_query: str = Field(..., min_length=1)
+    graph_query: _GeminiStructuredGraphQuery
+
+
+class _FlexibleLLMResponse(ContractBaseModel):
+    """Accepts either strict GeminiQuerySchema or direct nested dict JSON."""
+
+    clinical_intent: str = Field(..., min_length=1)
+    selected_patient_attributes: dict[str, Any] | list[_GeminiSelectedAttribute] = Field(
+        default_factory=dict
+    )
+    bm25_query: BM25Query | None = None
+    bm25_keywords: list[str] | None = None
+    semantic_query: str = Field(..., min_length=1)
+    graph_query: GraphQuery | _GeminiStructuredGraphQuery
+
+
+def _strip_markdown_fences(raw_text: str) -> str:
+    cleaned = raw_text.strip()
+    fence_match = re.match(r"^```(?:json)?\s*(.*?)\s*```$", cleaned, re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return cleaned
+
+
+def _collect_patient_corpus_tokens(patient_context: StructuredPatientContext | None) -> tuple[set[str], str]:
+    """Flatten all present patient attributes and text for attribute grounding checks."""
+    if patient_context is None:
+        return set(), ""
+
+    dumped = patient_context.model_dump(
+        exclude={"patient_id", "missing_categories", "missing_fields"},
+        exclude_none=True,
+    )
+    tokens: set[str] = set()
+    fragments: list[str] = []
+
+    def _walk(obj: Any) -> None:
+        if obj is None:
+            return
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if v is None or v == {} or v == []:
+                    continue
+                k_str = str(k).strip().lower()
+                if k_str not in {"attributes", "text", "additional_attributes"}:
+                    tokens.add(k_str)
+                    fragments.append(k_str.replace("_", " "))
+                _walk(v)
+        elif isinstance(obj, list):
+            for item in obj:
+                _walk(item)
+        else:
+            val_str = str(obj).strip().lower()
+            if val_str:
+                tokens.add(val_str)
+                fragments.append(val_str)
+
+    _walk(dumped)
+    joined_text = " ".join(fragments)
+    for word in re.findall(r"[a-z0-9]+", joined_text):
+        tokens.add(word)
+    return tokens, joined_text
+
+
+def _verify_selected_attributes_grounded(
+    selected: dict[str, Any],
+    patient_context: StructuredPatientContext | None,
+) -> None:
+    """Ensure LLM-selected patient attributes actually originate from the patient JSON."""
+    if not selected:
+        return
+    if patient_context is None:
+        raise ContractValidationError(
+            "LLM selected patient attributes even though no patient context was provided."
+        )
+
+    tokens, joined_text = _collect_patient_corpus_tokens(patient_context)
+    if not tokens:
+        raise ContractValidationError(
+            "LLM selected patient attributes even though the patient context is empty."
+        )
+
+    def _check_value(val: Any) -> None:
+        if isinstance(val, dict):
+            for sub_k, sub_v in val.items():
+                _check_value(sub_k)
+                _check_value(sub_v)
+        elif isinstance(val, list):
+            for item in val:
+                _check_value(item)
+        elif isinstance(val, bool) or val is None:
+            return
+        else:
+            text_val = str(val).strip().lower()
+            if not text_val:
+                return
+            if text_val in tokens or text_val in joined_text:
+                return
+            words = [w for w in re.findall(r"[a-z0-9]+", text_val) if len(w) > 2]
+            if words and all(w in tokens or w in joined_text for w in words):
+                return
+            raise ContractValidationError(
+                f"LLM invented ungrounded patient attribute value not present in input: {val!r}"
+            )
+
+    for key, value in selected.items():
+        _check_value(value)
+
+
+def _normalize_selected_attributes(
+    raw_attrs: dict[str, Any] | list[_GeminiSelectedAttribute],
+) -> dict[str, Any]:
+    if isinstance(raw_attrs, dict):
+        return raw_attrs
+    grouped: dict[str, Any] = {}
+    for entry in raw_attrs:
+        cat_bucket = grouped.setdefault(entry.category, {})
+        cat_bucket[entry.key] = entry.value
+    return grouped
+
+
+def _normalize_graph_query(
+    raw_graph: GraphQuery | _GeminiStructuredGraphQuery,
+) -> GraphQuery:
+    if isinstance(raw_graph, GraphQuery):
+        return raw_graph
+    params = {item.key: item.value for item in raw_graph.parameters}
+    return GraphQuery(
+        entities=raw_graph.entities,
+        relationships=raw_graph.relationships,
+        parameters=params,
+    )
+
+
+class PatientAwareQueryGenerator:
+    """Generates validated BM25, Semantic, and Graph queries via Gemini LLM."""
+
+    def __init__(
+        self,
+        settings_path: Path | str | None = None,
+        model_name: str | None = None,
+        api_key: str | None = None,
+        client: Any | None = None,
+        llm_caller: Callable[[str, str], str] | None = None,
+    ) -> None:
+        load_dotenv()
+        cfg_path = Path(settings_path) if settings_path else DEFAULT_SETTINGS_PATH
+        settings = load_yaml_config(cfg_path)
+        llm_section = settings.get("llm")
+        if not isinstance(llm_section, dict):
+            raise LLMServiceError("Missing 'llm' section in settings.yaml.")
+
+        self.llm_config = LLMConfig.model_validate(llm_section)
+        env_model = os.getenv(self.llm_config.model_env)
+        self.model_name = model_name or env_model or self.llm_config.model
+        self._api_key = api_key or os.getenv(self.llm_config.api_key_env)
+        self._client = client
+        self._llm_caller = llm_caller
+
+    def _get_client(self) -> Any:
+        if self._client is not None:
+            return self._client
+        if not self._api_key:
+            raise LLMServiceError(
+                f"Missing Gemini API key. Set environment variable {self.llm_config.api_key_env}."
+            )
+        self._client = genai.Client(api_key=self._api_key)
+        return self._client
+
+    def build_prompt(
+        self,
+        cleaned_query: str,
+        patient_context: StructuredPatientContext | None,
+    ) -> str:
+        """Build the structured prompt containing the query and patient JSON."""
+        patient_json = (
+            patient_context.model_dump(exclude_none=True)
+            if patient_context is not None
+            else {}
+        )
+        allowed_entities = ", ".join(e.value for e in MedicalEntityType)
+        allowed_rels = ", ".join(r.value for r in Neo4jRelationshipType if r != Neo4jRelationshipType.SUPPORTED_BY)
+
+        return (
+            f"Original Clinical Query:\n{cleaned_query}\n\n"
+            f"Structured Patient Context JSON:\n{json.dumps(patient_json, indent=2)}\n\n"
+            "Instructions:\n"
+            "1. Identify `clinical_intent` (e.g., treatment_options, diagnosis, medication_safety, risk_assessment, prognosis).\n"
+            "2. Select ONLY attributes explicitly present in Structured Patient Context JSON that are relevant to the query.\n"
+            "3. Produce `bm25_keywords`: concise list of medical keywords, clinical terms, and relevant phrases.\n"
+            "4. Produce `semantic_query`: natural-language patient-aware query preserving the original clinical question and incorporating relevant patient context.\n"
+            f"5. Produce `graph_query` with:\n"
+            f"   - `entities`: objects with `name` and `type` (allowed types: {allowed_entities})\n"
+            f"   - `relationships`: list from ({allowed_rels})\n"
+            "   - `parameters`: structured filter key-value pairs only (NEVER Cypher syntax).\n"
+        )
+
+    def _call_gemini(self, prompt: str) -> str:
+        if self._llm_caller is not None:
+            return self._llm_caller(SYSTEM_INSTRUCTION, prompt)
+
+        client = self._get_client()
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=self.llm_config.temperature,
+            max_output_tokens=self.llm_config.max_output_tokens,
+            response_mime_type="application/json",
+            response_schema=GeminiQuerySchema,
+        )
+        try:
+            response = client.models.generate_content(
+                model=self.model_name,
+                contents=prompt,
+                config=config,
+            )
+        except Exception as exc:  # pragma: no cover - network/SDK failure path
+            raise LLMServiceError(f"Gemini API call failed ({self.model_name}): {exc}") from exc
+
+        text = getattr(response, "text", None)
+        if not text or not str(text).strip():
+            raise LLMServiceError("Gemini API returned an empty response.")
+        return str(text)
+
+    def parse_and_validate_response(
+        self,
+        raw_response: str,
+        query_id: str,
+        original_query: str,
+        cleaned_query: str,
+        patient_context: StructuredPatientContext | None,
+    ) -> QueryProcessingResult:
+        """Parse raw LLM JSON output, validate with Pydantic, and verify grounding."""
+        cleaned_json = _strip_markdown_fences(raw_response)
+        if not cleaned_json:
+            raise LLMServiceError("LLM returned empty JSON output.")
+
+        try:
+            parsed_dict = json.loads(cleaned_json)
+        except json.JSONDecodeError as exc:
+            raise LLMServiceError(f"LLM returned malformed JSON: {exc}") from exc
+
+        try:
+            flexible = _FlexibleLLMResponse.model_validate(parsed_dict)
+            if flexible.bm25_query is not None:
+                bm25_query = flexible.bm25_query
+            elif flexible.bm25_keywords:
+                bm25_query = BM25Query(keywords=flexible.bm25_keywords)
+            else:
+                raise ValueError("Missing bm25_query / bm25_keywords in LLM output.")
+
+            selected_attrs = _normalize_selected_attributes(flexible.selected_patient_attributes)
+            _verify_selected_attributes_grounded(selected_attrs, patient_context)
+            graph_query = _normalize_graph_query(flexible.graph_query)
+
+            result = QueryProcessingResult(
+                query_id=query_id,
+                patient_id=patient_context.patient_id if patient_context else None,
+                original_query=original_query,
+                cleaned_query=cleaned_query,
+                clinical_intent=flexible.clinical_intent,
+                selected_patient_attributes=selected_attrs,
+                bm25_query=bm25_query,
+                semantic_query=flexible.semantic_query,
+                graph_query=graph_query,
+            )
+        except ValidationError as exc:
+            raise ContractValidationError(
+                f"LLM output failed Pydantic validation for query {query_id}: {exc}"
+            ) from exc
+        except ValueError as exc:
+            raise ContractValidationError(
+                f"Incomplete or invalid LLM output for query {query_id}: {exc}"
+            ) from exc
+
+        return result
+
+    def generate(
+        self,
+        query_id: str,
+        original_query: str,
+        cleaned_query: str,
+        patient_context: StructuredPatientContext | None = None,
+    ) -> QueryProcessingResult:
+        """Generate and validate BM25, Semantic, and Graph queries via Gemini."""
+        prompt = self.build_prompt(cleaned_query=cleaned_query, patient_context=patient_context)
+        logger.info("Generating patient-aware queries for %s using model=%s", query_id, self.model_name)
+        raw_response = self._call_gemini(prompt)
+        return self.parse_and_validate_response(
+            raw_response=raw_response,
+            query_id=query_id,
+            original_query=original_query,
+            cleaned_query=cleaned_query,
+            patient_context=patient_context,
+        )

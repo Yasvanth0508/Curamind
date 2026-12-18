@@ -420,29 +420,82 @@ Python, venv, Git, PyYAML, python-dotenv.
 
 # PHASE 9 – PATIENT CONTEXT PROCESSING
 
-**Responsibilities**
+**Objective:** Ingest structured JSON patient data from an external source, validate it with Pydantic, normalize all seven clinical categories, calculate BMI when available, and produce a standardized patient context output.
 
-- Patient JSON input.
-- Demographic validation.
-- Symptom normalization.
-- Medical history processing.
-- Medication normalization.
-- Clinical measurement validation.
-- Diagnostic findings processing.
-- Lifestyle and risk factor processing.
-- BMI calculation.
-- Missing attribute identification.
-- Structured patient context generation.
+### Responsibilities
 
-### Patient Categories
+**Patient Loader (`patient_loader.py`)**
 
-1. Demographic Information.
-2. Symptoms.
-3. Medical History.
-4. Medication History.
-5. Clinical Measurements.
-6. Diagnostic Findings.
-7. Lifestyle and Risk Factors.
+- Load structured JSON patient payloads from an external source or file.
+- Validate JSON structure and types using Pydantic models.
+- Handle missing or optional categories and optional fields (`attributes`, `text`, optional demographics) without failing on partial patient records.
+- Preserve the original JSON input (`raw_input`) for traceability and database persistence.
+
+**Context Processor (`context_processor.py`)**
+
+- Validate and normalize `Demographics` predefined fields (`name`, `age`, `gender`, `height_cm`, `weight_kg`) and optional additional key-value attributes (`additional_attributes`).
+- Automatically calculate `bmi = round(weight_kg / ((height_cm / 100) ** 2), 2)` when both `height_cm` and `weight_kg` are available and positive; leave `bmi` as `null` when either measurement is missing.
+- Process the remaining six clinical categories (`Symptoms`, `Medical History`, `Medication History`, `Clinical Measurements`, `Diagnostic Findings`, `Lifestyle and Risk Factors`), each supporting optional `attributes` (key-value pairs) and optional `text` (free-text clinical information) provided together or independently.
+- Normalize clinical terms, units, and key-value structures while preserving original `text`.
+- Identify missing categories and missing demographic/clinical fields.
+- Generate the standardized structured patient context output for PostgreSQL (`patient_profiles`, `patient_context`) and Phase 10 query processing.
+
+### Patient Categories and Input Schema
+
+1. **Demographics** (`demographics`):
+   - Predefined fields: `name`, `age`, `gender`, `height_cm`, `weight_kg` (all optional/nullable except when provided, validated for valid ranges).
+   - Additional attributes: `additional_attributes` (optional key-value dictionary for extra demographic fields).
+2. **Symptoms** (`symptoms`): `{ "attributes": { ... } | null, "text": "..." | null }`
+3. **Medical History** (`medical_history`): `{ "attributes": { ... } | null, "text": "..." | null }`
+4. **Medication History** (`medication_history`): `{ "attributes": { ... } | null, "text": "..." | null }`
+5. **Clinical Measurements** (`clinical_measurements`): `{ "attributes": { ... } | null, "text": "..." | null }`
+6. **Diagnostic Findings** (`diagnostic_findings`): `{ "attributes": { ... } | null, "text": "..." | null }`
+7. **Lifestyle and Risk Factors** (`lifestyle_and_risk_factors`): `{ "attributes": { ... } | null, "text": "..." | null }`
+
+### Standardized Patient Context JSON Structure
+
+```json
+{
+  "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+  "demographics": {
+    "name": "John Doe",
+    "age": 62,
+    "gender": "Male",
+    "height_cm": 172.0,
+    "weight_kg": 81.5,
+    "bmi": 27.55,
+    "additional_attributes": {
+      "ethnicity": "South Asian"
+    }
+  },
+  "symptoms": {
+    "attributes": { "chest_pain": true, "breathlessness": true },
+    "text": "Exertional chest pain and mild breathlessness on climbing stairs."
+  },
+  "medical_history": {
+    "attributes": { "hypertension": true, "diabetes": true },
+    "text": "History of hypertension and type 2 diabetes mellitus."
+  },
+  "medication_history": {
+    "attributes": { "current_medications": ["Aspirin 75 mg"], "allergies": [] },
+    "text": "Currently taking aspirin 75 mg daily; no known drug allergies."
+  },
+  "clinical_measurements": {
+    "attributes": { "blood_pressure": "146/88 mmHg", "heart_rate_bpm": 78 },
+    "text": "BP 146/88 mmHg, HR 78 bpm."
+  },
+  "diagnostic_findings": {
+    "attributes": { "ecg": "nonspecific ST-T changes", "lvef_pct": 55 },
+    "text": "Resting ECG shows nonspecific ST-T changes; echocardiography LVEF 55%."
+  },
+  "lifestyle_and_risk_factors": {
+    "attributes": { "smoking": "current", "family_history_cad": true },
+    "text": "Current smoker with family history of CAD."
+  },
+  "missing_categories": [],
+  "missing_fields": []
+}
+```
 
 ### Technologies
 
@@ -455,48 +508,66 @@ Python, Pydantic, JSON.
 
 ### Deliverables
 
-- Validated patient profile.
-- Structured patient context.
+- Pydantic-validated patient input loader.
+- Standardized structured patient context output (with computed BMI and missing-field metadata).
 
 ---
 
 # PHASE 10 – CLINICAL QUERY PROCESSING AND PATIENT-AWARE QUERY GENERATION
 
+**Objective:** Use the Gemini LLM to transform the original clinical query and validated structured patient JSON into three validated retrieval-specific queries with temporary per-query storage.
+
 **Responsibilities**
 
-**Query Processing**
+**Query Processing (`query_processor.py`)**
 
-- Clinical query input.
-- Query cleaning.
-- Medical entity extraction.
-- Clinical intent classification.
+- Accept natural-language clinical query and validated structured patient JSON (from Phase 9).
+- Clean and normalize the original clinical query while preserving it verbatim.
+- Coordinate patient-aware query generation and validate outputs with Pydantic.
+- Manage temporary per-query storage (local per-query JSON file or in-memory store keyed by `query_id`, e.g., `QUERY_001`) without persisting generated retrieval queries permanently in PostgreSQL.
+- Delete temporary query files after all retrieval operations complete, including during error handling.
 
-**Patient Context Selection**
+**Patient Context Selection & Patient-Aware Query Generation (`patient_aware_query_generator.py`)**
 
-- Patient context retrieval.
-- Relevant attribute selection.
-- Irrelevant attribute exclusion.
-- Missing information handling.
+- Send the clinical query and relevant structured patient context to the configurable Gemini LLM (`gemini-2.5-flash-lite` default).
+- Classify the clinical intent.
+- Select only patient attributes relevant to the query (excluding irrelevant attributes, handling missing attributes, and never inventing patient attributes).
+- Generate three retrieval-specific representations without generating diagnosis/treatment recommendations or unrestricted executable Cypher:
+  - **BM25 Query:** `{"keywords": [...]}` containing relevant medical keywords, clinical terms, and important phrases.
+  - **Semantic Query:** Patient-aware natural-language query preserving the original clinical question and incorporating relevant patient context.
+  - **Graph Query:** Structured parameters (`entities`: list of `{"name", "type"}`, `relationships`: list of allowed Neo4j relationship types, `parameters`: structured dictionary) — never unrestricted Cypher generated directly by Gemini.
+- Validate Gemini output with Pydantic and handle incomplete or invalid LLM responses safely.
 
-**Patient-Aware Query Generation**
+### Output Structure
 
-- Original query preservation.
-- Patient context integration.
-- LLM-based reformulation.
-- Structured output validation.
-
-**Retrieval-Specific Query Generation**
-
-- BM25 keywords and phrases.
-- Semantic natural-language query.
-- Knowledge Graph entities and relationships.
-- Parameterized Cypher query conditions.
+```json
+{
+  "query_id": "QUERY_001",
+  "bm25_query": {
+    "keywords": ["coronary artery disease", "chest pain"]
+  },
+  "semantic_query": "Patient-aware natural-language query...",
+  "graph_query": {
+    "entities": [
+      {
+        "name": "Coronary Artery Disease",
+        "type": "Disease"
+      },
+      {
+        "name": "Chest Pain",
+        "type": "Symptom"
+      }
+    ],
+    "relationships": ["HAS_SYMPTOM"],
+    "parameters": {}
+  }
+}
+```
 
 ### Technologies
 
 - Python.
-- ScispaCy.
-- Gemini 2.5 Flash-Lite API.
+- Gemini 2.5 Flash-Lite API (`google-genai`, configurable model).
 - Pydantic.
 
 ### Main Files
@@ -506,11 +577,10 @@ Python, Pydantic, JSON.
 
 ### Deliverables
 
-- Processed clinical query.
-- Clinical intent.
-- Selected patient context.
-- Patient-aware query.
-- Three retrieval-specific queries.
+- Processed clinical query with original query preserved.
+- Clinical intent and selected relevant patient attributes.
+- Validated BM25, semantic, and structured Graph queries.
+- Temporary per-query storage and cleanup lifecycle.
 
 ---
 
@@ -664,30 +734,39 @@ Python, Scikit-learn, Sentence-Transformers, Neo4j, PostgreSQL.
 
 # PHASE 14 – EVIDENCE EXPORT
 
+**Objective:** Export Step 6 ranked clinical evidence (`RankingPipelineOutput`) to validated JSON and CSV files with source traceability and configurable output options.
+
 **Responsibilities**
 
-- Ranked evidence formatting.
-- Evidence text inclusion.
-- Document metadata inclusion.
-- Retrieval method information.
-- Individual ranking scores.
-- Final ranking score.
-- Source URL preservation.
-- JSON export.
-- CSV export.
+- Accept Step 6 `RankingPipelineOutput` directly without manual field conversion.
+- Manage export output directory (`config/settings.yaml` `export.output_dir`, default `results/ranked_evidence`) and sanitized timestamped filenames.
+- Enforce optional `top_k` export limits and `include_detailed_scores` / `include_clinical_disclaimer` configuration flags.
+- Include query context (`query_id`, `original_query`, `patient_aware_query`), document metadata (`document_id`, `chunk_id`, `title`, `document_type`, `source`, `publication_year`, `source_url`), and evidence scoring (`content`, `retrieval_methods`, `individual_retrieval_scores`, five criterion scores, `final_score`, `final_rank`).
+- Represent unavailable metadata/scores consistently as `null` (JSON) or empty string (CSV) without inventing values.
+- Validate exported JSON and CSV files post-write (`ExportBundle` Pydantic validation and CSV header/row verification).
+
+### Export Output Structure
+
+**JSON Export (`ExportBundle`):**
+- Top-level fields: `query_id`, `original_query`, `patient_aware_query`, `total_results`, `exported_at`, `clinical_disclaimer`, `results` (`list[ExportedRankedEvidenceItem]`).
+- Per-item fields: `query_id`, `original_query`, `patient_aware_query`, `document_id`, `chunk_id`, `title`, `document_type`, `source`, `publication_year`, `source_url`, `content`, `retrieval_methods`, `individual_retrieval_scores`, `query_relevance`, `patient_relevance`, `graph_relevance`, `evidence_quality`, `evidence_recency`, `final_score`, `final_rank`.
+
+**CSV Export Columns:**
+- `query_id, original_query, patient_aware_query, document_id, chunk_id, title, document_type, source, publication_year, source_url, content, retrieval_methods` + (when `include_detailed_scores: true`: `individual_retrieval_scores, query_relevance, patient_relevance, graph_relevance, evidence_quality, evidence_recency`) + `final_score, final_rank`.
 
 ### Technologies
 
-Python, JSON, Pandas.
+Python, JSON, CSV, Pydantic.
 
 ### Main File
 
-- `result_exporter.py`
+- `src/output/result_exporter.py` (`ResultExporter`)
 
 ### Deliverables
 
-- Ranked evidence JSON.
+- Ranked evidence JSON (`ExportBundle`).
 - Ranked evidence CSV.
+- Export configuration in `config/settings.yaml` (`export:` section).
 - Source traceability records.
 
 ---

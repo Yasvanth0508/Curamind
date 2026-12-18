@@ -60,9 +60,11 @@
 | `bmi` | `NUMERIC(5,2)` | `NULL` allowed |
 | `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 
+> **Mapping Note:** When ingesting structured JSON `demographics` from an external source, `gender` maps to `sex` and `bmi` is automatically calculated when both `height_cm` and `weight_kg` are available. Full demographic fields (`name`, `gender`, computed `bmi`, and optional additional key-value attributes) are preserved in `patient_context.structured_context`.
+
 ### 1.5 `patient_context`
 
-**Purpose:** Store patient information entered through a textual input field and its structured representation.
+**Purpose:** Store structured JSON patient information received from an external source and its validated, category-level structured representations.
 
 | Attribute | Data Type | Constraints |
 |---|---|---|
@@ -74,15 +76,15 @@
 | `recorded_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 
 **Supported context categories:**
-- Demographics
-- Symptoms
-- Medical History
-- Medication History
-- Clinical Measurements
-- Diagnostic Findings
-- Lifestyle and Risk Factors
+- `Demographics` — Predefined fields (`name`, `age`, `gender`, `height_cm`, `weight_kg`), automatic `bmi` calculation when height and weight are available, plus optional additional key-value attributes (`additional_attributes`).
+- `Symptoms` — Optional `attributes` (key-value pairs) and/or optional `text`.
+- `Medical History` — Optional `attributes` (key-value pairs) and/or optional `text`.
+- `Medication History` — Optional `attributes` (key-value pairs) and/or optional `text`.
+- `Clinical Measurements` — Optional `attributes` (key-value pairs) and/or optional `text`.
+- `Diagnostic Findings` — Optional `attributes` (key-value pairs) and/or optional `text`.
+- `Lifestyle and Risk Factors` — Optional `attributes` (key-value pairs) and/or optional `text`.
 
-**Implementation:** Accept free-text patient input, preserve the original text in `raw_input`, and store the extracted structured information in `structured_context`.
+**Implementation:** Accept structured JSON patient input from an external source, preserve the serialized original JSON payload in `raw_input`, validate fields with Pydantic (supporting missing/optional fields and independent or combined `attributes` and `text` in the six non-demographic categories), and store the normalized structured representation in `structured_context`.
 
 ### 1.6 `clinical_queries`
 
@@ -95,6 +97,8 @@
 | `original_query` | `TEXT` | `NOT NULL` |
 | `patient_aware_query` | `TEXT` | `NULL` allowed |
 | `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
+
+> **Temporary Query Storage Note:** Generated retrieval-specific queries (`bm25_query`, `semantic_query`, and structured `graph_query` parameters) are **not** stored permanently in PostgreSQL. During query processing and hybrid retrieval, they are held temporarily in memory or a per-query temporary JSON file (keyed by `query_id`, e.g., `QUERY_001`) and deleted after retrieval completes (including on error).
 
 ### 1.7 `retrieval_results`
 
