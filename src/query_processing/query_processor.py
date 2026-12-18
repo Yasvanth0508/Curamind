@@ -24,7 +24,17 @@ from src.contracts import (
     StructuredPatientContext,
 )
 from src.logging_config import get_logger
+from src.patient_context.patient_loader import LoadedPatientInput, PatientInputLoader
 from src.query_processing.patient_aware_query_generator import PatientAwareQueryGenerator
+
+PatientInputSource = (
+    StructuredPatientContext
+    | LoadedPatientInput
+    | dict[str, Any]
+    | Path
+    | str
+    | None
+)
 
 logger = get_logger("query_processing.processor")
 
@@ -150,10 +160,33 @@ class QueryProcessor:
         self,
         generator: PatientAwareQueryGenerator | None = None,
         temp_store: TemporaryQueryStore | None = None,
+        patient_loader: PatientInputLoader | None = None,
+        context_processor: Any | None = None,
     ) -> None:
         self.generator = generator or PatientAwareQueryGenerator()
         self.temp_store = temp_store or TemporaryQueryStore(storage_mode="file")
+        self.patient_loader = patient_loader or PatientInputLoader()
+        self.context_processor = (
+            context_processor
+            if context_processor is not None
+            else self._resolve_optional_context_processor()
+        )
+        self._last_loaded_patient: LoadedPatientInput | None = None
         self._counter = 0
+
+    @staticmethod
+    def _resolve_optional_context_processor() -> Any | None:
+        """Load PatientContextProcessor if Rectification Part 2 is present; never duplicate it."""
+        try:
+            from src.patient_context.context_processor import PatientContextProcessor
+        except ImportError:
+            return None
+        return PatientContextProcessor()
+
+    @property
+    def last_loaded_patient_input(self) -> LoadedPatientInput | None:
+        """Locally preserved original patient input (never forwarded to Gemini)."""
+        return self._last_loaded_patient
 
     def _next_query_id(self) -> str:
         self._counter += 1
@@ -172,30 +205,99 @@ class QueryProcessor:
 
     @staticmethod
     def validate_patient_context(
-        patient_context: StructuredPatientContext | dict[str, Any] | None,
+        patient_context: PatientInputSource,
     ) -> StructuredPatientContext | None:
-        """Validate structured patient JSON from Step 2 using Pydantic."""
+        """Validate structured patient JSON using PatientInputLoader without duplicating logic."""
         if patient_context is None:
             return None
         if isinstance(patient_context, StructuredPatientContext):
             return patient_context
-        try:
-            return StructuredPatientContext.model_validate(patient_context)
-        except ValidationError as exc:
+        if isinstance(patient_context, LoadedPatientInput):
+            return patient_context.patient_context
+        return PatientInputLoader().load(patient_context)
+
+    def _run_optional_processor(
+        self,
+        patient_ctx: StructuredPatientContext,
+        loaded_input: LoadedPatientInput | None,
+    ) -> StructuredPatientContext:
+        """Invoke Part 2 PatientContextProcessor if available; otherwise return validated context."""
+        if self.context_processor is None:
+            logger.debug(
+                "PatientContextProcessor (Part 2) unavailable; passing validated StructuredPatientContext."
+            )
+            return patient_ctx
+
+        if hasattr(self.context_processor, "process"):
+            processed = self.context_processor.process(
+                loaded_input if loaded_input is not None else patient_ctx
+            )
+        elif callable(self.context_processor):
+            processed = self.context_processor(
+                loaded_input if loaded_input is not None else patient_ctx
+            )
+        else:
             raise ContractValidationError(
-                f"Invalid structured patient JSON input: {exc}"
-            ) from exc
+                "Configured context_processor must expose a .process() method or be callable."
+            )
+
+        if isinstance(processed, StructuredPatientContext):
+            return processed
+        if hasattr(processed, "patient_context") and isinstance(
+            processed.patient_context, StructuredPatientContext
+        ):
+            return processed.patient_context
+        raise ContractValidationError(
+            f"Unsupported context_processor return type: {type(processed).__name__}"
+        )
+
+    def prepare_patient_context(
+        self,
+        patient_context: PatientInputSource,
+    ) -> StructuredPatientContext | None:
+        """Load raw inputs via Part 1, run Part 2 processor if present, and skip re-processing."""
+        if patient_context is None:
+            self._last_loaded_patient = None
+            return None
+
+        # Already-processed StructuredPatientContext: avoid loading/re-processing
+        if isinstance(patient_context, StructuredPatientContext):
+            self._last_loaded_patient = None
+            return patient_context
+
+        if isinstance(patient_context, LoadedPatientInput):
+            self._last_loaded_patient = patient_context
+            return self._run_optional_processor(patient_context.patient_context, patient_context)
+
+        if isinstance(patient_context, dict):
+            loaded = self.patient_loader.load_with_original_from_dict(patient_context)
+        elif isinstance(patient_context, Path):
+            loaded = self.patient_loader.load_with_original_from_file(patient_context)
+        elif isinstance(patient_context, str):
+            stripped = patient_context.strip()
+            if stripped.startswith("{") or stripped.startswith("["):
+                loaded = self.patient_loader.load_with_original_from_json(patient_context)
+            else:
+                loaded = self.patient_loader.load_with_original_from_file(patient_context)
+        else:
+            raise ContractValidationError(
+                f"Unsupported patient_context type: {type(patient_context).__name__}"
+            )
+
+        self._last_loaded_patient = loaded
+        return self._run_optional_processor(loaded.patient_context, loaded)
 
     def process_query(
         self,
         original_query: str,
-        patient_context: StructuredPatientContext | dict[str, Any] | None = None,
+        patient_context: PatientInputSource = None,
         query_id: str | None = None,
         persist_temp: bool = True,
+        db_query_id: int | None = None,
     ) -> QueryProcessingResult:
-        """Clean query, validate patient JSON, generate 3 queries, and store temporarily."""
+        """Clean query, process/validate patient JSON, generate 3 queries, and store temporarily."""
         cleaned = self.clean_query(original_query)
-        validated_patient = self.validate_patient_context(patient_context)
+        prepared_patient = self.prepare_patient_context(patient_context)
 
         resolved_query_id = (query_id or self._next_query_id()).strip()
         if not resolved_query_id or not VALID_QUERY_ID_PATTERN.match(resolved_query_id):
@@ -207,13 +309,32 @@ class QueryProcessor:
             query_id=resolved_query_id,
             original_query=original_query.strip(),
             cleaned_query=cleaned,
-            patient_context=validated_patient,
+            patient_context=prepared_patient,
         )
+        if db_query_id is not None:
+            result = result.model_copy(update={"db_query_id": db_query_id})
 
         if persist_temp:
             self.temp_store.save(result.to_retrieval_payload())
 
         return result
+
+    def process_patient_query(
+        self,
+        original_query: str,
+        patient_input: PatientInputSource = None,
+        query_id: str | None = None,
+        persist_temp: bool = True,
+        db_query_id: int | None = None,
+    ) -> QueryProcessingResult:
+        """Explicit orchestration entry point from raw/processed patient input to Gemini queries."""
+        return self.process_query(
+            original_query=original_query,
+            patient_context=patient_input,
+            query_id=query_id,
+            persist_temp=persist_temp,
+            db_query_id=db_query_id,
+        )
 
     def get_retrieval_queries(self, query_id: str) -> GeneratedQueryPayload:
         """Retrieve temporarily stored queries for downstream retrieval modules."""
@@ -227,7 +348,7 @@ class QueryProcessor:
     def retrieval_session(
         self,
         original_query: str,
-        patient_context: StructuredPatientContext | dict[str, Any] | None = None,
+        patient_context: PatientInputSource = None,
         query_id: str | None = None,
     ) -> Iterator[tuple[QueryProcessingResult, GeneratedQueryPayload]]:
         """Run query generation and guarantee temporary file cleanup after retrieval."""

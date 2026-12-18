@@ -1,14 +1,17 @@
-"""Medical relationship extraction interfaces for Neo4j Knowledge Graph.
+"""Evidence-grounded medical relationship extraction for Neo4j Knowledge Graph.
 
-Enforces the approved relationship endpoints from Docs/DB-design.md and
-provides a reusable extraction interface linking extracted entities and
-supporting evidence chunks.
+Validates clinical relationships against explicit supporting sentences,
+directional cue patterns, and negation/uncertainty guards so relationships are
+never created from entity co-occurrence alone. Enforces all approved node and
+relationship schemas from Docs/DB-design.md.
 """
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
-from typing import Sequence
+from dataclasses import dataclass
+from typing import Literal, Sequence
 
 from pydantic import Field, model_validator
 
@@ -54,9 +57,192 @@ ALLOWED_RELATIONSHIP_ENDPOINTS: dict[
     ),
 }
 
+SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
+
+NEGATION_PATTERN = re.compile(
+    r"\b("
+    r"no|not|without|never|neither|nor|cannot|can't|did not|does not|do not|is not|are not|"
+    r"was not|were not|lack of|absence of|ruled out|excluded|contraindicated|avoid|discontinued|"
+    r"stopped|failed to|ineffective|no evidence of|not recommended|not associated with|"
+    r"no effect on|no benefit|unlikely to"
+    r")\b",
+    re.IGNORECASE,
+)
+
+SPECULATION_PATTERN = re.compile(
+    r"\b("
+    r"may|might|could|possibly|potentially|hypothesized|hypothesis|speculative|unclear|"
+    r"uncertain|whether|proposed|investigational|theoretically|warrants further study|"
+    r"remains to be determined|future trials|preliminary|if"
+    r")\b",
+    re.IGNORECASE,
+)
+
+CONTRAST_BOUNDARY_PATTERN = re.compile(
+    r"\b(however|whereas|unlike|except|on the other hand)\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class _DirectionalCueSpec:
+    """Explicit directional linguistic cues linking source and target entities."""
+
+    source_before_target: tuple[re.Pattern[str], ...]
+    target_before_source: tuple[re.Pattern[str], ...]
+
+
+def _compile_cues(*phrases: str) -> tuple[re.Pattern[str], ...]:
+    return tuple(re.compile(rf"\b{p}\b", re.IGNORECASE) for p in phrases)
+
+
+RELATIONSHIP_CUE_SPECS: dict[Neo4jRelationshipType, _DirectionalCueSpec] = {
+    Neo4jRelationshipType.HAS_SYMPTOM: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"presenting with",
+            r"presents with",
+            r"manifesting with",
+            r"manifesting as",
+            r"manifests with",
+            r"characterized by",
+            r"causes",
+            r"accompanied by",
+            r"symptoms(?: of)? include",
+        ),
+        target_before_source=_compile_cues(
+            r"secondary to",
+            r"due to",
+            r"caused by",
+            r"symptom of",
+            r"symptoms of",
+            r"in patients with",
+            r"associated with",
+        ),
+    ),
+    Neo4jRelationshipType.TREATED_BY: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"treated with",
+            r"managed with",
+            r"therapy with",
+            r"receives",
+            r"receiving",
+            r"prescribed",
+            r"administered",
+            r"responds to",
+        ),
+        target_before_source=_compile_cues(
+            r"(?:is |are )?recommended (?:in|for)",
+            r"(?:is |are )?indicated for",
+            r"(?:is |are )?used (?:to treat|for)",
+            r"treats",
+            r"for the treatment of",
+            r"for the management of",
+            r"prescribed for",
+        ),
+    ),
+    Neo4jRelationshipType.HAS_TREATMENT: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"treated with",
+            r"managed with",
+            r"undergoing",
+            r"requires",
+            r"receives",
+            r"managed by",
+        ),
+        target_before_source=_compile_cues(
+            r"(?:is |are )?indicated for",
+            r"(?:is |are )?recommended (?:in|for)",
+            r"(?:is |are )?used for",
+            r"treats",
+            r"for the treatment of",
+            r"for the management of",
+            r"in patients with",
+        ),
+    ),
+    Neo4jRelationshipType.ASSOCIATED_WITH: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"associated with",
+            r"linked to",
+            r"attributed to",
+            r"aggravated by",
+            r"risk factors? (?:include|such as)",
+        ),
+        target_before_source=_compile_cues(
+            r"increases (?:the )?risk of",
+            r"risk factor for",
+            r"predisposes to",
+            r"contributes to",
+            r"associated with",
+            r"linked to",
+        ),
+    ),
+    Neo4jRelationshipType.DIAGNOSED_BY: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"diagnosed (?:by|with)",
+            r"evaluated (?:by|with)",
+            r"assessed (?:by|with)",
+            r"detected (?:by|with)",
+            r"confirmed (?:by|with)",
+            r"screened with",
+        ),
+        target_before_source=_compile_cues(
+            r"diagnoses",
+            r"detects",
+            r"evaluates",
+            r"assesses",
+            r"confirms",
+            r"used to diagnose",
+            r"diagnostic for",
+            r"evaluation of",
+        ),
+    ),
+    Neo4jRelationshipType.HAS_OUTCOME: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"reduces",
+            r"decreases",
+            r"lowers",
+            r"prevents",
+            r"improves",
+            r"leads to",
+            r"results in",
+            r"associated with (?:reduced|lower|improved)",
+        ),
+        target_before_source=_compile_cues(
+            r"reduced by",
+            r"decreased by",
+            r"lowered by",
+            r"prevented by",
+            r"improved by",
+        ),
+    ),
+    Neo4jRelationshipType.INTERACTS_WITH: _DirectionalCueSpec(
+        source_before_target=_compile_cues(
+            r"interacts with",
+            r"interaction with",
+            r"co-administered with",
+            r"combined with",
+            r"concomitant(?:ly)? with",
+            r"potentiates",
+            r"antagonizes",
+        ),
+        target_before_source=_compile_cues(
+            r"interacts with",
+            r"interaction with",
+            r"co-administered with",
+            r"combined with",
+            r"concomitant(?:ly)? with",
+        ),
+    ),
+}
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split evidence chunk text into trimmed sentences."""
+    return [part.strip() for part in SENTENCE_SPLIT_PATTERN.split(text.strip()) if part.strip()]
+
 
 class ExtractedRelationship(ContractBaseModel):
-    """Validated medical relationship ready for Neo4j ingestion."""
+    """Validated, evidence-grounded medical relationship ready for Neo4j ingestion."""
 
     source_label: MedicalEntityType
     source_id: str = Field(..., min_length=1)
@@ -65,6 +251,9 @@ class ExtractedRelationship(ContractBaseModel):
     target_id: str = Field(..., min_length=1)
     chunk_id: str = Field(..., max_length=80)
     document_id: str = Field(..., max_length=50)
+    supporting_sentence: str = Field(..., min_length=1)
+    validation_method: str = Field(default="sentence_cue_rule_v1", min_length=1)
+    validation_status: Literal["validated"] = "validated"
 
     @model_validator(mode="after")
     def validate_endpoints(self) -> ExtractedRelationship:
@@ -79,6 +268,8 @@ class ExtractedRelationship(ContractBaseModel):
                 f"Relationship {rel.value} requires {expected[0].value} -> {expected[1].value}, "
                 f"got {self.source_label} -> {self.target_label}."
             )
+        if not self.supporting_sentence.strip():
+            raise ValueError("supporting_sentence must not be empty.")
         return self
 
 
@@ -91,46 +282,129 @@ class BaseRelationshipExtractor(ABC):
         entities: Sequence[ExtractedEntity],
         chunk: EvidenceChunk,
     ) -> list[ExtractedRelationship]:
-        """Extract approved medical relationships from co-occurring entities."""
+        """Extract validated medical relationships grounded in chunk text."""
 
 
 class RuleBasedRelationshipExtractor(BaseRelationshipExtractor):
-    """Co-occurrence and schema-rule relationship extractor interface."""
+    """Sentence-level, cue-verified, negation/speculation-guarded relationship extractor."""
+
+    @staticmethod
+    def _find_entity_spans(sentence: str, entity_name: str) -> list[tuple[int, int]]:
+        pattern = re.compile(rf"\b{re.escape(entity_name.strip())}\b", re.IGNORECASE)
+        return [(m.start(), m.end()) for m in pattern.finditer(sentence)]
+
+    @staticmethod
+    def _has_negation_or_speculation(clause_text: str) -> bool:
+        return bool(
+            NEGATION_PATTERN.search(clause_text) or SPECULATION_PATTERN.search(clause_text)
+        )
+
+    @classmethod
+    def _validate_sentence_link(
+        cls,
+        sentence: str,
+        rel_type: Neo4jRelationshipType,
+        src_spans: list[tuple[int, int]],
+        tgt_spans: list[tuple[int, int]],
+    ) -> bool:
+        cue_spec = RELATIONSHIP_CUE_SPECS.get(rel_type)
+        if cue_spec is None:
+            return False
+
+        for s_start, s_end in src_spans:
+            for t_start, t_end in tgt_spans:
+                if s_start == t_start and s_end == t_end:
+                    continue
+
+                if s_end <= t_start:
+                    between = sentence[s_end:t_start]
+                    context_window = sentence[max(0, s_start - 35) : min(len(sentence), t_end + 25)]
+                    patterns = cue_spec.source_before_target
+                elif t_end <= s_start:
+                    between = sentence[t_end:s_start]
+                    context_window = sentence[max(0, t_start - 35) : min(len(sentence), s_end + 25)]
+                    patterns = cue_spec.target_before_source
+                else:
+                    continue
+
+                if CONTRAST_BOUNDARY_PATTERN.search(between):
+                    continue
+                if cls._has_negation_or_speculation(context_window):
+                    continue
+                if any(pat.search(between) for pat in patterns):
+                    return True
+        return False
 
     def extract(
         self,
         entities: Sequence[ExtractedEntity],
         chunk: EvidenceChunk,
     ) -> list[ExtractedRelationship]:
-        """Build schema-valid candidate relationships within an evidence chunk."""
-        by_label: dict[str, list[ExtractedEntity]] = {}
-        for entity in entities:
-            if entity.chunk_id == chunk.chunk_id:
-                by_label.setdefault(str(entity.label), []).append(entity)
+        """Extract only relationships explicitly supported by non-negated, non-speculative sentences."""
+        chunk_entities = [e for e in entities if e.chunk_id == chunk.chunk_id]
+        if len(chunk_entities) < 2:
+            return []
 
+        by_label: dict[str, list[ExtractedEntity]] = {}
+        for entity in chunk_entities:
+            by_label.setdefault(str(entity.label), []).append(entity)
+
+        sentences = split_sentences(chunk.content)
         relationships: list[ExtractedRelationship] = []
         seen: set[tuple[str, str, str]] = set()
 
-        for rel_type, (src_type, tgt_type) in ALLOWED_RELATIONSHIP_ENDPOINTS.items():
-            sources = by_label.get(src_type.value, [])
-            targets = by_label.get(tgt_type.value, [])
-            for src in sources:
-                for tgt in targets:
-                    if src.entity_id == tgt.entity_id:
+        for sentence in sentences:
+            entity_spans: dict[str, list[tuple[int, int]]] = {}
+            for entity in chunk_entities:
+                spans = self._find_entity_spans(sentence, entity.name)
+                if spans:
+                    entity_spans[entity.entity_id] = spans
+
+            if len(entity_spans) < 2:
+                continue
+
+            for rel_type, (src_type, tgt_type) in ALLOWED_RELATIONSHIP_ENDPOINTS.items():
+                sources = by_label.get(src_type.value, [])
+                targets = by_label.get(tgt_type.value, [])
+                for src in sources:
+                    src_spans = entity_spans.get(src.entity_id)
+                    if not src_spans:
                         continue
-                    key = (src.entity_id, rel_type.value, tgt.entity_id)
-                    if key in seen:
-                        continue
-                    seen.add(key)
-                    relationships.append(
-                        ExtractedRelationship(
-                            source_label=src_type,
-                            source_id=src.entity_id,
-                            relationship_type=rel_type,
-                            target_label=tgt_type,
-                            target_id=tgt.entity_id,
-                            chunk_id=chunk.chunk_id,
-                            document_id=chunk.document_id,
+                    for tgt in targets:
+                        if src.entity_id == tgt.entity_id:
+                            continue
+                        tgt_spans = entity_spans.get(tgt.entity_id)
+                        if not tgt_spans:
+                            continue
+
+                        dedup_key = (
+                            (
+                                tuple(sorted((src.entity_id, tgt.entity_id)))[0],
+                                rel_type.value,
+                                tuple(sorted((src.entity_id, tgt.entity_id)))[1],
+                            )
+                            if rel_type == Neo4jRelationshipType.INTERACTS_WITH
+                            else (src.entity_id, rel_type.value, tgt.entity_id)
                         )
-                    )
+                        if dedup_key in seen:
+                            continue
+
+                        if not self._validate_sentence_link(sentence, rel_type, src_spans, tgt_spans):
+                            continue
+
+                        seen.add(dedup_key)
+                        relationships.append(
+                            ExtractedRelationship(
+                                source_label=src_type,
+                                source_id=src.entity_id,
+                                relationship_type=rel_type,
+                                target_label=tgt_type,
+                                target_id=tgt.entity_id,
+                                chunk_id=chunk.chunk_id,
+                                document_id=chunk.document_id,
+                                supporting_sentence=sentence,
+                                validation_method="sentence_cue_rule_v1",
+                                validation_status="validated",
+                            )
+                        )
         return relationships

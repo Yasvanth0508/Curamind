@@ -159,6 +159,13 @@ class HybridRetriever:
             succeeded_methods.append(method)
             if not hits:
                 warnings.append(f"{method.value} retrieval returned 0 results.")
+            if payload.db_query_id is not None:
+                hits = [
+                    h.model_copy(update={"db_query_id": payload.db_query_id})
+                    if h.db_query_id is None
+                    else h
+                    for h in hits
+                ]
             consolidated.extend(hits)
 
         if fail_on_all_failed and not succeeded_methods:
@@ -176,6 +183,7 @@ class HybridRetriever:
 
         return HybridRetrievalOutput(
             query_id=payload.query_id,
+            db_query_id=payload.db_query_id,
             results=consolidated,
             succeeded_methods=succeeded_methods,
             failed_methods=failed_methods,

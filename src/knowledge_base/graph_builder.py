@@ -207,6 +207,9 @@ class GraphBuilder:
             f"MATCH (a:{src_enum.value} {{{src_id_prop}: $source_id}}), "
             f"(b:{tgt_enum.value} {{{tgt_id_prop}: $target_id}}) "
             f"MERGE (a)-[r:{rel_enum.value} {{chunk_id: $chunk_id, document_id: $document_id}}]->(b) "
+            "SET r.supporting_sentence = $supporting_sentence, "
+            "r.validation_method = $validation_method, "
+            "r.validation_status = $validation_status "
             "RETURN type(r) AS relationship_type"
         )
 
@@ -253,7 +256,7 @@ class GraphBuilder:
         return len(entities)
 
     def upsert_relationships(self, relationships: Sequence[ExtractedRelationship]) -> int:
-        """Create or update validated relationships between medical entity nodes."""
+        """Create or update validated relationships with provenance in Neo4j."""
         for rel in relationships:
             cypher = self.build_relationship_merge_cypher(
                 MedicalEntityType(rel.source_label),
@@ -267,6 +270,9 @@ class GraphBuilder:
                     "target_id": rel.target_id,
                     "chunk_id": rel.chunk_id,
                     "document_id": rel.document_id,
+                    "supporting_sentence": rel.supporting_sentence,
+                    "validation_method": rel.validation_method,
+                    "validation_status": rel.validation_status,
                 },
             )
         return len(relationships)

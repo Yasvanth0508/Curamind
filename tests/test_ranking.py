@@ -34,13 +34,65 @@ class TestRelevanceScorerAndRankingPipeline(unittest.TestCase):
 
     def test_missing_quality_and_recency_are_not_invented(self) -> None:
         scorer = RelevanceScorer()
-        self.assertEqual(scorer.score_evidence_quality(document_type=None), 0.0)
-        self.assertEqual(scorer.score_evidence_quality(document_type="Unknown Category"), 0.0)
-        self.assertEqual(scorer.score_evidence_recency(publication_year=None), 0.0)
+        self.assertIsNone(scorer.score_evidence_quality(document_type=None))
+        self.assertIsNone(scorer.score_evidence_quality(document_type="Unknown Category"))
+        # Category alone must never fabricate a quality score
+        self.assertIsNone(scorer.score_evidence_quality(document_type="Clinical Guideline"))
+        self.assertIsNone(scorer.score_evidence_quality(document_type="Systematic Review"))
+        # Trial phase / status / registration alone do not establish quality
+        trial_assessment = scorer.assess_evidence_quality(
+            evidence_meta={
+                "document_type": "Clinical Trial",
+                "trial_phase": "Phase 3",
+                "trial_status": "Completed",
+                "nct_id": "NCT01234567",
+            }
+        )
+        self.assertFalse(trial_assessment.available)
+        self.assertIsNone(trial_assessment.score)
+        self.assertEqual(trial_assessment.descriptive_metadata["trial_phase"], "Phase 3")
 
-        self.assertEqual(scorer.score_evidence_quality(document_type="Clinical Guideline"), 1.0)
+        # Explicit rubric indicators DO produce explainable quality scores with provenance
+        guideline_assessment = scorer.assess_evidence_quality(
+            evidence_meta={
+                "document_type": "Clinical Guideline",
+                "evidence_level": "Level A",
+                "recommendation_class": "Class I",
+                "source": "ESC",
+            }
+        )
+        self.assertTrue(guideline_assessment.available)
+        self.assertEqual(guideline_assessment.score, 1.0)
+        self.assertEqual(len(guideline_assessment.indicators_used), 2)
+
+        rct_assessment = scorer.assess_evidence_quality(
+            evidence_meta={
+                "document_type": "RCT",
+                "randomization": "adequate",
+                "risk_of_bias": "some concerns",
+            }
+        )
+        self.assertTrue(rct_assessment.available)
+        self.assertAlmostEqual(rct_assessment.score, 0.825, places=4)
+
+        self.assertEqual(scorer.score_evidence_recency(publication_year=None), 0.0)
         self.assertEqual(scorer.score_evidence_recency(publication_year=2026), 1.0)
         self.assertEqual(scorer.score_evidence_recency(publication_year=2000), 0.10)
+
+    def test_unavailable_quality_renormalizes_available_weights(self) -> None:
+        scorer = RelevanceScorer()
+        renorm_score = scorer.compute_final_score(
+            query_relevance=0.90,
+            patient_relevance=0.80,
+            graph_relevance=0.60,
+            evidence_quality=None,
+            evidence_recency=0.70,
+        )
+        expected = round((0.30 * 0.90 + 0.30 * 0.80 + 0.15 * 0.60 + 0.10 * 0.70) / 0.85, 5)
+        self.assertAlmostEqual(renorm_score, expected, places=5)
+        eff = scorer.get_effective_weights(evidence_quality_available=False)
+        self.assertEqual(eff["evidence_quality"], 0.0)
+        self.assertAlmostEqual(sum(eff.values()), 1.0, places=6)
 
     def test_normalize_scores_with_sklearn_and_uniform_guard(self) -> None:
         scorer = RelevanceScorer()
@@ -59,7 +111,7 @@ class TestRelevanceScorerAndRankingPipeline(unittest.TestCase):
                 evidence_quality=0.10,
                 evidence_recency=0.10,
             ),
-            evidence_quality_scores={"RCT": 0.85},
+            evidence_quality_rubric={"RCT": {"risk_of_bias": {"low": 1.0}}},
             recency={"reference_year": 2026, "max_age_years": 15, "min_score": 0.10},
             missing_values=MissingValuesConfig(),
         )
@@ -123,6 +175,8 @@ class TestRelevanceScorerAndRankingPipeline(unittest.TestCase):
                 "document_type": "Clinical Guideline",
                 "source": "ESC",
                 "publication_year": 2024,
+                "evidence_level": "Level A",
+                "recommendation_class": "Class I",
                 "source_url": "https://example.org/esc2024",
                 "section": "Antithrombotic Therapy",
                 "content": (
@@ -156,8 +210,14 @@ class TestRelevanceScorerAndRankingPipeline(unittest.TestCase):
         self.assertEqual(output.rankings[1].final_rank, 2)
         self.assertGreater(output.rankings[0].final_score, output.rankings[1].final_score)
 
-        # Verify exact Section 6 output keys & formula consistency
+        # Verify exact Section 6 output keys, quality availability, and formula consistency
         r0 = output.rankings[0]
+        r1 = output.rankings[1]
+        self.assertTrue(r0.evidence_quality_available)
+        self.assertEqual(r0.evidence_quality, 1.0)
+        self.assertFalse(r1.evidence_quality_available)
+        self.assertIsNone(r1.evidence_quality)
+        self.assertAlmostEqual(r1.final_score, r1.compute_weighted_score(), places=5)
         self.assertIsInstance(r0, EvidenceRanking)
         self.assertAlmostEqual(r0.final_score, r0.compute_weighted_score(), places=5)
         dumped = r0.model_dump(mode="json", exclude={"ranking_id"})

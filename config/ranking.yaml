@@ -24,12 +24,129 @@ ranking:
     evidence_quality: 0.15
     evidence_recency: 0.10
 
-  evidence_quality_scores:
-    "Clinical Guideline": 1.00
-    "Systematic Review": 0.95
-    "RCT": 0.85
-    "Original Research": 0.75
-    "Clinical Trial": 0.65
+  # Policy when explicit evidence quality metadata is unavailable:
+  # - renormalize_available_weights: preserve base weight proportions across available criteria
+  # - use_missing_default: fall back to missing_values.default_evidence_quality
+  missing_quality_policy: "renormalize_available_weights"
+
+  # Transparent rubric evaluated ONLY from explicit quality indicators in metadata.
+  # Document category alone never produces a quality score.
+  evidence_quality_rubric:
+    "Clinical Guideline":
+      evidence_level:
+        "level a": 1.00
+        "a": 1.00
+        "1a": 1.00
+        "1b": 0.90
+        "level b": 0.75
+        "b": 0.75
+        "level c": 0.50
+        "c": 0.50
+        "expert opinion": 0.45
+      recommendation_class:
+        "class i": 1.00
+        "strong": 1.00
+        "class iia": 0.80
+        "moderate": 0.75
+        "class iib": 0.60
+        "weak": 0.55
+        "class iii": 0.30
+      grading_system:
+        "grade high": 1.00
+        "high": 1.00
+        "grade moderate": 0.75
+        "moderate": 0.75
+        "grade low": 0.50
+        "low": 0.50
+        "grade very low": 0.25
+        "very low": 0.25
+
+    "Systematic Review":
+      risk_of_bias:
+        "low": 1.00
+        "some concerns": 0.65
+        "moderate": 0.65
+        "unclear": 0.50
+        "high": 0.30
+      methodology_quality:
+        "high": 1.00
+        "moderate": 0.70
+        "low": 0.40
+        "critically low": 0.20
+      quality_assessment:
+        "high": 1.00
+        "moderate": 0.75
+        "low": 0.50
+        "very low": 0.25
+
+    "RCT":
+      randomization:
+        "adequate": 1.00
+        "randomized": 0.90
+        "true": 0.90
+        "unclear": 0.50
+        "inadequate": 0.20
+        "false": 0.20
+      blinding:
+        "triple-blind": 1.00
+        "double-blind": 0.95
+        "adequate": 0.95
+        "single-blind": 0.65
+        "open-label": 0.50
+        "unclear": 0.50
+        "none": 0.30
+      allocation_concealment:
+        "adequate": 1.00
+        "unclear": 0.50
+        "inadequate": 0.20
+      risk_of_bias:
+        "low": 1.00
+        "some concerns": 0.65
+        "moderate": 0.65
+        "unclear": 0.50
+        "high": 0.30
+
+    "Original Research":
+      study_design:
+        "prospective cohort": 0.80
+        "cohort": 0.70
+        "case-control": 0.60
+        "cross-sectional": 0.50
+        "case series": 0.35
+        "case report": 0.25
+      methodology_quality:
+        "high": 0.95
+        "moderate": 0.70
+        "low": 0.40
+      quality_assessment:
+        "high": 0.95
+        "moderate": 0.70
+        "low": 0.40
+
+    "Clinical Trial":
+      # Trial phase/status/registration alone do not establish quality;
+      # only explicit methodological quality indicators score Clinical Trial quality.
+      randomization:
+        "adequate": 1.00
+        "randomized": 0.90
+        "true": 0.90
+        "unclear": 0.50
+        "inadequate": 0.20
+      blinding:
+        "triple-blind": 1.00
+        "double-blind": 0.95
+        "single-blind": 0.65
+        "open-label": 0.50
+        "none": 0.30
+      risk_of_bias:
+        "low": 1.00
+        "some concerns": 0.65
+        "moderate": 0.65
+        "high": 0.30
+      quality_assessment:
+        "high": 0.95
+        "moderate": 0.70
+        "low": 0.40
 
   recency:
     reference_year: 2026
