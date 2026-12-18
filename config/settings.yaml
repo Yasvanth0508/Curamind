@@ -99,6 +99,18 @@ contracts:
     evidence_quality: 0.15
     evidence_recency: 0.10
 
+export:
+  output_dir: "results/ranked_evidence"
+  formats:
+    - "json"
+    - "csv"
+  filename_template: "{query_id}_ranked_evidence_{timestamp}"
+  include_timestamp: true
+  top_k: null
+  include_detailed_scores: true
+  include_clinical_disclaimer: true
+  clinical_disclaimer: "Clinical evidence support only; does not constitute medical diagnosis, treatment prescription, or replacement of clinical judgment."
+
 logging:
   level: "INFO"
   format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"

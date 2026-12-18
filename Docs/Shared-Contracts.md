@@ -58,8 +58,8 @@ This document defines the canonical Phase 3 data contracts, naming conventions, 
 | **2. Preprocessing → Knowledge Base** | `src/preprocessing/` | `src/knowledge_base/` | `PreprocessedCorpusBatch` (`documents: list[DocumentMetadata]`, `chunks: list[EvidenceChunk]`) or `.jsonl` of `EvidenceChunk` |
 | **3. Patient Context → Query Processing** | `src/patient_context/` | `src/query_processing/` | Validated 7-category structured patient JSON (`demographics` + 6 `{attributes, text}` categories, or `StructuredPatientBundle`) |
 | **4. Query Processing → Retrieval** | `src/query_processing/` | `src/retrieval/` | `GeneratedRetrievalQueries` (`query_id`, `bm25_query: {keywords}`, `semantic_query`, `graph_query: {entities, relationships, parameters}`) via temporary per-query storage |
-| **5. Retrieval → Deduplication & Ranking** | `src/retrieval/` | `src/ranking/` | `list[RetrievalResult]` → `list[ConsolidatedCandidate]` (`query_id`, `chunk_id`, `document_id`, `retrieval_methods`, `method_scores`, `near_duplicate_group_ids`) |
-| **6. Ranking → Evidence Export** | `src/ranking/` | `src/output/` | `ExportedEvidenceRecord` (`ranking: EvidenceRanking`, `document: DocumentMetadata`, `content`, `section`, `retrieval_methods`) |
+| **5. Retrieval → Deduplication & Ranking** | `src/retrieval/` | `src/ranking/` | `HybridRetrievalOutput` (`list[RetrievalResult]`) → `RankingPipelineOutput` (`list[EvidenceRanking]`, `list[RankedEvidenceDetail]`) |
+| **6. Ranking → Evidence Export** | `src/ranking/` | `src/output/` | `RankingPipelineOutput` → `ResultExporter.export()` → `ExportBundle` (`.json`) & flat tabular `.csv` |
 
 ---
 
@@ -69,3 +69,12 @@ This document defines the canonical Phase 3 data contracts, naming conventions, 
 - **pgvector (`chunk_embeddings`):** `VECTOR(768)` configured in [settings.yaml](file:///d:/Mini_Project/Curamind/config/settings.yaml) (`embedding.dimension: 768`, `distance_metric: cosine`) with an HNSW `vector_cosine_ops` index.
 - **BM25 (`storage/bm25/`):** `chunk_mapping.json` stores an ordered list of unique `chunk_id` strings aligned 1:1 with `bm25_index.pkl` corpus positions; every entry must match a valid PostgreSQL `evidence_chunks(chunk_id)`.
 - **Neo4j (`storage/knowledge_graph/graph_schema.cypher`):** Unique IDs (`disease_id`, `symptom_id`, `medication_id`, `treatment_id`, `risk_id`, `test_id`, `outcome_id`) and name indexes on the 7 medical entity labels, plus `EvidenceChunk(chunk_id)` linked via `SUPPORTED_BY` for end-to-end chunk traceability.
+- **Evidence Export (`config/settings.yaml` `export:`):** Configured with `output_dir: results/ranked_evidence`, `formats: [json, csv]`, `filename_template`, optional `top_k`, `include_detailed_scores`, and `include_clinical_disclaimer`.
+
+---
+
+## 5. Remaining Integration Dependencies
+
+1. **Step 2 (`src/patient_context/`):** `patient_loader.py` and `context_processor.py` are not yet implemented; Step 3 and Step 6 currently accept `StructuredPatientContext` JSON/models directly.
+2. **Part 1 Corpus & Live Databases:** Validated Part 1 evidence chunks, live PostgreSQL (`pgvector`), serialized BM25 index, and populated Neo4j Knowledge Graph are required before end-to-end corpus execution.
+3. **PostgreSQL `query_id` Type Alignment:** `DB-design.md` uses `BIGSERIAL`/`BIGINT` for `clinical_queries.query_id`, whereas Steps 3–7 pipeline contracts support string IDs (e.g., `"QUERY_001"`). Phase 16 integration must map or enforce integer DB IDs when persisting `retrieval_results` and `evidence_ranking` rows to PostgreSQL.

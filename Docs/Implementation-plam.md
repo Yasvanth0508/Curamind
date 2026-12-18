@@ -734,30 +734,39 @@ Python, Scikit-learn, Sentence-Transformers, Neo4j, PostgreSQL.
 
 # PHASE 14 – EVIDENCE EXPORT
 
+**Objective:** Export Step 6 ranked clinical evidence (`RankingPipelineOutput`) to validated JSON and CSV files with source traceability and configurable output options.
+
 **Responsibilities**
 
-- Ranked evidence formatting.
-- Evidence text inclusion.
-- Document metadata inclusion.
-- Retrieval method information.
-- Individual ranking scores.
-- Final ranking score.
-- Source URL preservation.
-- JSON export.
-- CSV export.
+- Accept Step 6 `RankingPipelineOutput` directly without manual field conversion.
+- Manage export output directory (`config/settings.yaml` `export.output_dir`, default `results/ranked_evidence`) and sanitized timestamped filenames.
+- Enforce optional `top_k` export limits and `include_detailed_scores` / `include_clinical_disclaimer` configuration flags.
+- Include query context (`query_id`, `original_query`, `patient_aware_query`), document metadata (`document_id`, `chunk_id`, `title`, `document_type`, `source`, `publication_year`, `source_url`), and evidence scoring (`content`, `retrieval_methods`, `individual_retrieval_scores`, five criterion scores, `final_score`, `final_rank`).
+- Represent unavailable metadata/scores consistently as `null` (JSON) or empty string (CSV) without inventing values.
+- Validate exported JSON and CSV files post-write (`ExportBundle` Pydantic validation and CSV header/row verification).
+
+### Export Output Structure
+
+**JSON Export (`ExportBundle`):**
+- Top-level fields: `query_id`, `original_query`, `patient_aware_query`, `total_results`, `exported_at`, `clinical_disclaimer`, `results` (`list[ExportedRankedEvidenceItem]`).
+- Per-item fields: `query_id`, `original_query`, `patient_aware_query`, `document_id`, `chunk_id`, `title`, `document_type`, `source`, `publication_year`, `source_url`, `content`, `retrieval_methods`, `individual_retrieval_scores`, `query_relevance`, `patient_relevance`, `graph_relevance`, `evidence_quality`, `evidence_recency`, `final_score`, `final_rank`.
+
+**CSV Export Columns:**
+- `query_id, original_query, patient_aware_query, document_id, chunk_id, title, document_type, source, publication_year, source_url, content, retrieval_methods` + (when `include_detailed_scores: true`: `individual_retrieval_scores, query_relevance, patient_relevance, graph_relevance, evidence_quality, evidence_recency`) + `final_score, final_rank`.
 
 ### Technologies
 
-Python, JSON, Pandas.
+Python, JSON, CSV, Pydantic.
 
 ### Main File
 
-- `result_exporter.py`
+- `src/output/result_exporter.py` (`ResultExporter`)
 
 ### Deliverables
 
-- Ranked evidence JSON.
+- Ranked evidence JSON (`ExportBundle`).
 - Ranked evidence CSV.
+- Export configuration in `config/settings.yaml` (`export:` section).
 - Source traceability records.
 
 ---

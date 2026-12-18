@@ -447,29 +447,27 @@ Where:
 
 ---
 
-### Module 8: Evidence Presentation
+### Module 8: Evidence Presentation and Export
 
-**Objective:** Presentation of ranked clinical evidence with source traceability.
+**Objective:** Export and presentation of ranked clinical evidence with full source traceability.
 
 **Technologies:**
-- Frontend – React.js.
-- Backend API – FastAPI.
+- Frontend (Full Stack Scope) – React.js.
+- Backend API (Full Stack Scope) – FastAPI.
 - Evidence Metadata – Supabase PostgreSQL.
-- Evidence Organization – Python.
+- Evidence Organization & Export – Python (`src/output/result_exporter.py`), Pydantic, JSON, CSV.
+- Configuration – `config/settings.yaml` (`export:` section).
 - Source References – Original document URLs.
 
 **Implementation Process:**
-1. Receive final ranked evidence.
-2. Retrieve associated document metadata.
-3. Display evidence in descending relevance order.
-4. Present evidence text and document title.
-5. Display document type, section and publication year.
-6. Provide original source URLs.
-7. Display ranking scores and relevance factors.
-8. Group related evidence where appropriate.
-9. Display clinical evidence support disclaimer.
+1. Accept final ranked evidence (`RankingPipelineOutput`) directly from Module 7 (`src/ranking/ranking_pipeline.py`).
+2. Preserve query context (`query_id`, `original_query`, `patient_aware_query`), document metadata (`document_id`, `chunk_id`, `title`, `document_type`, `source`, `publication_year`, `source_url`), and evidence scoring (`content`, `retrieval_methods`, `individual_retrieval_scores`, five criterion scores, `final_score`, `final_rank`).
+3. Apply configurable export settings (`output_dir`, `formats`, `filename_template`, optional `top_k`, `include_detailed_scores`, `include_clinical_disclaimer`).
+4. Represent unavailable metadata or scores consistently as `null` (JSON) or empty cell (CSV) without inventing values.
+5. Export validated JSON (`ExportBundle`) and CSV files and verify written output integrity.
+6. Display clinical evidence support disclaimer.
 
-**Output:** Ranked clinical evidence with relevance information, document details and source traceability.
+**Output:** Validated JSON and CSV ranked clinical evidence files with relevance scores, document metadata, and source traceability.
 
 ---
 

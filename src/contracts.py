@@ -13,7 +13,7 @@ import re
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Annotated, Any, TypeVar
+from typing import Annotated, Any, Literal, TypeVar
 from uuid import UUID, uuid4
 
 import yaml
@@ -731,6 +731,34 @@ class RankingWeightsConfig(ContractBaseModel):
         return self
 
 
+class NearDuplicateConfig(ContractBaseModel):
+    """Near-duplicate detection settings."""
+
+    enabled: bool = True
+    similarity_metric: str = Field(default="cosine", pattern=r"^(cosine)$")
+    similarity_threshold: NormalizedScore = 0.90
+    keep_highest_score: bool = True
+
+
+class DeduplicationSettingsConfig(ContractBaseModel):
+    """Validated deduplication settings from config/ranking.yaml."""
+
+    exact_match_key: str = "chunk_id"
+    preserve_all_methods: bool = True
+    same_document_distinct_chunks: bool = True
+    near_duplicate: NearDuplicateConfig = Field(default_factory=NearDuplicateConfig)
+
+
+class MissingValuesConfig(ContractBaseModel):
+    """Explicit fallback scores when evidence metadata or context is missing."""
+
+    default_query_relevance: NormalizedScore = 0.0
+    default_patient_relevance: NormalizedScore = 0.0
+    default_graph_relevance: NormalizedScore = 0.0
+    default_evidence_quality: NormalizedScore = 0.0
+    default_evidence_recency: NormalizedScore = 0.0
+
+
 class RankingSettingsConfig(ContractBaseModel):
     """Validated ranking & deduplication settings from config/ranking.yaml."""
 
@@ -739,6 +767,75 @@ class RankingSettingsConfig(ContractBaseModel):
     weights: RankingWeightsConfig
     evidence_quality_scores: dict[str, NormalizedScore]
     recency: dict[str, Any]
+    missing_values: MissingValuesConfig = Field(default_factory=MissingValuesConfig)
+    scoring: dict[str, float] = Field(default_factory=dict)
+
+
+class ExportSettingsConfig(ContractBaseModel):
+    """Validated evidence export settings from config/settings.yaml."""
+
+    output_dir: str = Field(default="results/ranked_evidence", min_length=1)
+    formats: list[Literal["json", "csv"]] = Field(default_factory=lambda: ["json", "csv"], min_length=1)
+    filename_template: str = Field(default="{query_id}_ranked_evidence_{timestamp}", min_length=1)
+    include_timestamp: bool = True
+    top_k: PositiveInt | None = None
+    include_detailed_scores: bool = True
+    include_clinical_disclaimer: bool = True
+    clinical_disclaimer: str = Field(
+        default="Clinical evidence support only; does not replace clinical judgment.",
+        min_length=1,
+    )
+
+
+class ExportedRankedEvidenceItem(ContractBaseModel):
+    """Standardized Step 7 ranked evidence export record (JSON item / CSV row)."""
+
+    # Query Information
+    query_id: QueryId
+    original_query: str | None = None
+    patient_aware_query: str | None = None
+
+    # Document Information
+    document_id: str = Field(..., max_length=50)
+    chunk_id: str = Field(..., max_length=80)
+    title: str | None = None
+    document_type: str | None = None
+    source: str | None = None
+    publication_year: int | None = Field(default=None, gt=1900, le=2100)
+    source_url: str | None = None
+
+    # Evidence Information
+    content: str | None = None
+    retrieval_methods: list[RetrievalMethod] = Field(default_factory=list)
+    individual_retrieval_scores: dict[str, NormalizedScore] | None = None
+    query_relevance: NormalizedScore | None = None
+    patient_relevance: NormalizedScore | None = None
+    graph_relevance: NormalizedScore | None = None
+    evidence_quality: NormalizedScore | None = None
+    evidence_recency: NormalizedScore | None = None
+    final_score: NormalizedScore
+    final_rank: PositiveInt
+
+    @model_validator(mode="after")
+    def check_document_chunk_link(self) -> ExportedRankedEvidenceItem:
+        if not DOCUMENT_ID_PATTERN.match(self.document_id):
+            raise ValueError(f"Invalid document_id format: {self.document_id!r}")
+        if not CHUNK_ID_PATTERN.match(self.chunk_id):
+            raise ValueError(f"Invalid chunk_id format: {self.chunk_id!r}")
+        validate_chunk_belongs_to_document(self.chunk_id, self.document_id)
+        return self
+
+
+class ExportBundle(ContractBaseModel):
+    """Top-level JSON export payload produced by ResultExporter."""
+
+    query_id: QueryId
+    original_query: str | None = None
+    patient_aware_query: str | None = None
+    total_results: NonNegativeInt
+    exported_at: datetime
+    clinical_disclaimer: str | None = None
+    results: list[ExportedRankedEvidenceItem] = Field(default_factory=list)
 
 
 def load_yaml_config(path: Path | str) -> dict[str, Any]:
