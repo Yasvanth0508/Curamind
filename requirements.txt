@@ -1,3 +1,4 @@
-# CuraMind Phase 1 Core Dependencies
+# CuraMind Phase 1 & Phase 3 Core Dependencies
 PyYAML>=6.0.2
 python-dotenv>=1.0.1
+pydantic>=2.6.0

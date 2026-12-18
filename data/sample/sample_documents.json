@@ -1,0 +1,20 @@
+[
+  {
+    "document_id": "CAD_DOC_001",
+    "title": "2024 ESC Guidelines for the management of chronic coronary syndromes",
+    "document_type": "Clinical Guideline",
+    "source": "ESC",
+    "publication_year": 2024,
+    "doi": "10.1093/eurheartj/ehae177",
+    "source_url": "https://academic.oup.com/eurheartj/article/45/36/3415/7743115"
+  },
+  {
+    "document_id": "CAD_DOC_002",
+    "title": "Antiplatelet therapy in patients with coronary artery disease and diabetes mellitus",
+    "document_type": "RCT",
+    "source": "PubMed Central",
+    "publication_year": 2023,
+    "doi": null,
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC0000002/"
+  }
+]

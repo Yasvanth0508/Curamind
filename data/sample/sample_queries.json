@@ -1,0 +1,14 @@
+[
+  {
+    "query_id": 1,
+    "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+    "original_query": "What treatment options are available for coronary artery disease?",
+    "patient_aware_query": "Treatment evidence for coronary artery disease in a 62-year-old male with exertional chest pain, hypertension, type 2 diabetes mellitus, current aspirin use, and smoking history."
+  },
+  {
+    "query_id": 2,
+    "patient_id": null,
+    "original_query": "What is the role of low-dose aspirin in chronic coronary syndromes?",
+    "patient_aware_query": null
+  }
+]

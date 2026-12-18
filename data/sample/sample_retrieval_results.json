@@ -1,0 +1,34 @@
+[
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_001_CHUNK_001",
+    "document_id": "CAD_DOC_001",
+    "retrieval_method": "BM25",
+    "retrieval_score": 0.89,
+    "retrieval_rank": 1
+  },
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_001_CHUNK_001",
+    "document_id": "CAD_DOC_001",
+    "retrieval_method": "SEMANTIC",
+    "retrieval_score": 0.94,
+    "retrieval_rank": 1
+  },
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_001_CHUNK_001",
+    "document_id": "CAD_DOC_001",
+    "retrieval_method": "GRAPH",
+    "retrieval_score": 0.85,
+    "retrieval_rank": 1
+  },
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_002_CHUNK_001",
+    "document_id": "CAD_DOC_002",
+    "retrieval_method": "SEMANTIC",
+    "retrieval_score": 0.84,
+    "retrieval_rank": 2
+  }
+]

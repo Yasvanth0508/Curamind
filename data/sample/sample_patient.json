@@ -1,0 +1,80 @@
+{
+  "profile": {
+    "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+    "age": 62,
+    "sex": "Male",
+    "height_cm": 172.0,
+    "weight_kg": 81.5,
+    "bmi": 27.55
+  },
+  "contexts": [
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "62-year-old male, height 172 cm, weight 81.5 kg",
+      "category": "Demographics",
+      "structured_context": {
+        "age": 62,
+        "sex": "Male",
+        "height_cm": 172.0,
+        "weight_kg": 81.5,
+        "bmi": 27.55
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "Exertional chest pain and mild breathlessness on climbing stairs",
+      "category": "Symptoms",
+      "structured_context": {
+        "symptoms": ["chest pain", "breathlessness"]
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "History of hypertension and type 2 diabetes mellitus",
+      "category": "Medical History",
+      "structured_context": {
+        "conditions": ["hypertension", "type 2 diabetes mellitus"]
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "Currently taking aspirin 75 mg daily; no known drug allergies",
+      "category": "Medication History",
+      "structured_context": {
+        "current_medications": [{"name": "aspirin", "dosage": "75 mg daily"}],
+        "allergies": []
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "BP 146/88 mmHg, HR 78 bpm, LDL cholesterol 135 mg/dL, fasting glucose 142 mg/dL",
+      "category": "Clinical Measurements",
+      "structured_context": {
+        "blood_pressure": "146/88 mmHg",
+        "heart_rate_bpm": 78,
+        "ldl_mg_dl": 135,
+        "fasting_glucose_mg_dl": 142
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "Resting ECG shows nonspecific ST-T changes; echocardiography LVEF 55%",
+      "category": "Diagnostic Findings",
+      "structured_context": {
+        "ecg": "nonspecific ST-T changes",
+        "echocardiography_lvef_pct": 55
+      }
+    },
+    {
+      "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+      "raw_input": "Current smoker (10 cigarettes/day), sedentary lifestyle, family history of CAD",
+      "category": "Lifestyle and Risk Factors",
+      "structured_context": {
+        "smoking": "current",
+        "physical_activity": "low",
+        "family_history_cad": true
+      }
+    }
+  ],
+  "missing_categories": []
+}

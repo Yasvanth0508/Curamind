@@ -1,0 +1,24 @@
+[
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_001_CHUNK_001",
+    "query_relevance": 0.92,
+    "patient_relevance": 0.88,
+    "graph_relevance": 0.85,
+    "evidence_quality": 0.95,
+    "evidence_recency": 0.9,
+    "final_score": 0.9,
+    "final_rank": 1
+  },
+  {
+    "query_id": 1,
+    "chunk_id": "CAD_DOC_002_CHUNK_001",
+    "query_relevance": 0.84,
+    "patient_relevance": 0.8,
+    "graph_relevance": 0.7,
+    "evidence_quality": 0.85,
+    "evidence_recency": 0.8,
+    "final_score": 0.8045,
+    "final_rank": 2
+  }
+]
