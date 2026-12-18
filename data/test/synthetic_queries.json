@@ -1,0 +1,42 @@
+[
+  {
+    "query_id": 1,
+    "patient_id": "172da908-8369-4cd9-92af-f69de4417001",
+    "original_query": "coronary artery disease CAD chest pain exertion angina"
+  },
+  {
+    "query_id": 2,
+    "patient_id": "e6451cea-e5b6-412e-bcae-68edc3af102c",
+    "original_query": "Which accounts describe a weight behind the breastbone that lifts when someone stops on a slope?"
+  },
+  {
+    "query_id": 3,
+    "patient_id": "812b89ba-baf1-453d-b780-890e54fb81b5",
+    "original_query": "Which symptoms are linked to chronic coronary syndrome, particularly angina?"
+  },
+  {
+    "query_id": 4,
+    "patient_id": "812b89ba-baf1-453d-b780-890e54fb81b5",
+    "original_query": "Which records connect coronary artery disease to clopidogrel or antiplatelet therapy, and which mention aspirin alongside clopidogrel?"
+  },
+  {
+    "query_id": 5,
+    "patient_id": "e6451cea-e5b6-412e-bcae-68edc3af102c",
+    "original_query": "Which coronary artery disease records link smoking or family history to the disease?"
+  },
+  {
+    "query_id": 6,
+    "patient_id": "172da908-8369-4cd9-92af-f69de4417001",
+    "original_query": "Which records describe an ECG or coronary angiography in the evaluation of coronary disease?"
+  },
+  {
+    "query_id": 7,
+    "patient_id": "e6451cea-e5b6-412e-bcae-68edc3af102c",
+    "original_query": "Which coronary risk histories match this patient’s smoking status, diabetes and hypertension?"
+  },
+  {
+    "query_id": 8,
+    "patient_id": "0b9d7507-efbe-43e4-8e69-3375724db392",
+    "original_query": "What descriptions of breathlessness during a level walk are available when age and medication history are unknown?"
+  }
+]

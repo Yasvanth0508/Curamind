@@ -1,0 +1,92 @@
+[
+  {
+    "document_id": "CAD_DOC_001",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] A Symptom Vocabulary for Chronic Coronary Syndromes",
+    "document_type": "Clinical Guideline",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2025,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_001"
+  },
+  {
+    "document_id": "CAD_DOC_002",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Walking Routes and Descriptions of Exertional Discomfort",
+    "document_type": "Original Research",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2019,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_002"
+  },
+  {
+    "document_id": "CAD_DOC_003",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Risk Histories in Simulated Coronary Registries",
+    "document_type": "Systematic Review",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2023,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_003"
+  },
+  {
+    "document_id": "CAD_DOC_004",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Medication Diaries in a Randomized Antiplatelet Documentation Study",
+    "document_type": "RCT",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2022,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_004"
+  },
+  {
+    "document_id": "CAD_DOC_005",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] A Prospective Registry of Revascularization and Follow-Up Endpoints",
+    "document_type": "Clinical Trial",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2021,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_005"
+  },
+  {
+    "document_id": "CAD_DOC_006",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] A Recording Framework for Coronary Angiography and Bypass Procedures",
+    "document_type": "Clinical Guideline",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2017,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_006"
+  },
+  {
+    "document_id": "CAD_DOC_007",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Comparing Route Diaries and Resting Tracings in Coronary Follow-Up",
+    "document_type": "Original Research",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2024,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_007"
+  },
+  {
+    "document_id": "CAD_DOC_008",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] How Coronary Studies Describe Lipid History and Medication Exposure",
+    "document_type": "Systematic Review",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2018,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_008"
+  },
+  {
+    "document_id": "CAD_DOC_009",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Randomized Comparison of Follow-Up Forms for Coronary Risk Histories",
+    "document_type": "RCT",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2020,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_009"
+  },
+  {
+    "document_id": "CAD_DOC_010",
+    "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Endpoint Coding in a Longitudinal Antiplatelet Therapy Study",
+    "document_type": "Clinical Trial",
+    "source": "CuraMind Synthetic Test Archive",
+    "publication_year": 2026,
+    "doi": null,
+    "source_url": "https://example.invalid/curamind/test/CAD_DOC_010"
+  }
+]
