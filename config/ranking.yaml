@@ -5,6 +5,7 @@
 deduplication:
   exact_match_key: "chunk_id"
   preserve_all_methods: true
+  same_document_distinct_chunks: true
   near_duplicate:
     enabled: true
     similarity_metric: "cosine"
@@ -34,3 +35,16 @@ ranking:
     reference_year: 2026
     max_age_years: 15
     min_score: 0.10
+
+  missing_values:
+    default_query_relevance: 0.0
+    default_patient_relevance: 0.0
+    default_graph_relevance: 0.0
+    default_evidence_quality: 0.0
+    default_evidence_recency: 0.0
+
+  scoring:
+    retrieval_score_weight: 0.70
+    lexical_overlap_weight: 0.30
+    patient_term_weight: 0.70
+    patient_semantic_weight: 0.30
