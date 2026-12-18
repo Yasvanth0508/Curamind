@@ -655,6 +655,7 @@ class HybridRetrievalOutput(ContractBaseModel):
     succeeded_methods: list[RetrievalMethod] = Field(default_factory=list)
     failed_methods: dict[str, str] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
+    method_latency_ms: dict[str, float] = Field(default_factory=dict)
 
     @property
     def is_partial_failure(self) -> bool:
