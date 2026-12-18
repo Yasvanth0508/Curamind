@@ -98,6 +98,8 @@
 | `patient_aware_query` | `TEXT` | `NULL` allowed |
 | `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 
+> **Temporary Query Storage Note:** Generated retrieval-specific queries (`bm25_query`, `semantic_query`, and structured `graph_query` parameters) are **not** stored permanently in PostgreSQL. During query processing and hybrid retrieval, they are held temporarily in memory or a per-query temporary JSON file (keyed by `query_id`, e.g., `QUERY_001`) and deleted after retrieval completes (including on error).
+
 ### 1.7 `retrieval_results`
 
 **Purpose:** Store evidence retrieved through BM25, semantic and Knowledge Graph retrieval.

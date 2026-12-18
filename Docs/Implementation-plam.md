@@ -515,41 +515,59 @@ Python, Pydantic, JSON.
 
 # PHASE 10 – CLINICAL QUERY PROCESSING AND PATIENT-AWARE QUERY GENERATION
 
+**Objective:** Use the Gemini LLM to transform the original clinical query and validated structured patient JSON into three validated retrieval-specific queries with temporary per-query storage.
+
 **Responsibilities**
 
-**Query Processing**
+**Query Processing (`query_processor.py`)**
 
-- Clinical query input.
-- Query cleaning.
-- Medical entity extraction.
-- Clinical intent classification.
+- Accept natural-language clinical query and validated structured patient JSON (from Phase 9).
+- Clean and normalize the original clinical query while preserving it verbatim.
+- Coordinate patient-aware query generation and validate outputs with Pydantic.
+- Manage temporary per-query storage (local per-query JSON file or in-memory store keyed by `query_id`, e.g., `QUERY_001`) without persisting generated retrieval queries permanently in PostgreSQL.
+- Delete temporary query files after all retrieval operations complete, including during error handling.
 
-**Patient Context Selection**
+**Patient Context Selection & Patient-Aware Query Generation (`patient_aware_query_generator.py`)**
 
-- Patient context retrieval.
-- Relevant attribute selection.
-- Irrelevant attribute exclusion.
-- Missing information handling.
+- Send the clinical query and relevant structured patient context to the configurable Gemini LLM (`gemini-2.5-flash-lite` default).
+- Classify the clinical intent.
+- Select only patient attributes relevant to the query (excluding irrelevant attributes, handling missing attributes, and never inventing patient attributes).
+- Generate three retrieval-specific representations without generating diagnosis/treatment recommendations or unrestricted executable Cypher:
+  - **BM25 Query:** `{"keywords": [...]}` containing relevant medical keywords, clinical terms, and important phrases.
+  - **Semantic Query:** Patient-aware natural-language query preserving the original clinical question and incorporating relevant patient context.
+  - **Graph Query:** Structured parameters (`entities`: list of `{"name", "type"}`, `relationships`: list of allowed Neo4j relationship types, `parameters`: structured dictionary) — never unrestricted Cypher generated directly by Gemini.
+- Validate Gemini output with Pydantic and handle incomplete or invalid LLM responses safely.
 
-**Patient-Aware Query Generation**
+### Output Structure
 
-- Original query preservation.
-- Patient context integration.
-- LLM-based reformulation.
-- Structured output validation.
-
-**Retrieval-Specific Query Generation**
-
-- BM25 keywords and phrases.
-- Semantic natural-language query.
-- Knowledge Graph entities and relationships.
-- Parameterized Cypher query conditions.
+```json
+{
+  "query_id": "QUERY_001",
+  "bm25_query": {
+    "keywords": ["coronary artery disease", "chest pain"]
+  },
+  "semantic_query": "Patient-aware natural-language query...",
+  "graph_query": {
+    "entities": [
+      {
+        "name": "Coronary Artery Disease",
+        "type": "Disease"
+      },
+      {
+        "name": "Chest Pain",
+        "type": "Symptom"
+      }
+    ],
+    "relationships": ["HAS_SYMPTOM"],
+    "parameters": {}
+  }
+}
+```
 
 ### Technologies
 
 - Python.
-- ScispaCy.
-- Gemini 2.5 Flash-Lite API.
+- Gemini 2.5 Flash-Lite API (`google-genai`, configurable model).
 - Pydantic.
 
 ### Main Files
@@ -559,11 +577,10 @@ Python, Pydantic, JSON.
 
 ### Deliverables
 
-- Processed clinical query.
-- Clinical intent.
-- Selected patient context.
-- Patient-aware query.
-- Three retrieval-specific queries.
+- Processed clinical query with original query preserved.
+- Clinical intent and selected relevant patient attributes.
+- Validated BM25, semantic, and structured Graph queries.
+- Temporary per-query storage and cleanup lifecycle.
 
 ---
 

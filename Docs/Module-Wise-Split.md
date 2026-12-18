@@ -247,47 +247,35 @@ Representative clinical content per category:
 
 ### Module 5: Clinical Query Processing and Patient-Aware Query Generation
 
-**Objective:** Generation of patient-aware clinical queries for three retrieval methods.
+**Objective:** Generation of patient-aware clinical queries for three retrieval methods using Gemini LLM and Pydantic validation.
 
 **Technologies:**
 - Query Preprocessing – Python.
-- Medical Entity Extraction – ScispaCy.
-- Clinical Intent Classification – Gemini 2.5 Flash-Lite API.
-- Patient Attribute Selection – Gemini API, Python validation.
+- Clinical Intent Classification – Gemini 2.5 Flash-Lite API (configurable).
+- Patient Attribute Selection – Gemini API, Pydantic/Python validation.
 - Query Reformulation – Gemini API.
 - Structured Output Validation – Pydantic.
-- Retrieval Query Generation – Python templates.
+- Temporary Query Storage – Local per-query JSON file or in-memory store (cleaned up after retrieval).
 
 **Implementation Process:**
-1. Natural-language clinical query input.
-2. Query cleaning and normalization.
-3. Medical entity extraction.
-4. Clinical intent classification.
-5. Patient context retrieval from Supabase.
-6. Relevant patient attribute selection.
-7. Patient-aware query generation using Gemini.
-8. Structured JSON output validation.
-9. Three retrieval-specific query generation.
+1. Accept natural-language clinical query and validated structured patient JSON (from Module 4).
+2. Clean and normalize the clinical query while preserving the original query.
+3. Send query and patient context to the configurable Gemini LLM.
+4. Classify clinical intent and select only query-relevant patient attributes (never inventing attributes or generating diagnosis/treatment recommendations).
+5. Generate three retrieval-specific query representations (without generating unrestricted executable Cypher directly from Gemini).
+6. Validate LLM structured JSON output using Pydantic and handle incomplete or invalid responses.
+7. Store generated queries temporarily in a local per-query JSON file or in-memory structure keyed by `query_id` (not stored permanently in PostgreSQL), and delete temporary files after retrieval completes (including on error).
 
 **Three Retrieval Query Representations:**
 
 **BM25 Query**
-- Medical keywords.
-- Clinical phrases.
-- Relevant patient conditions.
-- Keyword-based search terms.
+- `keywords`: List of relevant medical keywords, clinical terms, and important phrases.
 
 **Semantic Query**
-- Original clinical question.
-- Relevant patient context.
-- Natural-language reformulation.
-- Embedding generation.
+- Patient-aware natural-language query preserving the original clinical question and including relevant patient context.
 
 **Knowledge Graph Query**
-- Medical entities.
-- Clinical concepts.
-- Relationship conditions.
-- Parameterized Cypher query generation.
+- Structured graph parameters (`entities` with `name` and `type`, `relationships` using allowed graph relationship types, and `parameters` dictionary) — no unrestricted Cypher generated directly by Gemini.
 
 **Example:**
 
@@ -297,25 +285,43 @@ Original Query:
 
 Selected Patient Context:
 - Age: 62
-- Sex: Male
+- Gender: Male
 - Symptoms: Chest pain
 - Conditions: Hypertension, diabetes
 - Medication: Aspirin
 - Lifestyle: Current smoker
 
-Generated BM25 Query:
+Generated Output Structure:
 
-CAD treatment, hypertension, diabetes, chest pain, smoking.
+```json
+{
+  "query_id": "QUERY_001",
+  "bm25_query": {
+    "keywords": [
+      "coronary artery disease",
+      "treatment",
+      "chest pain",
+      "hypertension",
+      "diabetes",
+      "aspirin",
+      "smoking"
+    ]
+  },
+  "semantic_query": "What treatment options are available for coronary artery disease in a 62-year-old male with chest pain, hypertension, diabetes, current aspirin use, and smoking history?",
+  "graph_query": {
+    "entities": [
+      { "name": "Coronary Artery Disease", "type": "Disease" },
+      { "name": "Chest Pain", "type": "Symptom" },
+      { "name": "Aspirin", "type": "Medication" },
+      { "name": "Smoking", "type": "RiskFactor" }
+    ],
+    "relationships": ["HAS_SYMPTOM", "TREATED_BY", "ASSOCIATED_WITH"],
+    "parameters": {}
+  }
+}
+```
 
-Generated Semantic Query:
-
-Treatment evidence for CAD in a 62-year-old male with chest pain, hypertension, diabetes and current aspirin use.
-
-Generated Knowledge Graph Entities:
-
-CAD, Chest Pain, Hypertension, Diabetes, Aspirin, Smoking.
-
-**Output:** Validated patient-aware BM25, semantic and Knowledge Graph queries.
+**Output:** Validated patient-aware BM25, semantic, and structured Knowledge Graph queries stored temporarily per `query_id`.
 
 ---
 
