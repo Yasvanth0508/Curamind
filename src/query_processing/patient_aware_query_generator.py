@@ -45,11 +45,76 @@ Your ONLY role is to reformulate a clinical question and validated patient conte
 STRICT SAFETY & GROUNDING RULES:
 1. NEVER provide a medical diagnosis, treatment recommendation, prescription, or clinical advice.
 2. NEVER invent, infer, or assume patient attributes that are NOT explicitly present in the provided patient JSON. If the patient JSON has no relevant attributes, return an empty object `{}` for `selected_patient_attributes`.
-3. Preserve the intent and medical meaning of the original clinical question in `semantic_query`, integrating only relevant patient facts that are actually present.
-4. NEVER generate raw or unrestricted Cypher queries. Populate `graph_query` ONLY with structured `entities` (with `name` and `type`), `relationships`, and safe key-value `parameters`.
-5. Allowed `entities[].type` values: Disease, Symptom, Medication, Treatment, RiskFactor, DiagnosticTest, ClinicalOutcome.
-6. Allowed `relationships` values: HAS_SYMPTOM, TREATED_BY, HAS_TREATMENT, ASSOCIATED_WITH, DIAGNOSED_BY, HAS_OUTCOME, INTERACTS_WITH.
-7. Output ONLY valid JSON matching the exact schema requested."""
+3. Missing categories or missing fields mean the information was not provided — NEVER interpret missing information as a negative clinical finding or absence of a condition.
+4. Preserve the intent and medical meaning of the original clinical question in `semantic_query`, integrating only relevant clinical facts (including calculated BMI when provided) that are actually present.
+5. Direct patient identifiers (name, patient_id, etc.) are excluded and must NEVER appear in generated queries.
+6. NEVER generate raw or unrestricted Cypher queries. Populate `graph_query` ONLY with structured `entities` (with `name` and `type`), `relationships`, and safe key-value `parameters`.
+7. Allowed `entities[].type` values: Disease, Symptom, Medication, Treatment, RiskFactor, DiagnosticTest, ClinicalOutcome.
+8. Allowed `relationships` values: HAS_SYMPTOM, TREATED_BY, HAS_TREATMENT, ASSOCIATED_WITH, DIAGNOSED_BY, HAS_OUTCOME, INTERACTS_WITH.
+9. Output ONLY valid JSON matching the exact schema requested."""
+
+DIRECT_IDENTIFIER_KEYS: frozenset[str] = frozenset(
+    {
+        "name",
+        "full_name",
+        "first_name",
+        "last_name",
+        "middle_name",
+        "patient_id",
+        "mrn",
+        "medical_record_number",
+        "ssn",
+        "national_id",
+        "passport",
+        "insurance_id",
+        "email",
+        "phone",
+        "phone_number",
+        "mobile",
+        "address",
+        "street",
+        "zip_code",
+        "postal_code",
+        "dob",
+        "date_of_birth",
+        "birth_date",
+    }
+)
+
+
+def sanitize_patient_context_for_llm(
+    patient_context: StructuredPatientContext | None,
+) -> dict[str, Any]:
+    """Strip direct patient identifiers (name, patient_id, PII) before LLM transmission."""
+    if patient_context is None:
+        return {}
+
+    dumped = patient_context.model_dump(exclude={"patient_id"}, exclude_none=True)
+    demographics = dumped.get("demographics")
+    if isinstance(demographics, dict):
+        demographics.pop("name", None)
+        extra = demographics.get("additional_attributes")
+        if isinstance(extra, dict):
+            # Only allow-listed clinical attributes leave the system; other personal or
+            # administrative fields (language, work schedule, record flags) are withheld.
+            cleaned_extra = {
+                k: v
+                for k, v in extra.items()
+                if str(k).strip().lower() in CLINICAL_ADDITIONAL_ATTRIBUTE_KEYS
+                and str(k).strip().lower() not in DIRECT_IDENTIFIER_KEYS
+            }
+            if cleaned_extra:
+                demographics["additional_attributes"] = cleaned_extra
+            else:
+                demographics.pop("additional_attributes", None)
+        if not demographics:
+            dumped.pop("demographics", None)
+
+    for empty_key in ("missing_categories", "missing_fields"):
+        if empty_key in dumped and not dumped[empty_key]:
+            dumped.pop(empty_key)
+
+    return dumped
 
 
 class _GeminiSelectedAttribute(ContractBaseModel):
@@ -101,14 +166,13 @@ def _strip_markdown_fences(raw_text: str) -> str:
 
 
 def _collect_patient_corpus_tokens(patient_context: StructuredPatientContext | None) -> tuple[set[str], str]:
-    """Flatten all present patient attributes and text for attribute grounding checks."""
+    """Flatten sanitized clinical patient attributes and text for grounding checks."""
     if patient_context is None:
         return set(), ""
 
-    dumped = patient_context.model_dump(
-        exclude={"patient_id", "missing_categories", "missing_fields"},
-        exclude_none=True,
-    )
+    dumped = sanitize_patient_context_for_llm(patient_context)
+    dumped.pop("missing_categories", None)
+    dumped.pop("missing_fields", None)
     tokens: set[str] = set()
     fragments: list[str] = []
 
@@ -140,11 +204,32 @@ def _collect_patient_corpus_tokens(patient_context: StructuredPatientContext | N
     return tokens, joined_text
 
 
+_STRUCTURAL_CONTEXT_KEYS = frozenset({"attributes", "text", "additional_attributes"})
+_FLAG_VALUES = frozenset({"true", "false", "yes", "no", "present", "absent", "positive", "negative"})
+
+
+def _same_recorded_value(selected: Any, recorded: Any) -> bool:
+    """Compare an LLM-selected value with the recorded value (booleans, numbers or text)."""
+    left = str(selected).strip().lower()
+    right = str(recorded).strip().lower()
+    if left == right:
+        return True
+    try:
+        return float(left) == float(right)
+    except ValueError:
+        return False
+
+
 def _verify_selected_attributes_grounded(
     selected: dict[str, Any],
     patient_context: StructuredPatientContext | None,
 ) -> None:
-    """Ensure LLM-selected patient attributes actually originate from the patient JSON."""
+    """Ensure LLM-selected patient attributes actually originate from the patient JSON.
+
+    Structural keys ("text", "attributes") are not patient values. When a selected key matches a
+    recorded attribute in the same category, the selected value must match the recorded value, so a
+    recorded ``False`` cannot be reported as ``true``.
+    """
     if not selected:
         return
     if patient_context is None:
@@ -160,8 +245,7 @@ def _verify_selected_attributes_grounded(
 
     def _check_value(val: Any) -> None:
         if isinstance(val, dict):
-            for sub_k, sub_v in val.items():
-                _check_value(sub_k)
+            for sub_v in val.values():
                 _check_value(sub_v)
         elif isinstance(val, list):
             for item in val:
@@ -181,8 +265,95 @@ def _verify_selected_attributes_grounded(
                 f"LLM invented ungrounded patient attribute value not present in input: {val!r}"
             )
 
-    for key, value in selected.items():
-        _check_value(value)
+    sanitized = sanitize_patient_context_for_llm(patient_context)
+    for category, entries in selected.items():
+        source = sanitized.get(_category_key(category))
+        if not isinstance(entries, dict):
+            _check_value(entries)
+            continue
+        recorded: dict[str, Any] = {}
+        if isinstance(source, dict):
+            recorded.update(source.get("attributes") or {})
+            recorded.update({k: v for k, v in source.items() if k not in _STRUCTURAL_CONTEXT_KEYS})
+            recorded.update(source.get("additional_attributes") or {})
+        for key, value in entries.items():
+            key_text = str(key).strip().lower()
+            _check_value(value)
+            actual = recorded.get(key)
+            if actual is not None and not isinstance(actual, (dict, list)) and not isinstance(value, (dict, list)):
+                if not _same_recorded_value(value, actual):
+                    raise ContractValidationError(
+                        f"LLM-selected patient attribute {category}.{key} contradicts the recorded value."
+                    )
+                continue
+            # A flag-style value (true/present/...) asserts the key itself as a patient fact, so the key
+            # must be grounded. Descriptive values are grounded above; their label is not a patient fact.
+            if key_text not in _STRUCTURAL_CONTEXT_KEYS and str(value).strip().lower() in _FLAG_VALUES:
+                _check_value(key)
+
+
+CLINICAL_ADDITIONAL_ATTRIBUTE_KEYS: frozenset[str] = frozenset(
+    {"ethnicity", "race", "menopausal_status", "pregnancy_status", "bmi"}
+)
+
+_ASSUMED_NEGATIVE_PATTERN = re.compile(
+    r"\b(non-?smoker|never smoked|no history of|without (?:a )?history of|denies|absence of|"
+    r"no (?:known )?(?:diabetes|hypertension|family history|allergies))\b",
+    re.IGNORECASE,
+)
+
+
+def _category_key(category: Any) -> str:
+    """Normalize LLM category labels such as "Medical History" to "medical_history"."""
+    return re.sub(r"[\s-]+", "_", str(category).strip().lower())
+
+
+def _filter_grounded_attributes(
+    selected: dict[str, Any],
+    patient_context: StructuredPatientContext | None,
+) -> tuple[dict[str, Any], list[str]]:
+    """Keep grounded selections and drop each ungrounded one, instead of failing the response."""
+    kept: dict[str, Any] = {}
+    dropped: list[str] = []
+    for category, entries in selected.items():
+        items = entries.items() if isinstance(entries, dict) else [(None, entries)]
+        for key, value in items:
+            candidate = {category: {key: value}} if key is not None else {category: value}
+            try:
+                _verify_selected_attributes_grounded(candidate, patient_context)
+            except ContractValidationError:
+                dropped.append(f"{category}.{key}" if key is not None else str(category))
+                continue
+            if key is None:
+                kept[category] = value
+            else:
+                kept.setdefault(category, {})[key] = value
+    return kept, dropped
+
+
+def _review_generated_text_grounding(
+    result: QueryProcessingResult,
+    patient_context: StructuredPatientContext | None,
+    cleaned_query: str,
+) -> list[str]:
+    """Non-blocking review of generated text for invented numbers or assumed negatives."""
+    allowed = cleaned_query.lower()
+    if patient_context is not None:
+        allowed += " " + json.dumps(sanitize_patient_context_for_llm(patient_context)).lower()
+    fields = {
+        "semantic_query": result.semantic_query,
+        "bm25_query": " | ".join(result.bm25_query.keywords),
+        "graph_query": " | ".join(entity.name for entity in result.graph_query.entities),
+    }
+    warnings: list[str] = []
+    for field, text in fields.items():
+        for number in re.findall(r"\b\d+(?:\.\d+)?\b", text):
+            if not re.search(rf"(?<![\d.]){re.escape(number)}(?![\d])", allowed):
+                warnings.append(f"{field}: number {number!r} not found in the query or patient context")
+        for match in _ASSUMED_NEGATIVE_PATTERN.finditer(text):
+            if match.group(0).lower() not in allowed:
+                warnings.append(f"{field}: possible assumed negative finding {match.group(0)!r}")
+    return warnings
 
 
 def _normalize_selected_attributes(
@@ -234,6 +405,9 @@ class PatientAwareQueryGenerator:
         self._api_key = api_key or os.getenv(self.llm_config.api_key_env)
         self._client = client
         self._llm_caller = llm_caller
+        # Diagnostics from the most recent response (category.key strings and warning texts).
+        self.last_dropped_attributes: list[str] = []
+        self.last_grounding_warnings: list[str] = []
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -250,23 +424,19 @@ class PatientAwareQueryGenerator:
         cleaned_query: str,
         patient_context: StructuredPatientContext | None,
     ) -> str:
-        """Build the structured prompt containing the query and patient JSON."""
-        patient_json = (
-            patient_context.model_dump(exclude_none=True)
-            if patient_context is not None
-            else {}
-        )
+        """Build the structured prompt containing the query and sanitized clinical context."""
+        patient_json = sanitize_patient_context_for_llm(patient_context)
         allowed_entities = ", ".join(e.value for e in MedicalEntityType)
         allowed_rels = ", ".join(r.value for r in Neo4jRelationshipType if r != Neo4jRelationshipType.SUPPORTED_BY)
 
         return (
             f"Original Clinical Query:\n{cleaned_query}\n\n"
-            f"Structured Patient Context JSON:\n{json.dumps(patient_json, indent=2)}\n\n"
+            f"Processed Patient Clinical Context (Identifiers Removed):\n{json.dumps(patient_json, indent=2)}\n\n"
             "Instructions:\n"
             "1. Identify `clinical_intent` (e.g., treatment_options, diagnosis, medication_safety, risk_assessment, prognosis).\n"
-            "2. Select ONLY attributes explicitly present in Structured Patient Context JSON that are relevant to the query.\n"
+            "2. Select ONLY clinical attributes explicitly present above that are relevant to the query. Do NOT treat missing categories/fields as negative findings.\n"
             "3. Produce `bm25_keywords`: concise list of medical keywords, clinical terms, and relevant phrases.\n"
-            "4. Produce `semantic_query`: natural-language patient-aware query preserving the original clinical question and incorporating relevant patient context.\n"
+            "4. Produce `semantic_query`: natural-language patient-aware query preserving the original clinical question and incorporating relevant clinical context (never include patient names or IDs).\n"
             f"5. Produce `graph_query` with:\n"
             f"   - `entities`: objects with `name` and `type` (allowed types: {allowed_entities})\n"
             f"   - `relationships`: list from ({allowed_rels})\n"
@@ -327,7 +497,13 @@ class PatientAwareQueryGenerator:
                 raise ValueError("Missing bm25_query / bm25_keywords in LLM output.")
 
             selected_attrs = _normalize_selected_attributes(flexible.selected_patient_attributes)
-            _verify_selected_attributes_grounded(selected_attrs, patient_context)
+            selected_attrs, dropped = _filter_grounded_attributes(selected_attrs, patient_context)
+            self.last_dropped_attributes = dropped
+            if dropped:
+                logger.warning(
+                    "Dropped %d ungrounded patient attribute(s) for query %s: %s",
+                    len(dropped), query_id, dropped,
+                )
             graph_query = _normalize_graph_query(flexible.graph_query)
 
             result = QueryProcessingResult(
@@ -350,6 +526,12 @@ class PatientAwareQueryGenerator:
                 f"Incomplete or invalid LLM output for query {query_id}: {exc}"
             ) from exc
 
+        self.last_grounding_warnings = _review_generated_text_grounding(result, patient_context, cleaned_query)
+        if self.last_grounding_warnings:
+            logger.warning(
+                "Generated query text for %s has %d grounding warning(s) for review.",
+                query_id, len(self.last_grounding_warnings),
+            )
         return result
 
     def generate(

@@ -49,7 +49,9 @@ RANKING_WEIGHTS: dict[str, float] = {
 NormalizedScore = Annotated[float, Field(ge=SCORE_MIN, le=SCORE_MAX)]
 PositiveInt = Annotated[int, Field(gt=0)]
 NonNegativeInt = Annotated[int, Field(ge=0)]
-QueryId = PositiveInt | Annotated[str, Field(min_length=1)]
+RuntimeQueryId = Annotated[str, Field(min_length=1)]
+DatabaseQueryId = Annotated[int, Field(gt=0, strict=True)]
+QueryId = DatabaseQueryId | RuntimeQueryId
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
@@ -351,10 +353,35 @@ class PatientContext(ContractBaseModel):
         return _validate_non_empty_str(value, "raw_input")
 
 
-class ClinicalQuery(ContractBaseModel):
-    """Contract D: Clinical query record aligned with PostgreSQL `clinical_queries`."""
+def _sync_runtime_and_db_query_ids(model: Any) -> None:
+    """Synchronize and validate query_id, runtime_query_id, and db_query_id."""
+    qid = model.query_id
+    if isinstance(qid, bool):
+        raise ValueError("query_id must not be a boolean.")
+    if isinstance(qid, int):
+        if model.db_query_id is None:
+            model.__dict__["db_query_id"] = qid
+        elif model.db_query_id != qid:
+            raise ValueError(
+                f"Conflicting query_id ({qid}) and db_query_id ({model.db_query_id})."
+            )
+    elif isinstance(qid, str):
+        stripped = qid.strip()
+        if not stripped:
+            raise ValueError("runtime query_id must not be empty or whitespace.")
+        if model.runtime_query_id is None:
+            model.__dict__["runtime_query_id"] = stripped
+        elif model.runtime_query_id != stripped:
+            raise ValueError(
+                f"Conflicting query_id ({stripped!r}) and runtime_query_id ({model.runtime_query_id!r})."
+            )
 
-    query_id: QueryId
+
+class ClinicalQuery(ContractBaseModel):
+    """Contract D: Clinical query record aligned with PostgreSQL `clinical_queries` (BIGSERIAL)."""
+
+    query_id: DatabaseQueryId
+    runtime_query_id: RuntimeQueryId | None = None
     patient_id: UUID | None = None
     original_query: str = Field(..., min_length=1)
     patient_aware_query: str | None = None
@@ -371,6 +398,8 @@ class RetrievalResult(ContractBaseModel):
 
     retrieval_id: PositiveInt | None = None
     query_id: QueryId
+    runtime_query_id: RuntimeQueryId | None = Field(default=None, exclude=True)
+    db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
     chunk_id: str = Field(..., max_length=80)
     document_id: str | None = Field(default=None, max_length=50)
     retrieval_method: RetrievalMethod
@@ -386,12 +415,24 @@ class RetrievalResult(ContractBaseModel):
         return value
 
     @model_validator(mode="after")
-    def check_optional_document_id(self) -> RetrievalResult:
+    def check_optional_document_id_and_query_ids(self) -> RetrievalResult:
+        _sync_runtime_and_db_query_ids(self)
         if self.document_id is not None:
             if not DOCUMENT_ID_PATTERN.match(self.document_id):
                 raise ValueError(f"Invalid document_id format: {self.document_id!r}")
             validate_chunk_belongs_to_document(self.chunk_id, self.document_id)
         return self
+
+    def require_db_query_id(self, registry: QueryIdRegistry | None = None) -> int:
+        """Resolve strict BIGINT database query_id or raise IDConsistencyError."""
+        if self.db_query_id is not None:
+            return self.db_query_id
+        if registry is not None and self.runtime_query_id is not None:
+            return registry.resolve_db_query_id(self.runtime_query_id)
+        raise IDConsistencyError(
+            f"RetrievalResult for chunk {self.chunk_id!r} lacks a database BIGINT query_id "
+            f"(runtime_query_id={self.runtime_query_id!r}); persist clinical_queries first."
+        )
 
 
 class EvidenceRanking(ContractBaseModel):
@@ -399,11 +440,14 @@ class EvidenceRanking(ContractBaseModel):
 
     ranking_id: PositiveInt | None = None
     query_id: QueryId
+    runtime_query_id: RuntimeQueryId | None = Field(default=None, exclude=True)
+    db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
     chunk_id: str = Field(..., max_length=80)
     query_relevance: NormalizedScore
     patient_relevance: NormalizedScore
     graph_relevance: NormalizedScore
-    evidence_quality: NormalizedScore
+    evidence_quality: NormalizedScore | None = None
+    evidence_quality_available: bool = Field(default=True, exclude=True)
     evidence_recency: NormalizedScore
     final_score: NormalizedScore
     final_rank: PositiveInt
@@ -415,15 +459,47 @@ class EvidenceRanking(ContractBaseModel):
             raise ValueError(f"Invalid chunk_id format: {value!r}")
         return value
 
+    @model_validator(mode="after")
+    def check_query_ids(self) -> EvidenceRanking:
+        _sync_runtime_and_db_query_ids(self)
+        self.__dict__["evidence_quality_available"] = self.evidence_quality is not None
+        return self
+
+    def require_db_query_id(self, registry: QueryIdRegistry | None = None) -> int:
+        """Resolve strict BIGINT database query_id or raise IDConsistencyError."""
+        if self.db_query_id is not None:
+            return self.db_query_id
+        if registry is not None and self.runtime_query_id is not None:
+            return registry.resolve_db_query_id(self.runtime_query_id)
+        raise IDConsistencyError(
+            f"EvidenceRanking for chunk {self.chunk_id!r} lacks a database BIGINT query_id "
+            f"(runtime_query_id={self.runtime_query_id!r}); persist clinical_queries first."
+        )
+
     def compute_weighted_score(self) -> float:
-        """Compute weighted score using the approved 30/30/15/15/10 formula."""
+        """Compute weighted score using configured base weights, renormalizing if quality is unavailable."""
+        if self.evidence_quality is not None:
+            score = (
+                RANKING_WEIGHTS["query_relevance"] * self.query_relevance
+                + RANKING_WEIGHTS["patient_relevance"] * self.patient_relevance
+                + RANKING_WEIGHTS["graph_relevance"] * self.graph_relevance
+                + RANKING_WEIGHTS["evidence_quality"] * self.evidence_quality
+                + RANKING_WEIGHTS["evidence_recency"] * self.evidence_recency
+            )
+            return round(score, 5)
+
+        avail_weight_sum = (
+            RANKING_WEIGHTS["query_relevance"]
+            + RANKING_WEIGHTS["patient_relevance"]
+            + RANKING_WEIGHTS["graph_relevance"]
+            + RANKING_WEIGHTS["evidence_recency"]
+        )
         score = (
             RANKING_WEIGHTS["query_relevance"] * self.query_relevance
             + RANKING_WEIGHTS["patient_relevance"] * self.patient_relevance
             + RANKING_WEIGHTS["graph_relevance"] * self.graph_relevance
-            + RANKING_WEIGHTS["evidence_quality"] * self.evidence_quality
             + RANKING_WEIGHTS["evidence_recency"] * self.evidence_recency
-        )
+        ) / avail_weight_sum
         return round(score, 5)
 
 
@@ -574,6 +650,7 @@ class HybridRetrievalOutput(ContractBaseModel):
     """Unified output of Hybrid Evidence Retrieval (no deduplication or ranking fusion)."""
 
     query_id: QueryId
+    db_query_id: DatabaseQueryId | None = None
     results: list[RetrievalResult] = Field(default_factory=list)
     succeeded_methods: list[RetrievalMethod] = Field(default_factory=list)
     failed_methods: dict[str, str] = Field(default_factory=dict)
@@ -582,6 +659,116 @@ class HybridRetrievalOutput(ContractBaseModel):
     @property
     def is_partial_failure(self) -> bool:
         return bool(self.failed_methods and self.succeeded_methods)
+
+
+class QueryIdentifierMapping(ContractBaseModel):
+    """Explicit bijective mapping between runtime string query_id and DB BIGINT query_id."""
+
+    runtime_query_id: RuntimeQueryId
+    db_query_id: DatabaseQueryId
+    original_query: str = Field(..., min_length=1)
+    patient_aware_query: str | None = None
+    patient_id: UUID | None = None
+
+    @field_validator("runtime_query_id", "original_query")
+    @classmethod
+    def check_required(cls, value: str, info: Any) -> str:
+        return _validate_non_empty_str(value, info.field_name)
+
+
+class QueryIdRegistry:
+    """In-memory bijective registry correlating runtime query IDs and PostgreSQL BIGINT IDs."""
+
+    def __init__(self) -> None:
+        self._runtime_to_mapping: dict[str, QueryIdentifierMapping] = {}
+        self._db_to_runtime: dict[int, str] = {}
+
+    def register(
+        self,
+        runtime_query_id: str,
+        db_query_id: int,
+        original_query: str,
+        patient_aware_query: str | None = None,
+        patient_id: UUID | None = None,
+    ) -> QueryIdentifierMapping:
+        """Register a verified mapping; rejects conflicting IDs or implicit string coercion."""
+        if isinstance(db_query_id, bool) or not isinstance(db_query_id, int) or db_query_id <= 0:
+            raise IDConsistencyError(
+                f"db_query_id must be a positive integer BIGINT, got {db_query_id!r}."
+            )
+        mapping = QueryIdentifierMapping(
+            runtime_query_id=runtime_query_id,
+            db_query_id=db_query_id,
+            original_query=original_query,
+            patient_aware_query=patient_aware_query,
+            patient_id=patient_id,
+        )
+        existing_runtime = self._runtime_to_mapping.get(mapping.runtime_query_id)
+        if existing_runtime is not None and existing_runtime.db_query_id != mapping.db_query_id:
+            raise IDConsistencyError(
+                f"Conflicting mapping for runtime_query_id {mapping.runtime_query_id!r}: "
+                f"already mapped to {existing_runtime.db_query_id}, cannot remap to {mapping.db_query_id}."
+            )
+        existing_db = self._db_to_runtime.get(mapping.db_query_id)
+        if existing_db is not None and existing_db != mapping.runtime_query_id:
+            raise IDConsistencyError(
+                f"Conflicting mapping for db_query_id {mapping.db_query_id}: "
+                f"already mapped to {existing_db!r}, cannot remap to {mapping.runtime_query_id!r}."
+            )
+        self._runtime_to_mapping[mapping.runtime_query_id] = mapping
+        self._db_to_runtime[mapping.db_query_id] = mapping.runtime_query_id
+        return mapping
+
+    def resolve_db_query_id(self, query_id: QueryId) -> int:
+        """Resolve a runtime or DB query_id into a strict positive BIGINT database ID."""
+        if isinstance(query_id, int) and not isinstance(query_id, bool):
+            if query_id <= 0:
+                raise IDConsistencyError(f"Database query_id must be positive, got {query_id}.")
+            return query_id
+        if isinstance(query_id, str):
+            mapping = self._runtime_to_mapping.get(query_id.strip())
+            if mapping is None:
+                raise IDConsistencyError(
+                    f"No PostgreSQL BIGINT db_query_id registered for runtime_query_id {query_id!r}."
+                )
+            return mapping.db_query_id
+        raise IDConsistencyError(f"Invalid query_id type: {type(query_id).__name__}")
+
+    def resolve_runtime_query_id(self, db_query_id: int) -> str:
+        """Lookup runtime_query_id for a persisted PostgreSQL BIGINT query_id."""
+        if db_query_id not in self._db_to_runtime:
+            raise IDConsistencyError(
+                f"No runtime_query_id registered for db_query_id {db_query_id}."
+            )
+        return self._db_to_runtime[db_query_id]
+
+    def get_mapping(self, runtime_query_id: str) -> QueryIdentifierMapping:
+        if runtime_query_id not in self._runtime_to_mapping:
+            raise IDConsistencyError(f"Unknown runtime_query_id: {runtime_query_id!r}")
+        return self._runtime_to_mapping[runtime_query_id]
+
+    def to_clinical_query(self, runtime_query_id: str) -> ClinicalQuery:
+        """Produce a PostgreSQL-aligned ClinicalQuery record for a mapped runtime query."""
+        m = self.get_mapping(runtime_query_id)
+        return ClinicalQuery(
+            query_id=m.db_query_id,
+            runtime_query_id=m.runtime_query_id,
+            patient_id=m.patient_id,
+            original_query=m.original_query,
+            patient_aware_query=m.patient_aware_query,
+        )
+
+    def bind_retrieval_result(self, result: RetrievalResult) -> RetrievalResult:
+        """Return a copy of RetrievalResult bound with the mapped db_query_id."""
+        db_id = result.require_db_query_id(self)
+        runtime_id = result.runtime_query_id or self._db_to_runtime.get(db_id)
+        return result.model_copy(update={"db_query_id": db_id, "runtime_query_id": runtime_id})
+
+    def bind_evidence_ranking(self, ranking: EvidenceRanking) -> EvidenceRanking:
+        """Return a copy of EvidenceRanking bound with the mapped db_query_id."""
+        db_id = ranking.require_db_query_id(self)
+        runtime_id = ranking.runtime_query_id or self._db_to_runtime.get(db_id)
+        return ranking.model_copy(update={"db_query_id": db_id, "runtime_query_id": runtime_id})
 
 
 class ExportedEvidenceRecord(ContractBaseModel):
@@ -765,7 +952,12 @@ class RankingSettingsConfig(ContractBaseModel):
     score_range: dict[str, float]
     normalization_method: str = Field(..., min_length=1)
     weights: RankingWeightsConfig
-    evidence_quality_scores: dict[str, NormalizedScore]
+    missing_quality_policy: Literal["renormalize_available_weights", "use_missing_default"] = (
+        "renormalize_available_weights"
+    )
+    evidence_quality_rubric: dict[str, dict[str, dict[str, NormalizedScore]]] = Field(
+        default_factory=dict
+    )
     recency: dict[str, Any]
     missing_values: MissingValuesConfig = Field(default_factory=MissingValuesConfig)
     scoring: dict[str, float] = Field(default_factory=dict)
@@ -792,6 +984,7 @@ class ExportedRankedEvidenceItem(ContractBaseModel):
 
     # Query Information
     query_id: QueryId
+    db_query_id: DatabaseQueryId | None = None
     original_query: str | None = None
     patient_aware_query: str | None = None
 
@@ -812,6 +1005,7 @@ class ExportedRankedEvidenceItem(ContractBaseModel):
     patient_relevance: NormalizedScore | None = None
     graph_relevance: NormalizedScore | None = None
     evidence_quality: NormalizedScore | None = None
+    evidence_quality_available: bool = False
     evidence_recency: NormalizedScore | None = None
     final_score: NormalizedScore
     final_rank: PositiveInt
@@ -830,6 +1024,7 @@ class ExportBundle(ContractBaseModel):
     """Top-level JSON export payload produced by ResultExporter."""
 
     query_id: QueryId
+    db_query_id: DatabaseQueryId | None = None
     original_query: str | None = None
     patient_aware_query: str | None = None
     total_results: NonNegativeInt
@@ -903,12 +1098,28 @@ class DemographicContext(ContractBaseModel):
 class CategoryContext(ContractBaseModel):
     """Structure for each of the six non-demographic patient categories."""
 
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        validate_assignment=True,
+        use_enum_values=True,
+        populate_by_name=True,
+        extra="forbid",
+    )
+
     attributes: dict[str, Any] | None = None
     text: str | None = None
 
 
 class StructuredPatientContext(ContractBaseModel):
     """Revised 7-category structured patient JSON contract consumed by Step 3."""
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        validate_assignment=True,
+        use_enum_values=True,
+        populate_by_name=True,
+        extra="forbid",
+    )
 
     patient_id: UUID | str | None = None
     demographics: DemographicContext = Field(default_factory=DemographicContext)
@@ -977,7 +1188,8 @@ class GraphQuery(ContractBaseModel):
 class GeneratedQueryPayload(ContractBaseModel):
     """Exact Step 3 output structure for temporary storage and retrieval handoff."""
 
-    query_id: str = Field(..., min_length=1)
+    query_id: RuntimeQueryId
+    db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
     bm25_query: BM25Query
     semantic_query: str = Field(..., min_length=1)
     graph_query: GraphQuery
@@ -991,7 +1203,8 @@ class GeneratedQueryPayload(ContractBaseModel):
 class QueryProcessingResult(ContractBaseModel):
     """Full validated Step 3 query processing result."""
 
-    query_id: str = Field(..., min_length=1)
+    query_id: RuntimeQueryId
+    db_query_id: DatabaseQueryId | None = None
     patient_id: UUID | str | None = None
     original_query: str = Field(..., min_length=1)
     cleaned_query: str = Field(..., min_length=1)
@@ -1005,6 +1218,7 @@ class QueryProcessingResult(ContractBaseModel):
         """Return the exact retrieval-handoff JSON payload without extra metadata."""
         return GeneratedQueryPayload(
             query_id=self.query_id,
+            db_query_id=self.db_query_id,
             bm25_query=self.bm25_query,
             semantic_query=self.semantic_query,
             graph_query=self.graph_query,

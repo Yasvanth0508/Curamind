@@ -27,7 +27,7 @@ from src.ranking.evidence_deduplicator import (
     EvidenceDeduplicator,
     NearDuplicateGroup,
 )
-from src.ranking.relevance_scorer import CriterionScores, RelevanceScorer
+from src.ranking.relevance_scorer import CriterionScores, QualityAssessment, RelevanceScorer
 
 logger = get_logger("ranking.pipeline")
 
@@ -46,6 +46,8 @@ class RankedEvidenceDetail:
     source_url: str | None = None
     section: str | None = None
     content: str | None = None
+    quality_assessment: QualityAssessment | None = None
+    effective_weights: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,7 @@ class RankingPipelineOutput:
     duplicate_groups: list[NearDuplicateGroup] = field(default_factory=list)
     original_query: str | None = None
     patient_aware_query: str | None = None
+    db_query_id: int | None = None
 
 
 class RankingPipeline:
@@ -98,11 +101,22 @@ class RankingPipeline:
 
         orig_query: str | None = None
         aware_query: str | None = None
+        resolved_db_query_id: int | None = (
+            retrieval_input.db_query_id
+            if isinstance(retrieval_input, HybridRetrievalOutput)
+            else None
+        )
+        if resolved_db_query_id is None and isinstance(dedup_result.query_id, int) and not isinstance(dedup_result.query_id, bool):
+            resolved_db_query_id = dedup_result.query_id
         if isinstance(query_context, QueryProcessingResult):
             orig_query = query_context.original_query
             aware_query = query_context.semantic_query
+            if resolved_db_query_id is None:
+                resolved_db_query_id = query_context.db_query_id
         elif isinstance(query_context, GeneratedQueryPayload):
             aware_query = query_context.semantic_query
+            if resolved_db_query_id is None:
+                resolved_db_query_id = query_context.db_query_id
         elif isinstance(query_context, str):
             orig_query = query_context
 
@@ -117,6 +131,7 @@ class RankingPipeline:
                 duplicate_groups=dedup_result.duplicate_groups,
                 original_query=orig_query,
                 patient_aware_query=aware_query,
+                db_query_id=resolved_db_query_id,
             )
 
         scored: list[CriterionScores] = self.scorer.score_candidates(
@@ -144,11 +159,13 @@ class RankingPipeline:
         for rank_idx, (candidate, scores) in enumerate(paired, start=1):
             ranking = EvidenceRanking(
                 query_id=dedup_result.query_id,
+                db_query_id=resolved_db_query_id,
                 chunk_id=candidate.chunk_id,
                 query_relevance=scores.query_relevance,
                 patient_relevance=scores.patient_relevance,
                 graph_relevance=scores.graph_relevance,
                 evidence_quality=scores.evidence_quality,
+                evidence_quality_available=scores.evidence_quality_available,
                 evidence_recency=scores.evidence_recency,
                 final_score=scores.final_score,
                 final_rank=rank_idx,
@@ -168,6 +185,8 @@ class RankingPipeline:
                     source_url=meta.get("source_url"),
                     section=meta.get("section"),
                     content=meta.get("content") or meta.get("text"),
+                    quality_assessment=scores.quality_assessment,
+                    effective_weights=dict(scores.effective_weights),
                 )
             )
 
@@ -187,4 +206,5 @@ class RankingPipeline:
             duplicate_groups=dedup_result.duplicate_groups,
             original_query=orig_query,
             patient_aware_query=aware_query,
+            db_query_id=resolved_db_query_id,
         )

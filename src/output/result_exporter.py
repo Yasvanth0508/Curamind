@@ -58,6 +58,7 @@ CSV_DETAILED_SCORE_COLUMNS = [
     "patient_relevance",
     "graph_relevance",
     "evidence_quality",
+    "evidence_quality_available",
     "evidence_recency",
 ]
 
@@ -144,6 +145,7 @@ class ResultExporter:
 
         return ExportedRankedEvidenceItem(
             query_id=ranking.query_id,
+            db_query_id=ranking.db_query_id,
             original_query=original_query,
             patient_aware_query=patient_aware_query,
             document_id=cand.document_id,
@@ -160,6 +162,7 @@ class ResultExporter:
             patient_relevance=ranking.patient_relevance if include_details else None,
             graph_relevance=ranking.graph_relevance if include_details else None,
             evidence_quality=ranking.evidence_quality if include_details else None,
+            evidence_quality_available=ranking.evidence_quality_available,
             evidence_recency=ranking.evidence_recency if include_details else None,
             final_score=ranking.final_score,
             final_rank=ranking.final_rank,
@@ -203,6 +206,7 @@ class ResultExporter:
             )
             bundle = ExportBundle(
                 query_id=ranking_output.query_id,
+                db_query_id=ranking_output.db_query_id,
                 original_query=resolved_orig,
                 patient_aware_query=resolved_aware,
                 total_results=len(items),
@@ -263,6 +267,7 @@ class ResultExporter:
                     "evidence_quality": (
                         item.evidence_quality if item.evidence_quality is not None else ""
                     ),
+                    "evidence_quality_available": item.evidence_quality_available,
                     "evidence_recency": (
                         item.evidence_recency if item.evidence_recency is not None else ""
                     ),

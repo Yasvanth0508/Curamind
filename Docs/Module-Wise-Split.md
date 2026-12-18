@@ -258,13 +258,14 @@ Representative clinical content per category:
 - Temporary Query Storage – Local per-query JSON file or in-memory store (cleaned up after retrieval).
 
 **Implementation Process:**
-1. Accept natural-language clinical query and validated structured patient JSON (from Module 4).
-2. Clean and normalize the clinical query while preserving the original query.
-3. Send query and patient context to the configurable Gemini LLM.
-4. Classify clinical intent and select only query-relevant patient attributes (never inventing attributes or generating diagnosis/treatment recommendations).
-5. Generate three retrieval-specific query representations (without generating unrestricted executable Cypher directly from Gemini).
-6. Validate LLM structured JSON output using Pydantic and handle incomplete or invalid responses.
-7. Store generated queries temporarily in a local per-query JSON file or in-memory structure keyed by `query_id` (not stored permanently in PostgreSQL), and delete temporary files after retrieval completes (including on error).
+1. Accept natural-language clinical query alongside patient JSON file path, JSON string, decoded `dict`, `LoadedPatientInput`, or already-processed `StructuredPatientContext`.
+2. Route raw patient inputs through `PatientInputLoader` (preserving `raw_json` and `original_dict` locally) and optional `PatientContextProcessor` before query generation (skipping re-processing for already-processed `StructuredPatientContext`).
+3. Clean and normalize the clinical query while preserving the original query.
+4. Strip direct patient identifiers (`patient_id`, `demographics.name`, and PII keys) via `sanitize_patient_context_for_llm` before sending clinical context to the configurable Gemini LLM.
+5. Classify clinical intent and select only query-relevant clinical attributes (never interpreting missing information as a negative clinical finding, never inventing attributes, and never generating diagnosis/treatment recommendations).
+6. Generate three retrieval-specific query representations (without generating unrestricted executable Cypher directly from Gemini).
+7. Validate LLM structured JSON output using Pydantic (`GeneratedQueryPayload` / `QueryProcessingResult`), verify attribute grounding, and handle incomplete or invalid responses.
+8. Store generated queries temporarily in a local per-query JSON file or in-memory structure keyed by `query_id` (not stored permanently in PostgreSQL), and delete temporary files after retrieval completes (including on error via `retrieval_session`).
 
 **Three Retrieval Query Representations:**
 

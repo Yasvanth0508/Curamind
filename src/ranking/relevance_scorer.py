@@ -12,7 +12,7 @@ using configurable weights, normalization, and missing-value rules from config/r
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -41,6 +41,27 @@ TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
 
 
 @dataclass(frozen=True)
+class QualityIndicatorDetail:
+    """Single explicit quality indicator evaluated from evidence metadata."""
+
+    indicator_name: str
+    raw_value: Any
+    mapped_score: float
+    source: str
+
+
+@dataclass(frozen=True)
+class QualityAssessment:
+    """Transparent evidence quality assessment with availability and provenance."""
+
+    score: float | None
+    available: bool
+    method: str
+    indicators_used: list[QualityIndicatorDetail] = field(default_factory=list)
+    descriptive_metadata: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class CriterionScores:
     """Intermediate 5-criterion scores and final weighted score for one candidate."""
 
@@ -48,9 +69,12 @@ class CriterionScores:
     query_relevance: float
     patient_relevance: float
     graph_relevance: float
-    evidence_quality: float
+    evidence_quality: float | None
     evidence_recency: float
     final_score: float
+    evidence_quality_available: bool = True
+    quality_assessment: QualityAssessment | None = None
+    effective_weights: dict[str, float] = field(default_factory=dict)
 
 
 def _tokenize(text: str) -> set[str]:
@@ -124,8 +148,14 @@ class RelevanceScorer:
                 raise ConfigurationError("Missing 'ranking' section in ranking.yaml.")
             self.config = RankingSettingsConfig.model_validate(rank_section)
 
-        self._quality_lookup = {
-            k.strip().lower(): float(v) for k, v in self.config.evidence_quality_scores.items()
+        self._rubric_lookup: dict[str, dict[str, dict[str, float]]] = {
+            cat.strip().lower(): {
+                ind.strip().lower(): {
+                    val.strip().lower(): float(score) for val, score in mapping.items()
+                }
+                for ind, mapping in indicators.items()
+            }
+            for cat, indicators in self.config.evidence_quality_rubric.items()
         }
 
     def clamp_score(self, value: float) -> float:
@@ -250,19 +280,158 @@ class RelevanceScorer:
             return self.clamp_score(entity_overlap)
         return self.clamp_score(self.config.missing_values.default_graph_relevance)
 
+    _INDICATOR_ALIASES: dict[str, str] = {
+        "recommendation_strength": "recommendation_class",
+        "explicit_grade": "grading_system",
+        "amstar_rating": "methodology_quality",
+        "grade_certainty": "quality_assessment",
+    }
+
+    _DESCRIPTIVE_METADATA_KEYS: tuple[str, ...] = (
+        "document_type",
+        "source",
+        "publication_year",
+        "trial_phase",
+        "trial_status",
+        "registration_id",
+        "nct_id",
+    )
+
+    def assess_evidence_quality(
+        self,
+        evidence_meta: dict[str, Any] | None = None,
+        document_type: str | None = None,
+        quality_indicator: float | None = None,
+    ) -> QualityAssessment:
+        """Assess evidence quality strictly from explicit indicators; never invent from category."""
+        meta = dict(evidence_meta or {})
+        resolved_doc_type = document_type or meta.get("document_type")
+        descriptive = {
+            k: meta[k] for k in self._DESCRIPTIVE_METADATA_KEYS if meta.get(k) is not None
+        }
+        if resolved_doc_type and "document_type" not in descriptive:
+            descriptive["document_type"] = resolved_doc_type
+
+        indicators_used: list[QualityIndicatorDetail] = []
+
+        explicit_q = quality_indicator if quality_indicator is not None else meta.get("quality_indicator")
+        if explicit_q is not None:
+            source_label = str(meta.get("quality_indicator_source") or meta.get("source") or "explicit_metadata")
+            indicators_used.append(
+                QualityIndicatorDetail(
+                    indicator_name="quality_indicator",
+                    raw_value=explicit_q,
+                    mapped_score=self.clamp_score(float(explicit_q)),
+                    source=source_label,
+                )
+            )
+
+        # Merge nested quality_indicators dict with top-level rubric indicator keys
+        candidate_fields: dict[str, Any] = {}
+        nested = meta.get("quality_indicators")
+        if isinstance(nested, dict):
+            candidate_fields.update(nested)
+        for k, v in meta.items():
+            if k not in ("quality_indicators", "quality_indicator") and v is not None:
+                candidate_fields.setdefault(k, v)
+
+        if resolved_doc_type:
+            cat_rubric = self._rubric_lookup.get(str(resolved_doc_type).strip().lower(), {})
+        else:
+            cat_rubric = {}
+
+        # Search category rubric first; if doc_type absent, only match unambiguous explicit rubric keys
+        rubrics_to_check = [cat_rubric] if cat_rubric else list(self._rubric_lookup.values())
+        matched_names: set[str] = set()
+
+        for raw_key, raw_val in candidate_fields.items():
+            norm_key = self._INDICATOR_ALIASES.get(str(raw_key).strip().lower(), str(raw_key).strip().lower())
+            if norm_key in matched_names:
+                continue
+            norm_val = str(raw_val).strip().lower() if not isinstance(raw_val, bool) else ("true" if raw_val else "false")
+            for rubric in rubrics_to_check:
+                val_map = rubric.get(norm_key)
+                if val_map and norm_val in val_map:
+                    matched_names.add(norm_key)
+                    ind_source = str(
+                        meta.get(f"{raw_key}_source")
+                        or meta.get("quality_indicator_source")
+                        or meta.get("source")
+                        or resolved_doc_type
+                        or "metadata"
+                    )
+                    indicators_used.append(
+                        QualityIndicatorDetail(
+                            indicator_name=norm_key,
+                            raw_value=raw_val,
+                            mapped_score=self.clamp_score(val_map[norm_val]),
+                            source=ind_source,
+                        )
+                    )
+                    break
+
+        if not indicators_used:
+            return QualityAssessment(
+                score=None,
+                available=False,
+                method="unavailable",
+                indicators_used=[],
+                descriptive_metadata=descriptive,
+            )
+
+        mean_score = sum(item.mapped_score for item in indicators_used) / len(indicators_used)
+        return QualityAssessment(
+            score=self.clamp_score(mean_score),
+            available=True,
+            method="explicit_rubric",
+            indicators_used=indicators_used,
+            descriptive_metadata=descriptive,
+        )
+
     def score_evidence_quality(
         self,
         document_type: str | None = None,
         quality_indicator: float | None = None,
-    ) -> float:
-        """Compute Evidence Quality (C) strictly from document category / explicit indicators."""
-        if quality_indicator is not None:
-            return self.clamp_score(float(quality_indicator))
-        if document_type:
-            score = self._quality_lookup.get(str(document_type).strip().lower())
-            if score is not None:
-                return self.clamp_score(score)
-        return self.clamp_score(self.config.missing_values.default_evidence_quality)
+        evidence_meta: dict[str, Any] | None = None,
+    ) -> float | None:
+        """Return explicit rubric quality score or None when unavailable (never category heuristic)."""
+        assessment = self.assess_evidence_quality(
+            evidence_meta=evidence_meta,
+            document_type=document_type,
+            quality_indicator=quality_indicator,
+        )
+        if assessment.available:
+            return assessment.score
+        if self.config.missing_quality_policy == "use_missing_default":
+            return self.clamp_score(self.config.missing_values.default_evidence_quality)
+        return None
+
+    def get_effective_weights(self, evidence_quality_available: bool) -> dict[str, float]:
+        """Return base weights or renormalized weights across available criteria."""
+        w = self.config.weights
+        base = {
+            "query_relevance": float(w.query_relevance),
+            "patient_relevance": float(w.patient_relevance),
+            "graph_relevance": float(w.graph_relevance),
+            "evidence_quality": float(w.evidence_quality),
+            "evidence_recency": float(w.evidence_recency),
+        }
+        if evidence_quality_available or self.config.missing_quality_policy != "renormalize_available_weights":
+            return base
+
+        avail_sum = (
+            base["query_relevance"]
+            + base["patient_relevance"]
+            + base["graph_relevance"]
+            + base["evidence_recency"]
+        )
+        return {
+            "query_relevance": base["query_relevance"] / avail_sum,
+            "patient_relevance": base["patient_relevance"] / avail_sum,
+            "graph_relevance": base["graph_relevance"] / avail_sum,
+            "evidence_quality": 0.0,
+            "evidence_recency": base["evidence_recency"] / avail_sum,
+        }
 
     def score_evidence_recency(
         self,
@@ -290,17 +459,20 @@ class RelevanceScorer:
         query_relevance: float,
         patient_relevance: float,
         graph_relevance: float,
-        evidence_quality: float,
+        evidence_quality: float | None,
         evidence_recency: float,
     ) -> float:
-        """Apply configurable weighted scoring formula."""
-        w = self.config.weights
+        """Apply configurable weighted scoring formula, renormalizing when quality is unavailable."""
+        eff = self.get_effective_weights(evidence_quality_available=(evidence_quality is not None))
+        q_val = float(evidence_quality) if evidence_quality is not None else self.clamp_score(
+            self.config.missing_values.default_evidence_quality
+        )
         weighted = (
-            w.query_relevance * query_relevance
-            + w.patient_relevance * patient_relevance
-            + w.graph_relevance * graph_relevance
-            + w.evidence_quality * evidence_quality
-            + w.evidence_recency * evidence_recency
+            eff["query_relevance"] * query_relevance
+            + eff["patient_relevance"] * patient_relevance
+            + eff["graph_relevance"] * graph_relevance
+            + eff["evidence_quality"] * q_val
+            + eff["evidence_recency"] * evidence_recency
         )
         low = float(self.config.score_range.get("min", 0.0))
         high = float(self.config.score_range.get("max", 1.0))
@@ -328,14 +500,21 @@ class RelevanceScorer:
             patient_embedding=patient_embedding,
         )
         g_score = self.score_graph_relevance(candidate, chunk_text=chunk_text, graph_query=graph_query)
-        c_score = self.score_evidence_quality(
-            document_type=meta.get("document_type"),
-            quality_indicator=meta.get("quality_indicator"),
+        assessment = self.assess_evidence_quality(evidence_meta=meta)
+        c_score = (
+            assessment.score
+            if assessment.available
+            else (
+                self.clamp_score(self.config.missing_values.default_evidence_quality)
+                if self.config.missing_quality_policy == "use_missing_default"
+                else None
+            )
         )
         r_score = self.score_evidence_recency(
             publication_year=meta.get("publication_year"),
             update_year=meta.get("update_year"),
         )
+        eff_weights = self.get_effective_weights(evidence_quality_available=(c_score is not None))
         final = self.compute_final_score(q_score, p_score, g_score, c_score, r_score)
 
         return CriterionScores(
@@ -346,6 +525,9 @@ class RelevanceScorer:
             evidence_quality=c_score,
             evidence_recency=r_score,
             final_score=final,
+            evidence_quality_available=assessment.available,
+            quality_assessment=assessment,
+            effective_weights=eff_weights,
         )
 
     def score_candidates(

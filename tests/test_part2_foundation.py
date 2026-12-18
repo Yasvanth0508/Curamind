@@ -58,7 +58,7 @@ class TestPart2Foundation(unittest.TestCase):
         self.assertEqual(emb_cfg.distance_metric, "cosine")
 
         llm_cfg = LLMConfig.model_validate(settings["llm"])
-        self.assertEqual(llm_cfg.model, "gemini-2.5-flash-lite")
+        self.assertEqual(llm_cfg.model, "gemini-3.1-flash-lite")
         self.assertTrue(llm_cfg.structured_output)
 
         retrieval_yaml = load_yaml_config(CONFIG_DIR / "retrieval.yaml")

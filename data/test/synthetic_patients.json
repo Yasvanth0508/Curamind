@@ -1,0 +1,141 @@
+[
+  {
+    "patient_id": "172da908-8369-4cd9-92af-f69de4417001",
+    "demographics": {
+      "name": "Synthetic Lumen One",
+      "age": 61,
+      "gender": "female",
+      "height_cm": 164,
+      "weight_kg": 72,
+      "additional_attributes": {
+        "synthetic": true,
+        "preferred_language": "English"
+      }
+    },
+    "symptoms": {
+      "attributes": {
+        "chest_pain": true,
+        "at_rest": false,
+        "trigger": "climbing stairs"
+      },
+      "text": "Pressure across the chest on the second flight of stairs eases during a pause."
+    },
+    "medical_history": {
+      "attributes": {
+        "coronary_artery_disease": true,
+        "hypertension": true,
+        "diabetes_mellitus": false
+      }
+    },
+    "medication_history": {
+      "attributes": {
+        "medications": [
+          "aspirin",
+          "atorvastatin"
+        ]
+      }
+    },
+    "clinical_measurements": {
+      "attributes": {
+        "systolic_bp_mmHg": 136,
+        "diastolic_bp_mmHg": 82
+      }
+    },
+    "diagnostic_findings": {
+      "text": "Resting ECG recorded after the walk; no interpretation supplied."
+    },
+    "lifestyle_and_risk_factors": {
+      "attributes": {
+        "current_smoking": false,
+        "family_history_of_cad": true
+      }
+    }
+  },
+  {
+    "patient_id": "e6451cea-e5b6-412e-bcae-68edc3af102c",
+    "demographics": {
+      "name": "Synthetic Orbit Two",
+      "age": 54,
+      "gender": "male",
+      "height_cm": 177,
+      "weight_kg": 87,
+      "additional_attributes": {
+        "synthetic": true,
+        "work_schedule": "rotating shifts"
+      }
+    },
+    "symptoms": {
+      "text": "A tight band behind the breastbone appears halfway up a hill."
+    },
+    "medical_history": {
+      "attributes": {
+        "diabetes_mellitus": true,
+        "hypertension": true
+      }
+    },
+    "medication_history": {},
+    "clinical_measurements": {
+      "attributes": {
+        "systolic_bp_mmHg": 142,
+        "diastolic_bp_mmHg": 86
+      }
+    },
+    "diagnostic_findings": {},
+    "lifestyle_and_risk_factors": {
+      "attributes": {
+        "current_smoking": true
+      },
+      "text": "Family history has not been recorded."
+    }
+  },
+  {
+    "patient_id": "812b89ba-baf1-453d-b780-890e54fb81b5",
+    "demographics": {
+      "name": "Synthetic Quill Three",
+      "age": null,
+      "height_cm": 169,
+      "additional_attributes": {
+        "synthetic": true
+      }
+    },
+    "symptoms": {
+      "attributes": {
+        "angina": true,
+        "breathlessness": false
+      }
+    },
+    "medical_history": {
+      "text": "Chronic coronary syndrome and a prior revascularization are listed."
+    },
+    "medication_history": {
+      "attributes": {
+        "medications": [
+          "clopidogrel"
+        ]
+      },
+      "text": "The older medication list also mentions aspirin; dates are missing."
+    },
+    "clinical_measurements": {},
+    "diagnostic_findings": {
+      "text": "A coronary angiography report is listed in the procedure history."
+    },
+    "lifestyle_and_risk_factors": {}
+  },
+  {
+    "patient_id": "0b9d7507-efbe-43e4-8e69-3375724db392",
+    "demographics": {
+      "name": "Synthetic Prism Four",
+      "additional_attributes": {
+        "synthetic": true
+      }
+    },
+    "symptoms": {
+      "text": "Breathlessness during a walk on level ground."
+    },
+    "medical_history": {},
+    "medication_history": {},
+    "clinical_measurements": {},
+    "diagnostic_findings": {},
+    "lifestyle_and_risk_factors": {}
+  }
+]

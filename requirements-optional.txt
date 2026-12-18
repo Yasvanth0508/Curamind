@@ -1,0 +1,7 @@
+# ==============================================================================
+# CuraMind Optional Dependencies
+# Install separately only when enabling optional NLP extraction hooks
+# (e.g., RuleBasedEntityExtractor(use_scispacy=True)).
+# Note: scispacy/nmslib may require C++ build tools or Python 3.10-3.12 wheels.
+# ==============================================================================
+scispacy>=0.5.4

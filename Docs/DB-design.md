@@ -98,7 +98,7 @@
 | `patient_aware_query` | `TEXT` | `NULL` allowed |
 | `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 
-> **Temporary Query Storage Note:** Generated retrieval-specific queries (`bm25_query`, `semantic_query`, and structured `graph_query` parameters) are **not** stored permanently in PostgreSQL. During query processing and hybrid retrieval, they are held temporarily in memory or a per-query temporary JSON file (keyed by `query_id`, e.g., `QUERY_001`) and deleted after retrieval completes (including on error).
+> **Temporary & Runtime Query ID Note:** Generated retrieval-specific queries (`bm25_query`, `semantic_query`, and structured `graph_query` parameters) are **not** stored permanently in PostgreSQL; they are held temporarily in memory or a per-query temporary JSON file (keyed by runtime `query_id`, e.g., `QUERY_001`) and deleted after retrieval completes (including on error). When persisting rows into PostgreSQL (`clinical_queries`, `retrieval_results`, `evidence_ranking`), the database-generated numeric `BIGSERIAL`/`BIGINT` `query_id` (`DatabaseQueryId`) must be used via `QueryIdRegistry`, never a string runtime identifier.
 
 ### 1.7 `retrieval_results`
 
@@ -129,12 +129,14 @@
 | `query_relevance` | `NUMERIC(5,4)` | `CHECK (query_relevance BETWEEN 0 AND 1)` |
 | `patient_relevance` | `NUMERIC(5,4)` | `CHECK (patient_relevance BETWEEN 0 AND 1)` |
 | `graph_relevance` | `NUMERIC(5,4)` | `CHECK (graph_relevance BETWEEN 0 AND 1)` |
-| `evidence_quality` | `NUMERIC(5,4)` | `CHECK (evidence_quality BETWEEN 0 AND 1)` |
+| `evidence_quality` | `NUMERIC(5,4)` | `CHECK (evidence_quality IS NULL OR evidence_quality BETWEEN 0 AND 1)` |
+| `evidence_quality_available` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` |
 | `evidence_recency` | `NUMERIC(5,4)` | `CHECK (evidence_recency BETWEEN 0 AND 1)` |
 | `final_score` | `NUMERIC(6,5)` | `CHECK (final_score BETWEEN 0 AND 1)` |
 | `final_rank` | `INTEGER` | `CHECK (final_rank > 0)` |
 
 - **Additional constraint:** `UNIQUE (query_id, chunk_id)`.
+- **Unavailable Quality Handling:** When explicit quality indicators are unavailable for a chunk, `evidence_quality` is stored as `NULL` with `evidence_quality_available = FALSE` (never substituted with `0.0` poor quality), and the remaining base weights (`0.30, 0.30, 0.15, 0.10`) are renormalized across `{query_relevance, patient_relevance, graph_relevance, evidence_recency}`.
 
 ---
 

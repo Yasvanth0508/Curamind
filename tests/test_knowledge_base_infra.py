@@ -58,7 +58,7 @@ def _sample_batch() -> PreprocessedCorpusBatch:
     chunk1 = EvidenceChunk(
         chunk_id="CAD_DOC_001_CHUNK_001",
         document_id="CAD_DOC_001",
-        content="Coronary artery disease presenting with chest pain is treated with aspirin and ECG evaluation.",
+        content="Coronary artery disease presenting with chest pain is treated with aspirin and evaluated with ECG.",
     )
     chunk2 = EvidenceChunk(
         chunk_id="CAD_DOC_001_CHUNK_002",
@@ -214,6 +214,9 @@ class TestNeo4jAndGraphInfra(unittest.TestCase):
             MedicalEntityType.SYMPTOM,
         )
         self.assertIn("HAS_SYMPTOM", cypher_rel)
+        self.assertIn("r.supporting_sentence = $supporting_sentence", cypher_rel)
+        self.assertIn("r.validation_method = $validation_method", cypher_rel)
+        self.assertIn("r.validation_status = $validation_status", cypher_rel)
 
     def test_entity_and_relationship_extraction_interfaces(self) -> None:
         batch = _sample_batch()
@@ -238,6 +241,22 @@ class TestNeo4jAndGraphInfra(unittest.TestCase):
         self.assertIn(Neo4jRelationshipType.HAS_SYMPTOM.value, rel_types)
         self.assertIn(Neo4jRelationshipType.TREATED_BY.value, rel_types)
         self.assertIn(Neo4jRelationshipType.DIAGNOSED_BY.value, rel_types)
+        self.assertTrue(all(r.supporting_sentence for r in rels))
+        self.assertTrue(all(r.validation_status == "validated" for r in rels))
+
+        # Reject mere cross-sentence co-occurrence, negation, and speculation
+        for bad_text in (
+            "Coronary artery disease is common. Aspirin was mentioned later.",
+            "Coronary artery disease is not treated with aspirin in this subgroup.",
+            "Aspirin may potentially treat coronary artery disease, pending future trials.",
+        ):
+            bad_chunk = EvidenceChunk(
+                chunk_id="CAD_DOC_001_CHUNK_009",
+                document_id="CAD_DOC_001",
+                content=bad_text,
+            )
+            bad_entities = ent_extractor.extract(bad_chunk)
+            self.assertEqual(rel_extractor.extract(bad_entities, bad_chunk), [], msg=bad_text)
 
         with self.assertRaises(ValidationError):
             ExtractedRelationship(
@@ -248,6 +267,7 @@ class TestNeo4jAndGraphInfra(unittest.TestCase):
                 target_id="DIS_1",
                 chunk_id="CAD_DOC_001_CHUNK_001",
                 document_id="CAD_DOC_001",
+                supporting_sentence="Coronary artery disease presents with chest pain.",
             )
 
     def test_pipeline_instantiates_without_db_connections(self) -> None:

@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import os
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Iterator, Mapping, Sequence
 
 import psycopg2
 from dotenv import load_dotenv
+from psycopg2.extensions import parse_dsn
 from psycopg2.extras import RealDictCursor, execute_values
 from psycopg2.pool import ThreadedConnectionPool
 
@@ -44,9 +45,9 @@ class PostgresConnectionConfig:
     port: int
     database: str
     user: str | None
-    password: str | None
+    password: str | None = field(repr=False)
     sslmode: str
-    dsn: str | None
+    dsn: str | None = field(repr=False)
     min_connections: int
     max_connections: int
     connect_timeout: int
@@ -56,9 +57,13 @@ class PostgresConnectionConfig:
     def from_settings(
         cls,
         settings_path: Path | str | None = None,
+        *,
+        environ: Mapping[str, str] | None = None,
     ) -> PostgresConnectionConfig:
-        """Load connection settings from YAML config and environment variables."""
-        load_dotenv()
+        """An explicit environment never inherits development credentials."""
+        if environ is None:
+            load_dotenv()
+            environ = os.environ
         cfg_path = Path(settings_path) if settings_path else DEFAULT_SETTINGS_PATH
         settings = load_yaml_config(cfg_path)
         pg_cfg = settings.get("database", {}).get("postgres")
@@ -71,14 +76,30 @@ class PostgresConnectionConfig:
         if not schema_path.is_absolute():
             schema_path = PROJECT_ROOT / schema_path
 
-        dsn = os.getenv(pg_cfg.get("url_env", "DATABASE_URL")) or None
-        host = os.getenv(pg_cfg.get("host_env", "POSTGRES_HOST")) or pg_cfg.get("default_host", "localhost")
-        port_raw = os.getenv(pg_cfg.get("port_env", "POSTGRES_PORT"))
-        port = int(port_raw) if port_raw else int(pg_cfg.get("default_port", 5432))
-        database = os.getenv(pg_cfg.get("database_env", "POSTGRES_DB")) or pg_cfg.get("default_database", "curamind")
-        user = os.getenv(pg_cfg.get("user_env", "POSTGRES_USER")) or None
-        password = os.getenv(pg_cfg.get("password_env", "POSTGRES_PASSWORD")) or None
-        sslmode = os.getenv(pg_cfg.get("sslmode_env", "POSTGRES_SSLMODE")) or pg_cfg.get("default_sslmode", "prefer")
+        dsn = (
+            environ.get(pg_cfg.get("supabase_url_env", "SUPABASE_DB_URL"))
+            or environ.get(pg_cfg.get("url_env", "DATABASE_URL"))
+            or None
+        )
+        try:
+            params = parse_dsn(dsn) if dsn else {}
+        except psycopg2.Error:
+            raise ConfigurationError("Invalid PostgreSQL connection string.") from None
+
+        def option(key: str, default: str = "") -> str:
+            env_key = pg_cfg.get(f"{key}_env", "POSTGRES_DB" if key == "database" else f"POSTGRES_{key.upper()}")
+            return environ.get(env_key) or pg_cfg.get(f"default_{key}", default)
+
+        host = params.get("host") or option("host", "localhost")
+        port = int(params.get("port") or option("port", "5432"))
+        database = params.get("dbname") or option("database", "curamind")
+        user = params.get("user") or option("user") or None
+        password = params.get("password") or option("password") or None
+        sslmode = params.get("sslmode") or option("sslmode", "prefer")
+        if any(h.lower().rstrip(".").endswith((".supabase.co", ".supabase.com"))
+               for h in host.split(",")):
+            if sslmode not in {"require", "verify-ca", "verify-full"}:
+                sslmode = "require"
 
         return cls(
             host=host,
@@ -97,10 +118,13 @@ class PostgresConnectionConfig:
     def build_connect_kwargs(self) -> dict[str, Any]:
         """Validate credentials at connection time and return psycopg2 kwargs."""
         if self.dsn:
-            return {"dsn": self.dsn, "connect_timeout": self.connect_timeout}
+            kwargs = {"dsn": self.dsn, "connect_timeout": self.connect_timeout}
+            if self.sslmode in {"require", "verify-ca", "verify-full"}:
+                kwargs["sslmode"] = self.sslmode
+            return kwargs
         if not self.user or not self.password:
             raise ConfigurationError(
-                "Missing PostgreSQL credentials. Set DATABASE_URL or POSTGRES_USER/POSTGRES_PASSWORD."
+                "Missing PostgreSQL credentials. Set SUPABASE_DB_URL, DATABASE_URL or POSTGRES_USER/POSTGRES_PASSWORD."
             )
         return {
             "host": self.host,
@@ -129,15 +153,11 @@ class PostgresConnectionManager:
                     self.config.max_connections,
                     **kwargs,
                 )
-                logger.info(
-                    "Initialized PostgreSQL connection pool (host=%s, db=%s)",
-                    self.config.host,
-                    self.config.database,
-                )
-            except psycopg2.Error as exc:
+                logger.info("Initialized PostgreSQL connection pool.")
+            except psycopg2.Error:
                 raise DatabaseConnectionError(
-                    f"Failed to initialize PostgreSQL connection pool: {exc}"
-                ) from exc
+                    "Failed to initialize PostgreSQL connection pool. Check endpoint, TLS and credentials."
+                ) from None
         return self._pool
 
     @contextmanager
@@ -152,7 +172,7 @@ class PostgresConnectionManager:
         except psycopg2.Error as exc:
             if conn is not None:
                 conn.rollback()
-            raise DatabaseConnectionError(f"PostgreSQL query error: {exc}") from exc
+            raise DatabaseConnectionError(f"PostgreSQL query failed (SQLSTATE {exc.pgcode or 'unknown'}).") from None
         except Exception:
             if conn is not None:
                 conn.rollback()
@@ -308,10 +328,16 @@ class DatabaseLoader:
         query_embedding: Sequence[float],
         top_k: int = 10,
         min_similarity: float = 0.0,
+        ef_search: int | None = None,
     ) -> list[dict[str, Any]]:
-        """Interface for pgvector cosine similarity search over `chunk_embeddings`."""
+        """Interface for pgvector cosine similarity search over `chunk_embeddings`.
+
+        When ef_search is given, hnsw.ef_search is set for this transaction only.
+        """
         if top_k <= 0:
             raise ValueError(f"top_k must be positive, got {top_k}")
+        if ef_search is not None and (isinstance(ef_search, bool) or not isinstance(ef_search, int) or ef_search <= 0):
+            raise ValueError(f"ef_search must be a positive integer, got {ef_search!r}")
         vector_lit = format_vector_literal(query_embedding, self.embedding_config.dimension)
         sql = """
             SELECT
@@ -331,11 +357,14 @@ class DatabaseLoader:
             ORDER BY ce.embedding <=> %s::vector ASC
             LIMIT %s;
         """
-        return self.execute_query(
-            sql,
-            params=(vector_lit, vector_lit, float(min_similarity), vector_lit, int(top_k)),
-            fetch="all",
-        )
+        params = (vector_lit, vector_lit, float(min_similarity), vector_lit, int(top_k))
+        if ef_search is None:
+            return self.execute_query(sql, params=params, fetch="all")
+        with self.conn_manager.get_connection() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SELECT set_config('hnsw.ef_search', %s, true);", (str(ef_search),))
+                cur.execute(sql, params)
+                return [dict(row) for row in cur.fetchall()]
 
     def get_chunks_by_ids(self, chunk_ids: Sequence[str]) -> list[dict[str, Any]]:
         """Fetch evidence chunks and document metadata by chunk_id list."""

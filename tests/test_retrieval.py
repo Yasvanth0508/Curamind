@@ -57,8 +57,11 @@ class _StubDatabaseLoader:
         query_embedding: list[float],
         top_k: int = 10,
         min_similarity: float = 0.0,
+        ef_search: int | None = None,
     ) -> list[dict[str, Any]]:
-        self.calls.append({"dim": len(query_embedding), "top_k": top_k, "min_similarity": min_similarity})
+        self.calls.append(
+            {"dim": len(query_embedding), "top_k": top_k, "min_similarity": min_similarity, "ef_search": ef_search}
+        )
         if self.error is not None:
             raise self.error
         return self.rows

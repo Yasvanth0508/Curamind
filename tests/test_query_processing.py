@@ -101,7 +101,7 @@ def _valid_gemini_response_json() -> str:
 class TestPatientAwareQueryGenerator(unittest.TestCase):
     def test_model_configuration_and_env_override(self) -> None:
         gen_default = PatientAwareQueryGenerator(llm_caller=lambda sys_p, usr_p: _valid_gemini_response_json())
-        self.assertEqual(gen_default.model_name, "gemini-2.5-flash-lite")
+        self.assertEqual(gen_default.model_name, "gemini-3.1-flash-lite")
 
         with patch.dict(os.environ, {"GEMINI_MODEL": "gemini-2.5-flash"}):
             gen_env = PatientAwareQueryGenerator(
@@ -151,13 +151,31 @@ class TestPatientAwareQueryGenerator(unittest.TestCase):
         gen = PatientAwareQueryGenerator(llm_caller=lambda s, p: json.dumps(hallucinated))
         patient = StructuredPatientContext.model_validate(_synthetic_patient_json())
 
-        with self.assertRaises(ContractValidationError):
-            gen.generate(
-                query_id="QUERY_001",
-                original_query="What treatment options are available for CAD?",
-                cleaned_query="What treatment options are available for CAD?",
-                patient_context=patient,
-            )
+        # The invented attribute is rejected (dropped and reported); grounded output is kept.
+        result = gen.generate(
+            query_id="QUERY_001",
+            original_query="What treatment options are available for CAD?",
+            cleaned_query="What treatment options are available for CAD?",
+            patient_context=patient,
+        )
+        self.assertEqual(gen.last_dropped_attributes, ["Medication History.allergy"])
+        self.assertNotIn("allergy", result.selected_patient_attributes.get("Medication History", {}))
+        self.assertEqual(result.selected_patient_attributes["Medication History"]["medication"], "Aspirin 75 mg")
+
+    def test_contradicted_attribute_is_dropped(self) -> None:
+        contradicted = json.loads(_valid_gemini_response_json())
+        contradicted["selected_patient_attributes"].append(
+            {"category": "Lifestyle and Risk Factors", "key": "family_history_cad", "value": "false"}
+        )
+        gen = PatientAwareQueryGenerator(llm_caller=lambda s, p: json.dumps(contradicted))
+        patient = StructuredPatientContext.model_validate(_synthetic_patient_json())
+        gen.generate(
+            query_id="QUERY_001",
+            original_query="What treatment options are available for CAD?",
+            cleaned_query="What treatment options are available for CAD?",
+            patient_context=patient,
+        )
+        self.assertEqual(gen.last_dropped_attributes, ["Lifestyle and Risk Factors.family_history_cad"])
 
     def test_rejects_unrestricted_cypher_in_parameters(self) -> None:
         unsafe = json.loads(_valid_gemini_response_json())
@@ -213,7 +231,7 @@ class TestPatientAwareQueryGenerator(unittest.TestCase):
         res = gen.generate("QUERY_001", "CAD treatment?", "CAD treatment?", patient)
 
         self.assertEqual(len(fake_client.models.calls), 1)
-        self.assertEqual(fake_client.models.calls[0]["model"], "gemini-2.5-flash-lite")
+        self.assertEqual(fake_client.models.calls[0]["model"], "gemini-3.1-flash-lite")
         self.assertEqual(res.query_id, "QUERY_001")
 
 
