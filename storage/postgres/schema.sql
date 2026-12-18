@@ -88,16 +88,17 @@ CREATE TABLE IF NOT EXISTS retrieval_results (
 
 -- 1.8 evidence_ranking
 CREATE TABLE IF NOT EXISTS evidence_ranking (
-    ranking_id        BIGSERIAL    PRIMARY KEY,
-    query_id          BIGINT       NOT NULL REFERENCES clinical_queries(query_id),
-    chunk_id          VARCHAR(80)  NOT NULL REFERENCES evidence_chunks(chunk_id),
-    query_relevance   NUMERIC(5,4) NOT NULL CHECK (query_relevance BETWEEN 0 AND 1),
-    patient_relevance NUMERIC(5,4) NOT NULL CHECK (patient_relevance BETWEEN 0 AND 1),
-    graph_relevance   NUMERIC(5,4) NOT NULL CHECK (graph_relevance BETWEEN 0 AND 1),
-    evidence_quality  NUMERIC(5,4) NOT NULL CHECK (evidence_quality BETWEEN 0 AND 1),
-    evidence_recency  NUMERIC(5,4) NOT NULL CHECK (evidence_recency BETWEEN 0 AND 1),
-    final_score       NUMERIC(6,5) NOT NULL CHECK (final_score BETWEEN 0 AND 1),
-    final_rank        INTEGER      NOT NULL CHECK (final_rank > 0),
+    ranking_id                  BIGSERIAL    PRIMARY KEY,
+    query_id                    BIGINT       NOT NULL REFERENCES clinical_queries(query_id),
+    chunk_id                    VARCHAR(80)  NOT NULL REFERENCES evidence_chunks(chunk_id),
+    query_relevance             NUMERIC(5,4) NOT NULL CHECK (query_relevance BETWEEN 0 AND 1),
+    patient_relevance           NUMERIC(5,4) NOT NULL CHECK (patient_relevance BETWEEN 0 AND 1),
+    graph_relevance             NUMERIC(5,4) NOT NULL CHECK (graph_relevance BETWEEN 0 AND 1),
+    evidence_quality            NUMERIC(5,4) CHECK (evidence_quality IS NULL OR evidence_quality BETWEEN 0 AND 1),
+    evidence_quality_available  BOOLEAN      NOT NULL DEFAULT TRUE,
+    evidence_recency            NUMERIC(5,4) NOT NULL CHECK (evidence_recency BETWEEN 0 AND 1),
+    final_score                 NUMERIC(6,5) NOT NULL CHECK (final_score BETWEEN 0 AND 1),
+    final_rank                  INTEGER      NOT NULL CHECK (final_rank > 0),
     UNIQUE (query_id, chunk_id)
 );
 

@@ -26,6 +26,7 @@ database:
     user_env: "POSTGRES_USER"
     password_env: "POSTGRES_PASSWORD"
     sslmode_env: "POSTGRES_SSLMODE"
+    supabase_url_env: "SUPABASE_DB_URL"
     url_env: "DATABASE_URL"
     default_host: "localhost"
     default_port: 5432
