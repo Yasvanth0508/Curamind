@@ -1,4 +1,12 @@
-# CuraMind Phase 1 & Phase 3 Core Dependencies
+# CuraMind Core & Part 2 Dependencies
 PyYAML>=6.0.2
 python-dotenv>=1.0.1
 pydantic>=2.6.0
+google-genai>=1.0.0
+psycopg2-binary>=2.9.9
+neo4j>=5.20.0
+rank-bm25>=0.2.2
+numpy>=1.26.0
+# Deferred for corpus embedding / NLP execution phases:
+# sentence-transformers>=3.0.0
+# scispacy>=0.5.4
