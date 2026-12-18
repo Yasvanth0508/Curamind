@@ -158,74 +158,90 @@
 
 ### Module 4: Patient Context Processing
 
-**Objective:** Collection and structuring of patient-specific clinical information.
+**Objective:** Ingestion, Pydantic validation, and standardization of structured JSON patient clinical information received from an external source.
 
-**Patient Context Categories:**
+**Patient Context Input Format:** Structured JSON containing seven categories:
 
-**1. Demographic Information**
-- Age
-- Sex
-- Height
-- Weight
-- BMI – Automatic calculation
+**1. Demographics (`demographics`)**
+- Predefined fields: `name`, `age`, `gender`, `height_cm`, `weight_kg`
+- `bmi` – Automatically calculated when both `height_cm` and `weight_kg` are available (`weight_kg / ((height_cm / 100) ** 2)`); `null` otherwise
+- `additional_attributes` – Optional key-value pairs for extra demographic attributes
 
-**2. Symptoms**
-- Chest pain
-- Breathlessness
-- Fatigue
-- Dizziness
-- Palpitations
+**2–7. Clinical Categories (`symptoms`, `medical_history`, `medication_history`, `clinical_measurements`, `diagnostic_findings`, `lifestyle_and_risk_factors`)**
 
-**3. Medical History**
-- Previous CAD
-- Myocardial infarction
-- Heart failure
-- Stroke
-- Hypertension
-- Diabetes
-- High cholesterol
-- Kidney disease
+Each of the six remaining categories accepts an object containing two optional fields, which can be provided together or independently:
+- `attributes` – Optional structured key-value pairs (e.g., `{"hypertension": true, "blood_pressure": "146/88 mmHg"}`)
+- `text` – Optional free-text clinical information
 
-**4. Medication History**
-- Current medications
-- Dosages
-- Allergies
-- Previous treatments
+Representative clinical content per category:
+- **2. Symptoms (`symptoms`)** – Chest pain, breathlessness, fatigue, dizziness, palpitations
+- **3. Medical History (`medical_history`)** – Previous CAD, myocardial infarction, heart failure, stroke, hypertension, diabetes, high cholesterol, kidney disease
+- **4. Medication History (`medication_history`)** – Current medications, dosages, allergies, previous treatments
+- **5. Clinical Measurements (`clinical_measurements`)** – Blood pressure, heart rate, cholesterol, blood glucose
+- **6. Diagnostic Findings (`diagnostic_findings`)** – ECG, echocardiography, coronary angiography
+- **7. Lifestyle and Risk Factors (`lifestyle_and_risk_factors`)** – Smoking, alcohol use, physical activity, family history of CAD
 
-**5. Clinical Measurements**
-- Blood pressure
-- Heart rate
-- Cholesterol
-- Blood glucose
+**Standardized Patient JSON Structure:**
 
-**6. Diagnostic Findings**
-- ECG
-- Echocardiography
-- Coronary angiography
-
-**7. Lifestyle and Risk Factors**
-- Smoking
-- Alcohol use
-- Physical activity
-- Family history of CAD
+```json
+{
+  "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+  "demographics": {
+    "name": "John Doe",
+    "age": 62,
+    "gender": "Male",
+    "height_cm": 172.0,
+    "weight_kg": 81.5,
+    "bmi": 27.55,
+    "additional_attributes": {
+      "ethnicity": "South Asian"
+    }
+  },
+  "symptoms": {
+    "attributes": { "chest_pain": true, "breathlessness": true },
+    "text": "Exertional chest pain and mild breathlessness on climbing stairs."
+  },
+  "medical_history": {
+    "attributes": { "hypertension": true, "diabetes": true },
+    "text": "History of hypertension and type 2 diabetes mellitus."
+  },
+  "medication_history": {
+    "attributes": { "current_medications": ["Aspirin 75 mg"], "allergies": [] },
+    "text": "Currently taking aspirin 75 mg daily; no known drug allergies."
+  },
+  "clinical_measurements": {
+    "attributes": { "blood_pressure": "146/88 mmHg", "heart_rate_bpm": 78 },
+    "text": "BP 146/88 mmHg, HR 78 bpm."
+  },
+  "diagnostic_findings": {
+    "attributes": { "ecg": "nonspecific ST-T changes", "lvef_pct": 55 },
+    "text": "Resting ECG shows nonspecific ST-T changes; echocardiography LVEF 55%."
+  },
+  "lifestyle_and_risk_factors": {
+    "attributes": { "smoking": "current", "family_history_cad": true },
+    "text": "Current smoker with family history of CAD."
+  },
+  "missing_categories": [],
+  "missing_fields": []
+}
+```
 
 **Technologies:**
-- Patient Input Interface – React.js.
-- Backend API – FastAPI.
+- Patient Input Source – External Structured JSON.
 - Data Validation – Pydantic.
-- Patient Storage – Supabase PostgreSQL.
+- Patient Storage – Supabase PostgreSQL (`patient_profiles`, `patient_context`).
 - BMI Calculation and Normalization – Python.
 
 **Implementation Process:**
-1. Patient information collection through structured forms.
-2. Input validation.
-3. BMI calculation.
-4. Clinical term and measurement normalization.
-5. Patient context storage.
-6. Missing attribute identification.
-7. Patient context retrieval for query processing.
+1. **Patient Loading (`patient_loader.py`):** Ingest structured JSON patient payload from external source, validate schema and types via Pydantic, and gracefully handle missing categories or optional `attributes`/`text` fields.
+2. **Original Input Preservation:** Serialize and preserve the original JSON input in `patient_context.raw_input`.
+3. **Demographic Processing & BMI Calculation (`context_processor.py`):** Validate predefined demographic fields (`name`, `age`, `gender`, `height_cm`, `weight_kg`) and optional `additional_attributes`; compute BMI when `height_cm` and `weight_kg` are available.
+4. **Category Normalization:** Normalize structured `attributes` and preserve/clean optional `text` across the six remaining clinical categories (whether provided together or independently).
+5. **Missing Attribute Identification:** Record absent categories or missing demographic/clinical fields in `missing_categories` / `missing_fields`.
+6. **Patient Context Storage:** Persist demographic profile (`patient_profiles`) and structured category records (`patient_context.structured_context`) in PostgreSQL.
+7. **Standardized Output:** Emit standardized `StructuredPatientContext` JSON/Pydantic output for Module 5 query processing.
 
-**Output:** Structured patient context profile with available clinical attributes.
+**Output:** Standardized, Pydantic-validated structured patient context profile containing demographics (with computed BMI when height and weight are available), normalized `attributes` and `text` across all available categories, and missing-field metadata.
 
 ---
 

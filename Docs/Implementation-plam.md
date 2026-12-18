@@ -420,29 +420,82 @@ Python, venv, Git, PyYAML, python-dotenv.
 
 # PHASE 9 – PATIENT CONTEXT PROCESSING
 
-**Responsibilities**
+**Objective:** Ingest structured JSON patient data from an external source, validate it with Pydantic, normalize all seven clinical categories, calculate BMI when available, and produce a standardized patient context output.
 
-- Patient JSON input.
-- Demographic validation.
-- Symptom normalization.
-- Medical history processing.
-- Medication normalization.
-- Clinical measurement validation.
-- Diagnostic findings processing.
-- Lifestyle and risk factor processing.
-- BMI calculation.
-- Missing attribute identification.
-- Structured patient context generation.
+### Responsibilities
 
-### Patient Categories
+**Patient Loader (`patient_loader.py`)**
 
-1. Demographic Information.
-2. Symptoms.
-3. Medical History.
-4. Medication History.
-5. Clinical Measurements.
-6. Diagnostic Findings.
-7. Lifestyle and Risk Factors.
+- Load structured JSON patient payloads from an external source or file.
+- Validate JSON structure and types using Pydantic models.
+- Handle missing or optional categories and optional fields (`attributes`, `text`, optional demographics) without failing on partial patient records.
+- Preserve the original JSON input (`raw_input`) for traceability and database persistence.
+
+**Context Processor (`context_processor.py`)**
+
+- Validate and normalize `Demographics` predefined fields (`name`, `age`, `gender`, `height_cm`, `weight_kg`) and optional additional key-value attributes (`additional_attributes`).
+- Automatically calculate `bmi = round(weight_kg / ((height_cm / 100) ** 2), 2)` when both `height_cm` and `weight_kg` are available and positive; leave `bmi` as `null` when either measurement is missing.
+- Process the remaining six clinical categories (`Symptoms`, `Medical History`, `Medication History`, `Clinical Measurements`, `Diagnostic Findings`, `Lifestyle and Risk Factors`), each supporting optional `attributes` (key-value pairs) and optional `text` (free-text clinical information) provided together or independently.
+- Normalize clinical terms, units, and key-value structures while preserving original `text`.
+- Identify missing categories and missing demographic/clinical fields.
+- Generate the standardized structured patient context output for PostgreSQL (`patient_profiles`, `patient_context`) and Phase 10 query processing.
+
+### Patient Categories and Input Schema
+
+1. **Demographics** (`demographics`):
+   - Predefined fields: `name`, `age`, `gender`, `height_cm`, `weight_kg` (all optional/nullable except when provided, validated for valid ranges).
+   - Additional attributes: `additional_attributes` (optional key-value dictionary for extra demographic fields).
+2. **Symptoms** (`symptoms`): `{ "attributes": { ... } | null, "text": "..." | null }`
+3. **Medical History** (`medical_history`): `{ "attributes": { ... } | null, "text": "..." | null }`
+4. **Medication History** (`medication_history`): `{ "attributes": { ... } | null, "text": "..." | null }`
+5. **Clinical Measurements** (`clinical_measurements`): `{ "attributes": { ... } | null, "text": "..." | null }`
+6. **Diagnostic Findings** (`diagnostic_findings`): `{ "attributes": { ... } | null, "text": "..." | null }`
+7. **Lifestyle and Risk Factors** (`lifestyle_and_risk_factors`): `{ "attributes": { ... } | null, "text": "..." | null }`
+
+### Standardized Patient Context JSON Structure
+
+```json
+{
+  "patient_id": "550e8400-e29b-41d4-a716-446655440000",
+  "demographics": {
+    "name": "John Doe",
+    "age": 62,
+    "gender": "Male",
+    "height_cm": 172.0,
+    "weight_kg": 81.5,
+    "bmi": 27.55,
+    "additional_attributes": {
+      "ethnicity": "South Asian"
+    }
+  },
+  "symptoms": {
+    "attributes": { "chest_pain": true, "breathlessness": true },
+    "text": "Exertional chest pain and mild breathlessness on climbing stairs."
+  },
+  "medical_history": {
+    "attributes": { "hypertension": true, "diabetes": true },
+    "text": "History of hypertension and type 2 diabetes mellitus."
+  },
+  "medication_history": {
+    "attributes": { "current_medications": ["Aspirin 75 mg"], "allergies": [] },
+    "text": "Currently taking aspirin 75 mg daily; no known drug allergies."
+  },
+  "clinical_measurements": {
+    "attributes": { "blood_pressure": "146/88 mmHg", "heart_rate_bpm": 78 },
+    "text": "BP 146/88 mmHg, HR 78 bpm."
+  },
+  "diagnostic_findings": {
+    "attributes": { "ecg": "nonspecific ST-T changes", "lvef_pct": 55 },
+    "text": "Resting ECG shows nonspecific ST-T changes; echocardiography LVEF 55%."
+  },
+  "lifestyle_and_risk_factors": {
+    "attributes": { "smoking": "current", "family_history_cad": true },
+    "text": "Current smoker with family history of CAD."
+  },
+  "missing_categories": [],
+  "missing_fields": []
+}
+```
 
 ### Technologies
 
@@ -455,8 +508,8 @@ Python, Pydantic, JSON.
 
 ### Deliverables
 
-- Validated patient profile.
-- Structured patient context.
+- Pydantic-validated patient input loader.
+- Standardized structured patient context output (with computed BMI and missing-field metadata).
 
 ---
 
