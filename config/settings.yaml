@@ -25,10 +25,15 @@ database:
     database_env: "POSTGRES_DB"
     user_env: "POSTGRES_USER"
     password_env: "POSTGRES_PASSWORD"
+    sslmode_env: "POSTGRES_SSLMODE"
     url_env: "DATABASE_URL"
     default_host: "localhost"
     default_port: 5432
     default_database: "curamind"
+    default_sslmode: "prefer"
+    min_connections: 1
+    max_connections: 5
+    connect_timeout: 10
     vector_extension: "pgvector"
 
   neo4j:
@@ -36,14 +41,32 @@ database:
     user_env: "NEO4J_USER"
     password_env: "NEO4J_PASSWORD"
     database_env: "NEO4J_DATABASE"
+    encrypted_env: "NEO4J_ENCRYPTED"
     default_uri: "bolt://localhost:7687"
     default_database: "neo4j"
+    connection_timeout: 15
+    max_connection_lifetime: 3600
 
 storage:
   postgres_schema_path: "storage/postgres/schema.sql"
   graph_schema_path: "storage/knowledge_graph/graph_schema.cypher"
   bm25_index_path: "storage/bm25/bm25_index.pkl"
   bm25_mapping_path: "storage/bm25/chunk_mapping.json"
+
+bm25:
+  k1: 1.5
+  b: 0.75
+  lowercase: true
+  remove_punctuation: true
+  min_token_length: 2
+  index_path: "storage/bm25/bm25_index.pkl"
+  mapping_path: "storage/bm25/chunk_mapping.json"
+
+knowledge_graph:
+  schema_path: "storage/knowledge_graph/graph_schema.cypher"
+  spacy_model_env: "SPACY_MODEL"
+  default_spacy_model: "en_core_sci_sm"
+  batch_size: 100
 
 embedding:
   model_family: "BioBERT-based Sentence-Transformers"
