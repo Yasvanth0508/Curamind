@@ -9,11 +9,16 @@ scores and ranks (no deduplication or ranking fusion in this step).
 from __future__ import annotations
 
 import asyncio
+import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
 from src.contracts import (
     ConfigurationError,
+    CuraMindError,
     GeneratedQueryPayload,
     HybridRetrievalOutput,
     QueryProcessingResult,
@@ -31,6 +36,25 @@ from src.retrieval.semantic_retriever import SemanticRetriever
 DEFAULT_RETRIEVAL_CONFIG_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "retrieval.yaml"
 
 logger = get_logger("retrieval.hybrid")
+
+# Worker threads get a larger stack. A native stack overflow (0xC00000FD) was observed once in
+# parallel mode on Windows; the cause is unconfirmed and this is a mitigation, not a proven fix.
+WORKER_STACK_SIZE_BYTES = 32 * 1024 * 1024
+
+_URL_PATTERN = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
+_HOST_PATTERN = re.compile(
+    r"\b[\w-]+(?:\.[\w-]+)*\.(?:neo4j\.io|supabase\.co|supabase\.com|pooler\.supabase\.com)\b(?::\d+)?",
+    re.IGNORECASE,
+)
+_IP_PATTERN = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
+
+
+def sanitize_error_message(message: str, limit: int = 300) -> str:
+    """Remove URLs, database hosts and IP addresses from error text before it is stored or logged."""
+    cleaned = _URL_PATTERN.sub("[url]", message)
+    cleaned = _HOST_PATTERN.sub("[host]", cleaned)
+    cleaned = _IP_PATTERN.sub("[ip]", cleaned)
+    return cleaned[:limit]
 
 
 class HybridRetriever:
@@ -114,17 +138,38 @@ class HybridRetriever:
                 )
         return tasks
 
-    async def _run_method_async(
-        self,
+    @staticmethod
+    def _timed_call(
         method: RetrievalMethod,
         fn: Callable[[], list[RetrievalResult]],
-    ) -> tuple[RetrievalMethod, list[RetrievalResult] | None, str | None]:
+    ) -> tuple[RetrievalMethod, list[RetrievalResult] | None, str | None, float]:
+        """Run one retriever. Only CuraMind errors become method failures; other exceptions propagate."""
+        started = time.perf_counter()
         try:
-            hits = await asyncio.to_thread(fn)
-            return method, hits, None
-        except Exception as exc:
-            logger.error("Retrieval method %s failed: %s", method.value, exc)
-            return method, None, str(exc)
+            hits = fn()
+            return method, hits, None, (time.perf_counter() - started) * 1000
+        except CuraMindError as exc:
+            message = sanitize_error_message(str(exc))
+            logger.error("Retrieval method %s failed: %s", method.value, message)
+            return method, None, message, (time.perf_counter() - started) * 1000
+
+    async def _run_parallel(
+        self,
+        tasks: list[tuple[RetrievalMethod, Callable[[], list[RetrievalResult]]]],
+    ) -> list[tuple[RetrievalMethod, list[RetrievalResult] | None, str | None, float]]:
+        loop = asyncio.get_running_loop()
+        executor = ThreadPoolExecutor(max_workers=len(tasks), thread_name_prefix="curamind-retrieval")
+        previous = threading.stack_size()
+        try:
+            # Worker threads are created during submission, so the larger stack applies only to them.
+            threading.stack_size(WORKER_STACK_SIZE_BYTES)
+            try:
+                futures = [loop.run_in_executor(executor, self._timed_call, method, fn) for method, fn in tasks]
+            finally:
+                threading.stack_size(previous)
+            return list(await asyncio.gather(*futures))
+        finally:
+            executor.shutdown(wait=True)
 
     async def retrieve_async(
         self,
@@ -134,23 +179,25 @@ class HybridRetriever:
     ) -> HybridRetrievalOutput:
         """Execute enabled retrieval methods and consolidate results without deduplication."""
         payload = self._coerce_payload(query_input)
+        if top_k is not None and (isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0):
+            raise RetrievalError(f"top_k must be a positive integer, got {top_k!r}")
         tasks = self._build_tasks(payload, top_k=top_k)
         if not tasks:
             raise RetrievalError("No retrieval methods are enabled in configuration.")
 
         if self.parallel_execution:
-            outcomes = await asyncio.gather(
-                *(self._run_method_async(method, fn) for method, fn in tasks)
-            )
+            outcomes = await self._run_parallel(tasks)
         else:
-            outcomes = [await self._run_method_async(method, fn) for method, fn in tasks]
+            outcomes = [self._timed_call(method, fn) for method, fn in tasks]
 
         consolidated: list[RetrievalResult] = []
         succeeded_methods: list[RetrievalMethod] = []
         failed_methods: dict[str, str] = {}
         warnings: list[str] = []
+        latency: dict[str, float] = {}
 
-        for method, hits, err in outcomes:
+        for method, hits, err, elapsed_ms in outcomes:
+            latency[method.value] = round(elapsed_ms, 2)
             if err is not None:
                 failed_methods[method.value] = err
                 warnings.append(f"{method.value} retrieval failed: {err}")
@@ -188,6 +235,7 @@ class HybridRetriever:
             succeeded_methods=succeeded_methods,
             failed_methods=failed_methods,
             warnings=warnings,
+            method_latency_ms=latency,
         )
 
     def retrieve(

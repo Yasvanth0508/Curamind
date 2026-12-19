@@ -135,6 +135,8 @@ def summarize(output, timers, valid_ids, expected_methods=None):
     unknown = sorted(set().union(*sets.values()) - valid_ids)
     if unknown:
         issues.append(f'unknown chunk IDs: {unknown}')
+    if set(output.method_latency_ms) != {str(m) for m in output.succeeded_methods} | set(output.failed_methods):
+        issues.append('method_latency_ms does not cover every executed method')
     succeeded = [str(m) for m in output.succeeded_methods]
     return {
         'query_id': output.query_id,
@@ -149,6 +151,7 @@ def summarize(output, timers, valid_ids, expected_methods=None):
         'latency_ms': {m: round(t.timings[-1], 1) if t.timings else None for m, t in timers.items()},
         'failed_methods': dict(output.failed_methods), 'warnings': list(output.warnings),
         'partial_failure': output.is_partial_failure, 'contract_valid': True, 'issues': issues,
+        'output_method_latency_ms': dict(output.method_latency_ms),
         'results': [{'method': str(r.retrieval_method), 'chunk_id': r.chunk_id, 'rank': r.retrieval_rank,
                      'score': r.retrieval_score} for r in output.results],
     }
@@ -320,9 +323,28 @@ def main():
             invalid.append('top_k=0: accepted')
         except RetrievalError:
             invalid.append('top_k=0: RetrievalError')
-        soft_invalid = hybrid.retrieve(payload('HY_S8', ['aspirin'], 'aspirin', cad, ['TREATED_BY']), top_k=0, fail_on_all_failed=False)
-        record('S8 invalid or incomplete input', 'live', not any('accepted' in r for r in invalid), '; '.join(invalid),
-               {'top_k_zero_failed_methods': sorted(soft_invalid.failed_methods)})
+        try:
+            hybrid.retrieve(payload('HY_S8', ['aspirin'], 'aspirin', cad, ['TREATED_BY']), top_k=0, fail_on_all_failed=False)
+            invalid.append('top_k=0 with fail_on_all_failed=False: accepted')
+        except RetrievalError:
+            invalid.append('top_k=0 with fail_on_all_failed=False: RetrievalError before any method ran')
+        record('S8 invalid or incomplete input', 'live', not any('accepted' in r for r in invalid), '; '.join(invalid))
+
+        # S8b: unexpected (non-CuraMind) exceptions propagate instead of being recorded as method failures.
+        class BuggyDouble:
+            enabled = True
+
+            def retrieve(self, *args, **kwargs):
+                raise KeyError('simulated programming error')
+
+        buggy, _ = build_hybrid(bm25, BuggyDouble(), graph)
+        try:
+            buggy.retrieve(payload('HY_S8B', ['aspirin'], 'aspirin', cad, ['TREATED_BY']))
+            propagated = False
+        except KeyError:
+            propagated = True
+        record('S8b unexpected exception propagates', 'live + double', propagated,
+               f'KeyError propagated to caller: {propagated}')
 
         # S9: repeated execution consistency.
         hybrid, timers = build_hybrid(bm25, semantic, graph)

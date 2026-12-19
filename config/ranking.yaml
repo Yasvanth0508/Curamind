@@ -9,7 +9,7 @@ deduplication:
   near_duplicate:
     enabled: true
     similarity_metric: "cosine"
-    similarity_threshold: 0.90
+    similarity_threshold: 0.98  # Screening only; suppression also requires matching evidence text.
     keep_highest_score: true
 
 ranking:

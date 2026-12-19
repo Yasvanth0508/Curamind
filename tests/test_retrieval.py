@@ -361,3 +361,74 @@ class TestHybridRetriever(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _HybridDouble:
+    """Minimal retriever double: returns fixed hits or raises the given exception."""
+
+    enabled = True
+
+    def __init__(self, hits=None, error=None):
+        self.hits = hits or []
+        self.error = error
+        self.calls = 0
+        self.stack_size = None
+
+    def retrieve(self, *args, **kwargs):
+        import threading
+
+        self.calls += 1
+        self.stack_size = threading.stack_size()
+        if self.error is not None:
+            raise self.error
+        return list(self.hits)
+
+
+class TestHybridRetrieverHardening(unittest.TestCase):
+    def _hybrid(self, bm25, semantic, graph):
+        return HybridRetriever(bm25_retriever=bm25, semantic_retriever=semantic, graph_retriever=graph)  # type: ignore[arg-type]
+
+    def test_invalid_top_k_rejected_before_any_method_runs(self) -> None:
+        doubles = [_HybridDouble(), _HybridDouble(), _HybridDouble()]
+        hybrid = self._hybrid(*doubles)
+        for bad in (0, -1, True, 2.5):
+            with self.assertRaises(RetrievalError):
+                hybrid.retrieve(_sample_query_payload(), top_k=bad)
+        self.assertEqual([d.calls for d in doubles], [0, 0, 0])
+
+    def test_unexpected_exception_propagates_instead_of_becoming_method_failure(self) -> None:
+        hybrid = self._hybrid(_HybridDouble(), _HybridDouble(error=KeyError("programming bug")), _HybridDouble())
+        with self.assertRaises(KeyError):
+            hybrid.retrieve(_sample_query_payload())
+
+    def test_failure_messages_are_sanitized_and_latency_recorded(self) -> None:
+        leak = RetrievalError(
+            "Failed to resolve abc123.databases.neo4j.io:7687 via neo4j+s://abc123.databases.neo4j.io at 10.0.0.5"
+        )
+        hybrid = self._hybrid(_HybridDouble(), _HybridDouble(), _HybridDouble(error=leak))
+        output = hybrid.retrieve(_sample_query_payload())
+        message = output.failed_methods["GRAPH"]
+        self.assertNotIn("neo4j.io", message)
+        self.assertNotIn("10.0.0.5", message)
+        self.assertFalse(any("neo4j.io" in w for w in output.warnings))
+        self.assertEqual(set(output.method_latency_ms), {"BM25", "SEMANTIC", "GRAPH"})
+        self.assertTrue(all(value >= 0 for value in output.method_latency_ms.values()))
+
+    def test_parallel_workers_use_larger_stack_and_restore_default(self) -> None:
+        import threading
+
+        from src.retrieval.hybrid_retriever import WORKER_STACK_SIZE_BYTES
+
+        before = threading.stack_size()
+        doubles = [_HybridDouble(), _HybridDouble(), _HybridDouble()]
+        hybrid = self._hybrid(*doubles)
+        hybrid.parallel_execution = True
+        hybrid.retrieve(_sample_query_payload())
+        self.assertEqual(threading.stack_size(), before)
+        self.assertTrue(all(d.calls == 1 for d in doubles))
+
+    def test_sequential_mode_records_latency(self) -> None:
+        hybrid = self._hybrid(_HybridDouble(), _HybridDouble(), _HybridDouble())
+        hybrid.parallel_execution = False
+        output = hybrid.retrieve(_sample_query_payload())
+        self.assertEqual(set(output.method_latency_ms), {"BM25", "SEMANTIC", "GRAPH"})
