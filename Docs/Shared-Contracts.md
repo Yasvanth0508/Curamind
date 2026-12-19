@@ -1,89 +1,793 @@
-# CURAMIND – SHARED DATA CONTRACTS AND MODULE INTERFACES
+# Shared contracts and module interfaces
 
-This document defines the canonical Phase 3 data contracts, naming conventions, module boundaries, and storage alignment rules shared between **Part 1 (Data Processing)** and **Part 2 (Retrieval and Ranking)**. Executable Pydantic v2 models enforcing these contracts live in [contracts.py](file:///d:/Mini_Project/Curamind/src/contracts.py).
+Use [the declarations](../src/contracts.py) for validation and the [module guide](Module-Wise-Split.md) for execution. A Pydantic record does not imply a SQL insert. Paths below are relative to the repository root.
 
----
+## Which object belongs where?
 
-## 1. Shared Conventions
+| Boundary | Accepted input | Output and checks |
+|---|---|---|
+| Prepared corpus | `PreprocessedCorpusBatch` | Every chunk must reference a known document; fixture validation separately enforces uniqueness. `CollectedDocumentRecord` is a planned Part 1 handoff, not an implemented collector. |
+| Patient input | One seven-section object, not the whole JSON array | `PatientInputLoader.load_with_original_from_dict` returns `LoadedPatientInput`; its `patient_context` is `StructuredPatientContext`. The dictionary is copied and serialized; raw characters of a dict cannot be recovered. |
+| Processed patient | `LoadedPatientInput` or `StructuredPatientContext` | `PatientContextProcessor.process` copies the model, preserves supplied BMI and merges existing missing lists. `PatientProfile`, `PatientContext` and `StructuredPatientBundle` model a separate profile/row representation. |
+| Generation | Nonblank question plus optional patient input | `QueryProcessor.process_query` returns `QueryProcessingResult`. `to_retrieval_payload()` strips original, intent and selected attributes from the typed `GeneratedQueryPayload` handoff. Generated text may still include clinical attributes. |
+| Retrieval | Payload or processing result for hybrid; specific inputs for individual methods | Per-method `RetrievalResult` lists, wrapped by `HybridRetrievalOutput`. `RetrievalQueryBundle` is not the hybrid input. |
+| Deduplication and scoring | Hybrid output or sequence of hits; metadata and vectors keyed by chunk ID | `DeduplicationResult` contains `ConsolidatedCandidate` values and groups, not merged clinical statements. `CriterionScores` carries availability, effective weights and assessment. |
+| Ranking and export | `RankingPipelineOutput`, including aligned `rankings` and `ranked_details` | `ResultExporter.build_export_bundle` produces `ExportBundle` of `ExportedRankedEvidenceItem`, not the older `ExportedEvidenceRecord`. |
 
-| Convention | Specification |
-|---|---|
-| **Document ID** | `CAD_DOC_XXX` (regex `^CAD_DOC_\d{3,}$`, max 50 chars, e.g. `CAD_DOC_001`) |
-| **Chunk ID** | `CAD_DOC_XXX_CHUNK_YYY` (regex `^CAD_DOC_\d{3,}_CHUNK_\d{3,}$`, max 80 chars, e.g. `CAD_DOC_001_CHUNK_001`); must share the parent `document_id` prefix |
-| **Patient ID** | Standard UUID v4 (`uuid.UUID`) |
-| **Field Naming** | `snake_case` across JSON, JSONL, Pydantic models, and PostgreSQL |
-| **Exchange Formats** | `.json` for metadata arrays, patient bundles, queries, retrieval/ranking results; `.jsonl` (one JSON record per line) for bulk preprocessed evidence chunks |
-| **Null / Missing Values** | Explicit `null` in JSON (`None` in Python); required fields reject empty or whitespace-only strings |
-| **Score Range** | Normalized floating-point values in `[0.0, 1.0]` |
-| **Retrieval Methods** | Exact enum strings: `BM25`, `SEMANTIC`, `GRAPH` |
-| **Error Handling** | Typed exceptions inheriting from `CuraMindError`: `ContractValidationError`, `IDConsistencyError`, `DataExchangeError`, `StorageAlignmentError` |
+## Validation and serialization
 
----
+- IDs follow `^CAD_DOC_\d{3,}$` and `^CAD_DOC_\d{3,}_CHUNK_\d{3,}$`. The chunk prefix must match the supplied parent where validated. Document URL validation checks the HTTP(S) prefix, not availability. `EvidenceChunk` accepts `content` or `text`; export uses `content`. The embedding record requires a nonempty list; dimension and finite checks are performed separately by the embedding generator and vector formatting code.
+- `ContractBaseModel` strips string whitespace, validates assignment, uses enum values and permits population by field name. `StructuredPatientContext` and `CategoryContext` forbid extras; `DemographicContext` folds additional fields into `additional_attributes`. The loader rejects an empty object and legacy `profile`/`contexts` input, accepts partial categories and replaces null sections with empty objects on a validation copy. Missing means unknown. A runtime patient identifier may be a string, UUID or absent. SQL rows use UUIDs; `PatientProfile` supplies a UUID by default. The test audit independently checks fixture UUIDs.
+- `ClinicalQuery.query_id` is a strict positive integer. `RetrievalResult` and `EvidenceRanking` synchronize runtime/string or database/integer IDs and reject inconsistent corresponding IDs. `require_db_query_id` can use an in-memory `QueryIdRegistry`; it does not allocate database IDs. The runner uses its own runtime IDs. `QueryProcessor` additionally restricts runtime key characters for temporary storage.
+- The Gemini wire schema uses keyword and parameter lists. The parser also accepts a flexible response, normalizes graph parameters into a dict and validates typed entities and relationship enums. `BM25Query` strips, drops blanks and removes case-insensitive duplicates. `GraphQuery` can be empty at construction, but `GraphRetriever` requires an entity. Parameter keys and string values have a Cypher-token check; this is not authorization to execute values. Only application-built, allow-listed templates are used.
+- `EvidenceRanking.missing_criteria` tracks unavailable signals even where numeric placeholders are required. An empty mask is omitted on serialization. `evidence_quality_available` is derived and excluded from the ranking model dump but explicitly included on export. The rank model's `compute_weighted_score` uses standard constants, **not** arbitrary custom settings. Use the actual `RankedEvidenceDetail.effective_weights` for custom scores.
+- `ExportBundle` wraps the rows with query metadata, count, timestamp and optional disclaimer. JSON uses null for unavailable scores. Detailed CSV uses blank cells, a JSON list of missing keys, pipe-separated methods and a JSON object of method scores, rounded to six places. The default CSV has 22 columns. There is no CSV `db_query_id`, bundle timestamp or disclaimer column. Disabling detailed scores removes the detailed CSV columns; JSON still has the missing list and availability flag but no component values. Neither format contains the complete effective weights, rubric assessment, DOI, section or duplicate-group history.
 
-## 2. Core Data Contracts (Aligned with `DB-design.md`)
+## Real synthetic examples
 
-### A. Document Metadata (`DocumentMetadata` → `documents`)
-- **Required:** `document_id`, `title`, `document_type` (`Clinical Guideline` | `Original Research` | `Systematic Review` | `RCT` | `Clinical Trial`), `source`, `publication_year` (`> 1900`), `source_url` (`http://` or `https://`).
-- **Optional:** `doi` (`null` allowed, unique in PostgreSQL), `created_at`.
+Minimal patient input from profile 4, restricted to the symptom section. Pass a single object; no direct identifier is needed.
 
-### B. Evidence Chunk (`EvidenceChunk` → `evidence_chunks`)
-- **Required:** `chunk_id`, `document_id`, `content` (also accepts `text` as an input alias during deserialization).
-- **Optional Enriched Metadata (JSONL exchange):** `document_type`, `source`, `title`, `section`, `publication_year`, `doi`, `source_url`, `chunk_index` (`>= 0`), `token_count` (`> 0`).
+```json
+{
+  "symptoms": {
+    "text": "Breathlessness during a walk on level ground."
+  }
+}
+```
 
-### C. Patient Context (`PatientProfile` + `PatientContext` / Structured 7-Category JSON → `patient_profiles`, `patient_context`)
-- **`Demographics`:** Predefined fields `name`, `age` (`0..120`), `gender`, `height_cm` (`> 0`), `weight_kg` (`> 0`), computed `bmi`, plus optional `additional_attributes` key-value pairs (`gender` maps to `patient_profiles.sex`).
-- **Remaining Six Categories (`Symptoms`, `Medical History`, `Medication History`, `Clinical Measurements`, `Diagnostic Findings`, `Lifestyle and Risk Factors`):** Each accepts `{ "attributes": { ... } | null, "text": "..." | null }` where both fields are optional and can be provided together or independently.
-- **`PatientContext` DB Record:** `patient_id` (UUID), `raw_input` (serialized original JSON payload), `category` (nullable, constrained to the 7 categories), `structured_context` (nullable JSONB), optional `context_id`, `recorded_at`.
+Separately, the recorded profile 1 run supplied this retrieval payload. This is a historical example, not a deterministic prediction or a response to profile 4.
 
-### D. Clinical Query & Generated Retrieval Queries (`ClinicalQuery`, `GeneratedQueryPayload`, `QueryIdentifierMapping`)
-- **Runtime vs. Database Query Identifier Separation:**
-  - **Runtime Query Identifier (`RuntimeQueryId`, e.g. `"QUERY_001"`):** String identifier generated during query processing for temporary storage and module-to-module correlation (`GeneratedQueryPayload`, `QueryProcessingResult`, `HybridRetrievalOutput`, `RankingPipelineOutput`, `ExportBundle`).
-  - **Database Query Identifier (`DatabaseQueryId`, strict positive `int` / `BIGSERIAL`):** Numeric PostgreSQL primary key (`clinical_queries.query_id`) and foreign key (`retrieval_results.query_id`, `evidence_ranking.query_id`). String runtime IDs are **never** stored in numeric foreign-key columns or silently coerced to integers.
-  - **Mapping (`QueryIdentifierMapping`, `QueryIdRegistry`):** Explicit bijective registry correlating `runtime_query_id` ↔ `db_query_id` alongside `original_query`, `patient_aware_query`, and `patient_id`.
-- **`ClinicalQuery`:** `query_id` (`DatabaseQueryId`), optional `runtime_query_id`, `patient_id` (UUID), `original_query`, `patient_aware_query`, `created_at`.
-- **Generated Retrieval Queries (Temporary Storage Only):** `query_id` (`RuntimeQueryId`, e.g. `"QUERY_001"`), optional `db_query_id`, `bm25_query` (`{"keywords": [...]}`), `semantic_query` (`str`), `graph_query` (`{"entities": [{"name", "type"}], "relationships": [...], "parameters": {...}}`). Held temporarily per query (local JSON file or in-memory) and deleted after retrieval completes (including on errors); **not** persisted permanently in PostgreSQL.
+```json
+{
+  "query_id": "AUDIT_1",
+  "bm25_query": {
+    "keywords": [
+      "coronary artery disease",
+      "CAD",
+      "exertional angina",
+      "chest pain",
+      "stable angina"
+    ]
+  },
+  "semantic_query": "What is the clinical significance of exertional chest pain in a 61-year-old female with a history of coronary artery disease?",
+  "graph_query": {
+    "entities": [
+      {
+        "name": "Coronary Artery Disease",
+        "type": "Disease"
+      },
+      {
+        "name": "Angina",
+        "type": "Symptom"
+      },
+      {
+        "name": "Chest Pain",
+        "type": "Symptom"
+      }
+    ],
+    "relationships": [
+      "HAS_SYMPTOM",
+      "ASSOCIATED_WITH"
+    ],
+    "parameters": {}
+  }
+}
+```
 
-### E. Retrieval Result (`RetrievalResult` → `retrieval_results`)
-- **Required:** `query_id` (`QueryId`: `RuntimeQueryId` or `DatabaseQueryId`), `chunk_id`, `retrieval_method` (`BM25` | `SEMANTIC` | `GRAPH`), `retrieval_rank` (`> 0`).
-- **Optional:** `runtime_query_id`, `db_query_id` (required via `require_db_query_id(registry)` before PostgreSQL FK insertion), `retrieval_score` (`[0.0, 1.0]` or `null`), `document_id` (verified against `chunk_id` if present), `retrieval_id`, `retrieved_at`.
+First exported JSON item from that same profile 1 run. Scores are technical retrieval values, not medical advice.
 
-### F. Evidence Ranking (`EvidenceRanking` → `evidence_ranking`)
-- **Required:** `query_id` (`QueryId`), `chunk_id`, `query_relevance`, `patient_relevance`, `graph_relevance`, `evidence_recency` (all `[0.0, 1.0]`), `final_score` (`[0.0, 1.0]`), `final_rank` (`> 0`).
-- **Quality & Availability:** `evidence_quality` (`[0.0, 1.0]` or `null` when explicit quality indicators are unavailable), `evidence_quality_available` (`bool`). Document category alone never produces a quality score.
-- **Optional:** `ranking_id`, `runtime_query_id`, `db_query_id` (required via `require_db_query_id(registry)` before PostgreSQL FK insertion).
-- **Weighted Formula & Renormalization Rationale:**
-  - Base weights: `query_relevance=0.30`, `patient_relevance=0.30`, `graph_relevance=0.15`, `evidence_quality=0.15`, `evidence_recency=0.10`.
-  - When `evidence_quality` is available: `final_score = 0.30*Q + 0.30*P + 0.15*G + 0.15*C + 0.10*R`.
-  - When `evidence_quality` is unavailable (`null`) under `missing_quality_policy: renormalize_available_weights`: `final_score = (0.30*Q + 0.30*P + 0.15*G + 0.10*R) / (0.30 + 0.30 + 0.15 + 0.10)` (`sum = 0.85`). This preserves the exact relative proportions (`6:6:3:2`) among available criteria without penalizing records that lack quality metadata as poor quality (`0.0`).
+```json
+{
+  "query_id": "AUDIT_1",
+  "db_query_id": null,
+  "original_query": "coronary artery disease CAD chest pain exertion angina",
+  "patient_aware_query": "What is the clinical significance of exertional chest pain in a 61-year-old female with a history of coronary artery disease?",
+  "document_id": "CAD_DOC_007",
+  "chunk_id": "CAD_DOC_007_CHUNK_001",
+  "title": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE] Comparing Route Diaries and Resting Tracings in Coronary Follow-Up",
+  "document_type": "Original Research",
+  "source": "CuraMind Synthetic Test Archive",
+  "publication_year": 2024,
+  "source_url": "https://example.invalid/curamind/test/CAD_DOC_007",
+  "content": "[SYNTHETIC TEST DATA – NOT CLINICAL EVIDENCE]\nIn the fictional stair-climbing diary, coronary artery disease presents with chest pain during exertion. The entry records the flight of stairs, the onset of discomfort and the pause at the upper landing.",
+  "retrieval_methods": [
+    "BM25",
+    "SEMANTIC",
+    "GRAPH"
+  ],
+  "individual_retrieval_scores": {
+    "BM25": 0.815173,
+    "SEMANTIC": 0.93558,
+    "GRAPH": 0.666667
+  },
+  "query_relevance": 0.7707,
+  "patient_relevance": 0.24,
+  "graph_relevance": 0.6667,
+  "evidence_quality": null,
+  "evidence_quality_available": false,
+  "evidence_recency": 0.8667,
+  "missing_criteria": [
+    "evidence_quality"
+  ],
+  "final_score": 0.57634,
+  "final_rank": 1
+}
+```
 
----
+## Field reference
 
-## 3. Module Interfaces (Input / Output Contracts)
+Snapshot of actual annotated declarations, grouped by defining file. A field without a default, or `Field(...)` without `default`/`default_factory`, is required. `None` in a type permits null; a default controls omission. `exclude=True` concerns serialization, not attribute access. `default_factory` creates a fresh value. These are declarations, not a second runtime schema. Dataclasses are marked and are not Pydantic validators.
 
-| Handoff Boundary | Producer | Consumer | Contract Model |
-|---|---|---|---|
-| **1. Collection → Preprocessing** | `src/collection/` | `src/preprocessing/` | `CollectedDocumentRecord` (`metadata: DocumentMetadata`, `raw_file_path`, `file_format`) |
-| **2. Preprocessing → Knowledge Base** | `src/preprocessing/` | `src/knowledge_base/` | `PreprocessedCorpusBatch` (`documents: list[DocumentMetadata]`, `chunks: list[EvidenceChunk]`) or `.jsonl` of `EvidenceChunk` |
-| **3. Patient Context → Query Processing** | `src/patient_context/` | `src/query_processing/` | `PatientInputLoader` (`LoadedPatientInput` preserving `raw_json` & `original_dict`) → optional `PatientContextProcessor` (Part 2) → `StructuredPatientContext` (7-category model); `QueryProcessor` also accepts raw file/JSON/dict directly |
-| **4. Query Processing → Retrieval** | `src/query_processing/` | `src/retrieval/` | `GeneratedQueryPayload` (`query_id`, `bm25_query: {keywords}`, `semantic_query`, `graph_query: {entities, relationships, parameters}`) via temporary per-query storage (`TemporaryQueryStore`); direct identifiers (`name`, `patient_id`, PII) stripped before Gemini |
-| **5. Retrieval → Deduplication & Ranking** | `src/retrieval/` | `src/ranking/` | `HybridRetrievalOutput` (`list[RetrievalResult]`) → `RankingPipelineOutput` (`list[EvidenceRanking]`, `list[RankedEvidenceDetail]`) |
-| **6. Ranking → Evidence Export** | `src/ranking/` | `src/output/` | `RankingPipelineOutput` → `ResultExporter.export()` → `ExportBundle` (`.json`) & flat tabular `.csv` |
+### `src/contracts.py`
 
----
+```python
+NormalizedScore = Annotated[float, Field(ge=SCORE_MIN, le=SCORE_MAX)]
+PositiveInt = Annotated[int, Field(gt=0)]
+NonNegativeInt = Annotated[int, Field(ge=0)]
+RuntimeQueryId = Annotated[str, Field(min_length=1)]
+DatabaseQueryId = Annotated[int, Field(gt=0, strict=True)]
+QueryId = DatabaseQueryId | RuntimeQueryId
+```
 
-## 4. Database and Storage Alignment
+`DocumentType`: `Clinical Guideline`, `Original Research`, `Systematic Review`, `RCT`, `Clinical Trial`
 
-- **PostgreSQL (`storage/postgres/schema.sql`):** Exact 1:1 table and constraint mapping to `Docs/DB-design.md` (`documents`, `evidence_chunks`, `chunk_embeddings`, `patient_profiles`, `patient_context`, `clinical_queries`, `retrieval_results`, `evidence_ranking`).
-- **pgvector (`chunk_embeddings`):** `VECTOR(768)` configured in [settings.yaml](file:///d:/Mini_Project/Curamind/config/settings.yaml) (`embedding.dimension: 768`, `distance_metric: cosine`) with an HNSW `vector_cosine_ops` index.
-- **BM25 (`storage/bm25/`):** `chunk_mapping.json` stores an ordered list of unique `chunk_id` strings aligned 1:1 with `bm25_index.pkl` corpus positions; every entry must match a valid PostgreSQL `evidence_chunks(chunk_id)`.
-- **Neo4j (`storage/knowledge_graph/graph_schema.cypher`):** Unique IDs (`disease_id`, `symptom_id`, `medication_id`, `treatment_id`, `risk_id`, `test_id`, `outcome_id`) and name indexes on the 7 medical entity labels, plus `EvidenceChunk(chunk_id)` linked via `SUPPORTED_BY` for end-to-end chunk traceability. Validated medical relationships preserve `chunk_id`, `document_id`, `supporting_sentence`, `validation_method`, and `validation_status`.
-- **Evidence Export (`config/settings.yaml` `export:`):** Configured with `output_dir: results/ranked_evidence`, `formats: [json, csv]`, `filename_template`, optional `top_k`, `include_detailed_scores`, and `include_clinical_disclaimer`.
+`PatientContextCategory`: `Demographics`, `Symptoms`, `Medical History`, `Medication History`, `Clinical Measurements`, `Diagnostic Findings`, `Lifestyle and Risk Factors`
 
----
+`RetrievalMethod`: `BM25`, `SEMANTIC`, `GRAPH`
 
-## 5. Remaining Integration Dependencies
+`Neo4jNodeLabel`: `Disease`, `Symptom`, `Medication`, `Treatment`, `RiskFactor`, `DiagnosticTest`, `ClinicalOutcome`, `EvidenceChunk`
 
-1. **Rectification Part 2 (`src/patient_context/context_processor.py`):** `PatientContextProcessor` is implemented (BMI calculated only from supplied height and weight, a supplied BMI is never overwritten; `missing_categories` and `missing_fields` report unprovided data without implying negative findings). `QueryProcessor` loads it automatically. Clinical/unit normalization is not yet implemented.
-2. **Legacy Sample Fixture Migration (`data/sample/sample_patient.json`):** Currently uses the older Phase 3 `{"profile": ..., "contexts": [...]}` structure, which is explicitly rejected by `PatientInputLoader` (`ContractValidationError`). Must be migrated to the seven-category `StructuredPatientContext` schema (`demographics` + 6 `{attributes, text}` objects) and aligned with `tests/test_contracts.py` when sample-data updates are authorized.
-3. **Part 1 Corpus & Live Databases:** Validated Part 1 evidence chunks, live PostgreSQL (`pgvector`), serialized BM25 index, and populated Neo4j Knowledge Graph are required before end-to-end corpus execution.
-4. **PostgreSQL Query Persistence Methods:** `DatabaseLoader` currently implements relational/vector persistence only for `documents`, `evidence_chunks`, and `chunk_embeddings`. Query/retrieval/ranking persistence (`clinical_queries`, `retrieval_results`, `evidence_ranking`) is prepared via `storage/postgres/schema.sql` and `QueryIdRegistry` / `require_db_query_id(...)` contracts; actual SQL insert methods remain deferred until database integration.
+`Neo4jRelationshipType`: `HAS_SYMPTOM`, `TREATED_BY`, `HAS_TREATMENT`, `ASSOCIATED_WITH`, `DIAGNOSED_BY`, `HAS_OUTCOME`, `INTERACTS_WITH`, `SUPPORTED_BY`
+
+`MedicalEntityType`: `Disease`, `Symptom`, `Medication`, `Treatment`, `RiskFactor`, `DiagnosticTest`, `ClinicalOutcome`
+
+#### `DocumentMetadata` · Pydantic
+
+```python
+document_id: str = Field(..., max_length=50)
+title: str = Field(..., min_length=1)
+document_type: DocumentType
+source: str = Field(default='Unknown', max_length=100)
+publication_year: int = Field(..., gt=1900, le=2100)
+doi: str | None = Field(default=None, max_length=255)
+source_url: str = Field(..., min_length=1)
+created_at: datetime | None = None
+```
+
+#### `EvidenceChunk` · Pydantic
+
+```python
+chunk_id: str = Field(..., max_length=80)
+document_id: str = Field(..., max_length=50)
+content: str = Field(..., min_length=1, validation_alias=AliasChoices('content', 'text'))
+document_type: DocumentType | None = None
+source: str | None = Field(default=None, max_length=100)
+title: str | None = None
+section: str | None = None
+publication_year: int | None = Field(default=None, gt=1900, le=2100)
+doi: str | None = Field(default=None, max_length=255)
+source_url: str | None = None
+chunk_index: NonNegativeInt | None = None
+token_count: PositiveInt | None = None
+```
+
+#### `PatientProfile` · Pydantic
+
+```python
+patient_id: UUID = Field(default_factory=generate_patient_id)
+age: int | None = Field(default=None, ge=0, le=120)
+sex: str | None = Field(default=None, max_length=20)
+height_cm: float | None = Field(default=None, gt=0)
+weight_kg: float | None = Field(default=None, gt=0)
+bmi: float | None = Field(default=None, gt=0)
+created_at: datetime | None = None
+```
+
+#### `PatientContext` · Pydantic
+
+```python
+context_id: PositiveInt | None = None
+patient_id: UUID
+raw_input: str = Field(..., min_length=1)
+category: PatientContextCategory | None = None
+structured_context: dict[str, Any] | None = None
+recorded_at: datetime | None = None
+```
+
+#### `ClinicalQuery` · Pydantic
+
+```python
+query_id: DatabaseQueryId
+runtime_query_id: RuntimeQueryId | None = None
+patient_id: UUID | None = None
+original_query: str = Field(..., min_length=1)
+patient_aware_query: str | None = None
+created_at: datetime | None = None
+```
+
+#### `RetrievalResult` · Pydantic
+
+```python
+retrieval_id: PositiveInt | None = None
+query_id: QueryId
+runtime_query_id: RuntimeQueryId | None = Field(default=None, exclude=True)
+db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
+chunk_id: str = Field(..., max_length=80)
+document_id: str | None = Field(default=None, max_length=50)
+retrieval_method: RetrievalMethod
+retrieval_score: NormalizedScore | None = None
+retrieval_rank: PositiveInt
+retrieved_at: datetime | None = None
+```
+
+#### `EvidenceRanking` · Pydantic
+
+```python
+ranking_id: PositiveInt | None = None
+query_id: QueryId
+runtime_query_id: RuntimeQueryId | None = Field(default=None, exclude=True)
+db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
+chunk_id: str = Field(..., max_length=80)
+query_relevance: NormalizedScore
+patient_relevance: NormalizedScore
+graph_relevance: NormalizedScore
+evidence_quality: NormalizedScore | None = None
+evidence_quality_available: bool = Field(default=True, exclude=True)
+evidence_recency: NormalizedScore
+final_score: NormalizedScore
+final_rank: PositiveInt
+missing_criteria: tuple[str, ...] = ()
+```
+
+#### `ChunkEmbeddingRecord` · Pydantic
+
+```python
+embedding_id: PositiveInt | None = None
+chunk_id: str = Field(..., max_length=80)
+embedding: list[float] = Field(..., min_length=1)
+```
+
+#### `BM25ChunkMapping` · Pydantic
+
+```python
+index_to_chunk_id: list[str]
+```
+
+#### `GraphEntityNode` · Pydantic
+
+```python
+label: Neo4jNodeLabel
+entity_id: str = Field(..., min_length=1)
+name: str = Field(..., min_length=1)
+```
+
+#### `GraphEvidenceLink` · Pydantic
+
+```python
+entity_label: Neo4jNodeLabel
+entity_id: str = Field(..., min_length=1)
+chunk_id: str = Field(..., max_length=80)
+document_id: str = Field(..., max_length=50)
+```
+
+#### `CollectedDocumentRecord` · Pydantic
+
+```python
+metadata: DocumentMetadata
+raw_file_path: str = Field(..., min_length=1)
+file_format: str = Field(..., pattern='^(pdf|html|xml|json)$')
+```
+
+#### `PreprocessedCorpusBatch` · Pydantic
+
+```python
+documents: list[DocumentMetadata]
+chunks: list[EvidenceChunk]
+```
+
+#### `StructuredPatientBundle` · Pydantic
+
+```python
+profile: PatientProfile
+contexts: list[PatientContext] = Field(default_factory=list)
+missing_categories: list[PatientContextCategory] = Field(default_factory=list)
+```
+
+#### `RetrievalQueryBundle` · Pydantic
+
+```python
+clinical_query: ClinicalQuery
+clinical_intent: str = Field(..., min_length=1)
+selected_patient_attributes: dict[str, Any] = Field(default_factory=dict)
+bm25_query: str = Field(..., min_length=1)
+semantic_query: str = Field(..., min_length=1)
+graph_entities: list[str] = Field(default_factory=list)
+cypher_conditions: dict[str, Any] = Field(default_factory=dict)
+```
+
+#### `ConsolidatedCandidate` · Pydantic
+
+```python
+query_id: QueryId
+chunk_id: str = Field(..., max_length=80)
+document_id: str = Field(..., max_length=50)
+retrieval_methods: list[RetrievalMethod] = Field(..., min_length=1)
+method_scores: dict[RetrievalMethod, NormalizedScore] = Field(default_factory=dict)
+near_duplicate_group_ids: list[str] = Field(default_factory=list)
+```
+
+#### `HybridRetrievalOutput` · Pydantic
+
+```python
+query_id: QueryId
+db_query_id: DatabaseQueryId | None = None
+results: list[RetrievalResult] = Field(default_factory=list)
+succeeded_methods: list[RetrievalMethod] = Field(default_factory=list)
+failed_methods: dict[str, str] = Field(default_factory=dict)
+warnings: list[str] = Field(default_factory=list)
+method_latency_ms: dict[str, float] = Field(default_factory=dict)
+```
+
+#### `QueryIdentifierMapping` · Pydantic
+
+```python
+runtime_query_id: RuntimeQueryId
+db_query_id: DatabaseQueryId
+original_query: str = Field(..., min_length=1)
+patient_aware_query: str | None = None
+patient_id: UUID | None = None
+```
+
+#### `ExportedEvidenceRecord` · Pydantic
+
+```python
+ranking: EvidenceRanking
+document: DocumentMetadata
+content: str = Field(..., min_length=1)
+section: str | None = None
+retrieval_methods: list[RetrievalMethod] = Field(..., min_length=1)
+```
+
+#### `EmbeddingConfig` · Pydantic
+
+```python
+model_family: str = Field(..., min_length=1)
+model_name: str = Field(..., min_length=1)
+dimension: PositiveInt
+distance_metric: str = Field(..., pattern='^(cosine|l2|inner_product)$')
+normalize_embeddings: bool = True
+batch_size: PositiveInt = 32
+device: str = 'auto'
+```
+
+#### `LLMConfig` · Pydantic
+
+```python
+provider: str = Field(..., min_length=1)
+model: str = Field(..., min_length=1)
+model_env: str = Field(..., min_length=1)
+api_key_env: str = Field(..., min_length=1)
+temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+max_output_tokens: PositiveInt = 1024
+structured_output: bool = True
+timeout_seconds: PositiveInt = 30
+```
+
+#### `RetrievalSettingsConfig` · Pydantic
+
+```python
+parallel_execution: bool = True
+default_top_k: PositiveInt = 10
+methods: list[RetrievalMethod] = Field(..., min_length=1)
+bm25: dict[str, Any]
+semantic: dict[str, Any]
+graph: dict[str, Any]
+```
+
+#### `RankingWeightsConfig` · Pydantic
+
+```python
+query_relevance: NormalizedScore
+patient_relevance: NormalizedScore
+graph_relevance: NormalizedScore
+evidence_quality: NormalizedScore
+evidence_recency: NormalizedScore
+```
+
+#### `NearDuplicateConfig` · Pydantic
+
+```python
+enabled: bool = True
+similarity_metric: str = Field(default='cosine', pattern='^(cosine)$')
+similarity_threshold: NormalizedScore = 0.98
+keep_highest_score: bool = True
+```
+
+#### `DeduplicationSettingsConfig` · Pydantic
+
+```python
+exact_match_key: str = 'chunk_id'
+preserve_all_methods: bool = True
+same_document_distinct_chunks: bool = True
+near_duplicate: NearDuplicateConfig = Field(default_factory=NearDuplicateConfig)
+```
+
+#### `MissingValuesConfig` · Pydantic
+
+```python
+default_query_relevance: NormalizedScore = 0.0
+default_patient_relevance: NormalizedScore = 0.0
+default_graph_relevance: NormalizedScore = 0.0
+default_evidence_quality: NormalizedScore = 0.0
+default_evidence_recency: NormalizedScore = 0.0
+```
+
+#### `RankingSettingsConfig` · Pydantic
+
+```python
+score_range: dict[str, float]
+normalization_method: str = Field(..., min_length=1)
+weights: RankingWeightsConfig
+missing_quality_policy: Literal['renormalize_available_weights', 'use_missing_default'] = 'renormalize_available_weights'
+evidence_quality_rubric: dict[str, dict[str, dict[str, NormalizedScore]]] = Field(default_factory=dict)
+recency: dict[str, Any]
+missing_values: MissingValuesConfig = Field(default_factory=MissingValuesConfig)
+scoring: dict[str, float] = Field(default_factory=dict)
+```
+
+#### `ExportSettingsConfig` · Pydantic
+
+```python
+output_dir: str = Field(default='results/ranked_evidence', min_length=1)
+formats: list[Literal['json', 'csv']] = Field(default_factory=lambda: ['json', 'csv'], min_length=1)
+filename_template: str = Field(default='{query_id}_ranked_evidence_{timestamp}', min_length=1)
+include_timestamp: bool = True
+top_k: PositiveInt | None = None
+include_detailed_scores: bool = True
+include_clinical_disclaimer: bool = True
+clinical_disclaimer: str = Field(default='Clinical evidence support only; does not replace clinical judgment.', min_length=1)
+```
+
+#### `ExportedRankedEvidenceItem` · Pydantic
+
+```python
+query_id: QueryId
+db_query_id: DatabaseQueryId | None = None
+original_query: str | None = None
+patient_aware_query: str | None = None
+document_id: str = Field(..., max_length=50)
+chunk_id: str = Field(..., max_length=80)
+title: str | None = None
+document_type: str | None = None
+source: str | None = None
+publication_year: int | None = Field(default=None, gt=1900, le=2100)
+source_url: str | None = None
+content: str | None = None
+retrieval_methods: list[RetrievalMethod] = Field(default_factory=list)
+individual_retrieval_scores: dict[str, NormalizedScore] | None = None
+query_relevance: NormalizedScore | None = None
+patient_relevance: NormalizedScore | None = None
+graph_relevance: NormalizedScore | None = None
+evidence_quality: NormalizedScore | None = None
+evidence_quality_available: bool = False
+evidence_recency: NormalizedScore | None = None
+missing_criteria: list[str] = Field(default_factory=list)
+final_score: NormalizedScore
+final_rank: PositiveInt
+```
+
+#### `ExportBundle` · Pydantic
+
+```python
+query_id: QueryId
+db_query_id: DatabaseQueryId | None = None
+original_query: str | None = None
+patient_aware_query: str | None = None
+total_results: NonNegativeInt
+exported_at: datetime
+clinical_disclaimer: str | None = None
+results: list[ExportedRankedEvidenceItem] = Field(default_factory=list)
+```
+
+#### `DemographicContext` · Pydantic
+
+```python
+name: str | None = None
+age: int | None = Field(default=None, ge=0, le=120)
+gender: str | None = Field(default=None, max_length=50)
+height_cm: float | None = Field(default=None, gt=0)
+weight_kg: float | None = Field(default=None, gt=0)
+bmi: float | None = Field(default=None, gt=0)
+additional_attributes: dict[str, Any] = Field(default_factory=dict)
+```
+
+#### `CategoryContext` · Pydantic
+
+```python
+attributes: dict[str, Any] | None = None
+text: str | None = None
+```
+
+#### `StructuredPatientContext` · Pydantic
+
+```python
+patient_id: UUID | str | None = None
+demographics: DemographicContext = Field(default_factory=DemographicContext)
+symptoms: CategoryContext = Field(default_factory=CategoryContext)
+medical_history: CategoryContext = Field(default_factory=CategoryContext)
+medication_history: CategoryContext = Field(default_factory=CategoryContext)
+clinical_measurements: CategoryContext = Field(default_factory=CategoryContext)
+diagnostic_findings: CategoryContext = Field(default_factory=CategoryContext)
+lifestyle_and_risk_factors: CategoryContext = Field(default_factory=CategoryContext)
+missing_categories: list[str] = Field(default_factory=list)
+missing_fields: list[str] = Field(default_factory=list)
+```
+
+#### `BM25Query` · Pydantic
+
+```python
+keywords: list[str] = Field(..., min_length=1)
+```
+
+#### `GraphQueryEntity` · Pydantic
+
+```python
+name: str = Field(..., min_length=1)
+type: MedicalEntityType
+```
+
+#### `GraphQuery` · Pydantic
+
+```python
+entities: list[GraphQueryEntity] = Field(default_factory=list)
+relationships: list[Neo4jRelationshipType] = Field(default_factory=list)
+parameters: dict[str, Any] = Field(default_factory=dict)
+```
+
+#### `GeneratedQueryPayload` · Pydantic
+
+```python
+query_id: RuntimeQueryId
+db_query_id: DatabaseQueryId | None = Field(default=None, exclude=True)
+bm25_query: BM25Query
+semantic_query: str = Field(..., min_length=1)
+graph_query: GraphQuery
+```
+
+#### `QueryProcessingResult` · Pydantic
+
+```python
+query_id: RuntimeQueryId
+db_query_id: DatabaseQueryId | None = None
+patient_id: UUID | str | None = None
+original_query: str = Field(..., min_length=1)
+cleaned_query: str = Field(..., min_length=1)
+clinical_intent: str = Field(..., min_length=1)
+selected_patient_attributes: dict[str, Any] = Field(default_factory=dict)
+bm25_query: BM25Query
+semantic_query: str = Field(..., min_length=1)
+graph_query: GraphQuery
+```
+
+### `src/knowledge_base/bm25_builder.py`
+
+#### `BM25Config` · dataclass
+
+```python
+k1: float
+b: float
+lowercase: bool
+remove_punctuation: bool
+min_token_length: int
+index_path: Path
+mapping_path: Path
+```
+
+#### `BM25ArtifactBundle` · dataclass
+
+```python
+index: BM25Okapi
+tokenized_corpus: list[list[str]]
+mapping: BM25ChunkMapping
+```
+
+### `src/knowledge_base/database_loader.py`
+
+#### `PostgresConnectionConfig` · dataclass
+
+```python
+host: str
+port: int
+database: str
+user: str | None
+password: str | None = field(repr=False)
+sslmode: str
+dsn: str | None = field(repr=False)
+min_connections: int
+max_connections: int
+connect_timeout: int
+schema_path: Path
+```
+
+### `src/knowledge_base/entity_extractor.py`
+
+#### `ExtractedEntity` · Pydantic
+
+```python
+entity_id: str = Field(..., min_length=1)
+name: str = Field(..., min_length=1)
+label: MedicalEntityType
+chunk_id: str = Field(..., max_length=80)
+document_id: str = Field(..., max_length=50)
+source_method: str = 'pattern'
+```
+
+### `src/knowledge_base/graph_builder.py`
+
+#### `Neo4jConnectionConfig` · dataclass
+
+```python
+uri: str
+user: str | None
+password: str | None
+database: str
+connection_timeout: float
+max_connection_lifetime: float
+schema_path: Path
+```
+
+### `src/knowledge_base/knowledge_base_pipeline.py`
+
+#### `KnowledgeBaseSummary` · dataclass
+
+```python
+documents_loaded: int
+chunks_loaded: int
+embeddings_loaded: int
+bm25_indexed_chunks: int
+graph_entities_loaded: int
+graph_relationships_loaded: int
+```
+
+### `src/knowledge_base/relationship_extractor.py`
+
+#### `ExtractedRelationship` · Pydantic
+
+```python
+source_label: MedicalEntityType
+source_id: str = Field(..., min_length=1)
+relationship_type: Neo4jRelationshipType
+target_label: MedicalEntityType
+target_id: str = Field(..., min_length=1)
+chunk_id: str = Field(..., max_length=80)
+document_id: str = Field(..., max_length=50)
+supporting_sentence: str = Field(..., min_length=1)
+validation_method: str = Field(default='sentence_cue_rule_v1', min_length=1)
+validation_status: Literal['validated'] = 'validated'
+```
+
+### `src/patient_context/patient_loader.py`
+
+#### `LoadedPatientInput` · dataclass
+
+```python
+patient_context: StructuredPatientContext
+raw_json: str
+original_dict: dict[str, Any]
+source_type: Literal['file', 'json_str', 'dict']
+source_path: Path | None = None
+```
+
+### `src/query_processing/patient_aware_query_generator.py`
+
+#### `GeminiQuerySchema` · Pydantic
+
+```python
+clinical_intent: str = Field(..., min_length=1)
+selected_patient_attributes: list[_GeminiSelectedAttribute] = Field(default_factory=list)
+bm25_keywords: list[str] = Field(..., min_length=1)
+semantic_query: str = Field(..., min_length=1)
+graph_query: _GeminiStructuredGraphQuery
+```
+
+### `src/ranking/evidence_deduplicator.py`
+
+#### `SuppressedDuplicateRef` · dataclass
+
+```python
+chunk_id: str
+document_id: str
+similarity_score: float
+retrieval_methods: list[RetrievalMethod]
+method_scores: dict[RetrievalMethod, float]
+source_url: str | None = None
+title: str | None = None
+```
+
+#### `NearDuplicateGroup` · dataclass
+
+```python
+representative_chunk_id: str
+representative_document_id: str
+suppressed: list[SuppressedDuplicateRef] = field(default_factory=list)
+```
+
+#### `DeduplicationResult` · dataclass
+
+```python
+query_id: QueryId
+candidates: list[ConsolidatedCandidate]
+exact_duplicates_merged: int
+near_duplicates_suppressed: int
+duplicate_groups: list[NearDuplicateGroup] = field(default_factory=list)
+```
+
+### `src/ranking/ranking_pipeline.py`
+
+#### `RankedEvidenceDetail` · dataclass
+
+```python
+ranking: EvidenceRanking
+candidate: ConsolidatedCandidate
+title: str | None = None
+document_type: str | None = None
+source: str | None = None
+publication_year: int | None = None
+doi: str | None = None
+source_url: str | None = None
+section: str | None = None
+content: str | None = None
+quality_assessment: QualityAssessment | None = None
+effective_weights: dict[str, float] = field(default_factory=dict)
+```
+
+#### `RankingPipelineOutput` · dataclass
+
+```python
+query_id: QueryId
+rankings: list[EvidenceRanking]
+ranked_details: list[RankedEvidenceDetail]
+exact_duplicates_merged: int
+near_duplicates_suppressed: int
+duplicate_groups: list[NearDuplicateGroup] = field(default_factory=list)
+original_query: str | None = None
+patient_aware_query: str | None = None
+db_query_id: int | None = None
+```
+
+### `src/ranking/relevance_scorer.py`
+
+#### `QualityIndicatorDetail` · dataclass
+
+```python
+indicator_name: str
+raw_value: Any
+mapped_score: float
+source: str
+```
+
+#### `QualityAssessment` · dataclass
+
+```python
+score: float | None
+available: bool
+method: str
+indicators_used: list[QualityIndicatorDetail] = field(default_factory=list)
+descriptive_metadata: dict[str, Any] = field(default_factory=dict)
+```
+
+#### `CriterionScores` · dataclass
+
+```python
+chunk_id: str
+query_relevance: float
+patient_relevance: float
+graph_relevance: float
+evidence_quality: float | None
+evidence_recency: float
+final_score: float
+missing_criteria: tuple[str, ...] = ()
+evidence_quality_available: bool = True
+quality_assessment: QualityAssessment | None = None
+effective_weights: dict[str, float] = field(default_factory=dict)
+```
