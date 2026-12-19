@@ -924,7 +924,7 @@ class NearDuplicateConfig(ContractBaseModel):
 
     enabled: bool = True
     similarity_metric: str = Field(default="cosine", pattern=r"^(cosine)$")
-    similarity_threshold: NormalizedScore = 0.90
+    similarity_threshold: NormalizedScore = 0.98
     keep_highest_score: bool = True
 
 

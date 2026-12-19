@@ -7,6 +7,7 @@ document_id, chunk_id, and source references.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
@@ -156,6 +157,37 @@ class EvidenceDeduplicator:
         best_score = max(candidate.method_scores.values()) if candidate.method_scores else 0.0
         return (best_score, len(candidate.retrieval_methods), candidate.chunk_id)
 
+    @staticmethod
+    def _comparison_text(content: Any) -> str:
+        """Normalize formatting and narrow editorial variants, not clinical terms.
+
+        Use a positive list: unknown changes stay distinct, even with identical
+        vectors. Preserve case (units), signs, decimals, negation and word order.
+        """
+        if not isinstance(content, str):
+            return ""
+        text = " ".join(content.split())
+        # Only normalize wording about uncompleted documentation, not e.g. prescriptions.
+        text = re.sub(r"\b(field|entry|form|history|record) unfilled\b", r"\1 blank", text)
+        return text
+
+    @staticmethod
+    def _texts_agree(left: str, right: str) -> bool:
+        """Allow one incidental location detail after an otherwise identical sentence."""
+        if left == right:
+            return True
+        short, long = sorted((left, right), key=len)
+        # Keep conflicting qualifiers (upper vs lower) separate. Do not discard
+        # adjectives generally: upper limb and upper limit are meaningful.
+        prefix, separator, tail = long.rpartition('. ')
+        if not separator or not short.startswith(prefix + separator):
+            return False
+        reduced = re.sub(
+            r'\b(at|on|beside) the (?:upper|lower|nearby|adjacent) (landing|bench|gate|platform|doorway)(?=[.!?]?$)',
+            r'\1 the \2', tail,
+        )
+        return short == prefix + separator + reduced
+
     def _resolve_embeddings(
         self,
         candidates: Sequence[ConsolidatedCandidate],
@@ -194,12 +226,20 @@ class EvidenceDeduplicator:
         embeddings_by_chunk_id: dict[str, Sequence[float]] | None = None,
         evidence_metadata: dict[str, dict[str, Any]] | None = None,
     ) -> tuple[list[ConsolidatedCandidate], list[NearDuplicateGroup], int]:
-        """Group/suppress near-duplicate chunks via cosine similarity without losing provenance."""
+        """Require both text agreement and sufficient cosine similarity for suppression."""
         near_cfg = self.config.near_duplicate
         if not near_cfg.enabled or len(candidates) <= 1:
             return candidates, [], 0
 
-        vectors = self._resolve_embeddings(candidates, embeddings_by_chunk_id, evidence_metadata)
+        metadata = evidence_metadata or {}
+        texts = {
+            c.chunk_id: self._comparison_text(metadata.get(c.chunk_id, {}).get("content"))
+            for c in candidates
+        }
+        comparable = [c for c in candidates if texts[c.chunk_id]]
+        if len(comparable) <= 1:
+            return candidates, [], 0
+        vectors = self._resolve_embeddings(comparable, embeddings_by_chunk_id, evidence_metadata)
         if len(vectors) <= 1:
             return candidates, [], 0
 
@@ -227,7 +267,8 @@ class EvidenceDeduplicator:
                 if rep_vec is None or rep_vec.shape != cand_vec.shape:
                     continue
                 sim = float(cosine_similarity(cand_vec.reshape(1, -1), rep_vec.reshape(1, -1))[0][0])
-                if sim >= threshold and sim > matched_sim:
+                if (sim >= threshold and sim > matched_sim
+                        and self._texts_agree(texts[cand.chunk_id], texts[rep.chunk_id])):
                     matched_sim = sim
                     matched_rep = rep
 

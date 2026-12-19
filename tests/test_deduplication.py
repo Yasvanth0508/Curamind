@@ -77,16 +77,18 @@ class TestEvidenceDeduplicator(unittest.TestCase):
         ]
         embeddings = {
             "CAD_DOC_001_CHUNK_001": [1.0, 0.0, 0.0],
-            "CAD_DOC_002_CHUNK_001": [0.98, 0.198, 0.0],  # cosine ~ 0.9802 >= 0.90
+            "CAD_DOC_002_CHUNK_001": [0.98, 0.198, 0.0],  # cosine just above 0.98
             "CAD_DOC_003_CHUNK_001": [0.0, 0.0, 1.0],
         }
         metadata = {
-            "CAD_DOC_001_CHUNK_001": {"source_url": "https://example.org/1", "title": "ESC Guideline"},
-            "CAD_DOC_002_CHUNK_001": {"source_url": "https://example.org/2", "title": "Duplicate Review"},
-            "CAD_DOC_003_CHUNK_001": {"source_url": "https://example.org/3", "title": "RCT Study"},
+            "CAD_DOC_001_CHUNK_001": {"content": "Mock diary entry.", "source_url": "https://example.org/1", "title": "ESC Guideline"},
+            "CAD_DOC_002_CHUNK_001": {"content": "Mock  diary\nentry.", "source_url": "https://example.org/2", "title": "Duplicate Review"},
+            "CAD_DOC_003_CHUNK_001": {"content": "Other entry.", "source_url": "https://example.org/3", "title": "RCT Study"},
         }
 
         dedup = EvidenceDeduplicator()
+        self.assertEqual(dedup.config.near_duplicate.similarity_threshold, 0.98)
+        self.assertEqual(NearDuplicateConfig().similarity_threshold, 0.98)
         res = dedup.deduplicate(results, embeddings_by_chunk_id=embeddings, evidence_metadata=metadata)
 
         self.assertEqual(res.near_duplicates_suppressed, 1)
@@ -102,9 +104,29 @@ class TestEvidenceDeduplicator(unittest.TestCase):
                 near_duplicate=NearDuplicateConfig(similarity_threshold=0.99)
             )
         )
-        strict_res = strict_dedup.deduplicate(results, embeddings_by_chunk_id=embeddings)
+        strict_res = strict_dedup.deduplicate(results, embeddings_by_chunk_id=embeddings, evidence_metadata=metadata)
         self.assertEqual(len(strict_res.candidates), 3)
         self.assertEqual(strict_res.near_duplicates_suppressed, 0)
+
+    def test_identical_vectors_cannot_override_text_differences_or_missing_text(self) -> None:
+        a, b = "CAD_DOC_001_CHUNK_001", "CAD_DOC_002_CHUNK_001"
+        hits = [_hit(a, RetrievalMethod.BM25, 0.8), _hit(b, RetrievalMethod.GRAPH, 0.7)]
+        vectors = {a: [1.0, 0.0], b: [1.0, 0.0]}
+        dedup = EvidenceDeduplicator()
+        for left, right in [
+            ("Fewer events", "No fewer events"), ("5 mg", "0.5 mg"), ("5 mg", "5 mcg"),
+            ("Age < 65", "Age > 65"), ("Adults", "Children"), ("Aspirin", "Clopidogrel"),
+            ("Lower risk", "Higher risk"), ("Stroke", "Mortality"),
+            ("Mock case. Pain in the upper limb.", "Mock case. Pain in the limb."),
+            ("Mock case. Pause at the upper landing.", "Mock case. Pause at the lower landing."),
+            ("Recorded", "  "), (None, None),
+        ]:
+            with self.subTest(left=left, right=right):
+                meta = {a: {"content": left}, b: {"content": right}}
+                result = dedup.deduplicate(hits, embeddings_by_chunk_id=vectors, evidence_metadata=meta)
+                self.assertEqual(len(result.candidates), 2)
+                self.assertFalse(result.duplicate_groups)
+        self.assertEqual(len(dedup.deduplicate(hits, embeddings_by_chunk_id=vectors).candidates), 2)
 
     def test_empty_retrieval_output(self) -> None:
         dedup = EvidenceDeduplicator()
