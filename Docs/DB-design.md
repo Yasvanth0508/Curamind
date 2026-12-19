@@ -1,235 +1,204 @@
-# CURAMIND – FINAL DATABASE DESIGN
+# CuraMind storage design
 
-- **Database:** PostgreSQL
-- **Vector Storage:** pgvector
-- **Knowledge Graph:** Neo4j
-- **BM25:** Python `rank_bm25` with serialized index files
+The [PostgreSQL DDL](../storage/postgres/schema.sql) and [Neo4j DDL](../storage/knowledge_graph/graph_schema.cypher) define the physical schema. They are not evidence that a particular database has been initialized. [Shared contracts](Shared-Contracts.md) describe in-memory validation. Part 1 is pending: ingestion starts with prepared records.
 
----
+## Relational and vector store
 
-## 1. PostgreSQL Tables
+`PostgresConnectionConfig.from_settings` uses `SUPABASE_DB_URL`, then `DATABASE_URL`, then individual options for missing values. With no explicit environment it loads dotenv. Keys: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_SSLMODE`. Generic defaults are localhost, port 5432, database `curamind`, SSL mode `prefer`; recognized Supabase domains are upgraded to at least `require`. Generic settings are not proof of test identity. The test code checks an explicit reference, direct or session-pooler endpoint on 5432, TLS, CLI project identity and the `postgres` database. See [setup](../README.md).
 
-### 1.1 `documents`
+`PostgresConnectionManager` pools psycopg2 connections. Borrowed transactions commit on success and roll back on exceptions. The three `DatabaseLoader.insert_*` corpus methods use conflict updates. They are **not** inherently insert-only. `get_chunks_by_ids` joins parent metadata; `similarity_search` joins vectors, chunks and documents. The generic ingestion pipeline is not a cross-store transaction. Normal test retrieval uses read-only access and does not insert patients, queries or results.
 
-**Purpose:** Store clinical document metadata.
+### Table definitions
 
-| Attribute | Data Type | Constraints |
+The following are definitions, not setup instructions. Constraints and defaults are reproduced from the SQL; unspecified nullability means nullable except for primary keys. `BIGSERIAL` is sequence-backed. The extension is named `vector` in PostgreSQL (pgvector package).
+
+#### `documents`
+
+```sql
+CREATE TABLE IF NOT EXISTS documents (
+    document_id       VARCHAR(50)  PRIMARY KEY,
+    title             TEXT         NOT NULL,
+    document_type     VARCHAR(50)  NOT NULL,
+    source            VARCHAR(100) NOT NULL,
+    publication_year  SMALLINT     CHECK (publication_year > 1900),
+    doi               VARCHAR(255) UNIQUE,
+    source_url        TEXT         NOT NULL,
+    created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+#### `evidence_chunks`
+
+```sql
+CREATE TABLE IF NOT EXISTS evidence_chunks (
+    chunk_id          VARCHAR(80)  PRIMARY KEY,
+    document_id       VARCHAR(50)  NOT NULL REFERENCES documents(document_id),
+    content           TEXT         NOT NULL
+);
+```
+
+#### `chunk_embeddings`
+
+```sql
+CREATE TABLE IF NOT EXISTS chunk_embeddings (
+    embedding_id      BIGSERIAL    PRIMARY KEY,
+    chunk_id          VARCHAR(80)  NOT NULL UNIQUE REFERENCES evidence_chunks(chunk_id),
+    embedding         VECTOR(768)  NOT NULL
+);
+```
+
+#### `patient_profiles`
+
+```sql
+CREATE TABLE IF NOT EXISTS patient_profiles (
+    patient_id        UUID         PRIMARY KEY,
+    age               SMALLINT     CHECK (age BETWEEN 0 AND 120),
+    sex               VARCHAR(20),
+    height_cm         NUMERIC(5,2) CHECK (height_cm > 0),
+    weight_kg         NUMERIC(5,2) CHECK (weight_kg > 0),
+    bmi               NUMERIC(5,2),
+    created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+#### `patient_context`
+
+```sql
+CREATE TABLE IF NOT EXISTS patient_context (
+    context_id        BIGSERIAL    PRIMARY KEY,
+    patient_id        UUID         NOT NULL REFERENCES patient_profiles(patient_id),
+    raw_input         TEXT         NOT NULL,
+    category          VARCHAR(50)  CHECK (
+        category IS NULL OR category IN (
+            'Demographics',
+            'Symptoms',
+            'Medical History',
+            'Medication History',
+            'Clinical Measurements',
+            'Diagnostic Findings',
+            'Lifestyle and Risk Factors'
+        )
+    ),
+    structured_context JSONB,
+    recorded_at       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+#### `clinical_queries`
+
+```sql
+CREATE TABLE IF NOT EXISTS clinical_queries (
+    query_id          BIGSERIAL    PRIMARY KEY,
+    patient_id        UUID         REFERENCES patient_profiles(patient_id),
+    original_query    TEXT         NOT NULL,
+    patient_aware_query TEXT,
+    created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+#### `retrieval_results`
+
+```sql
+CREATE TABLE IF NOT EXISTS retrieval_results (
+    retrieval_id      BIGSERIAL    PRIMARY KEY,
+    query_id          BIGINT       NOT NULL REFERENCES clinical_queries(query_id),
+    chunk_id          VARCHAR(80)  NOT NULL REFERENCES evidence_chunks(chunk_id),
+    retrieval_method  VARCHAR(20)  NOT NULL CHECK (retrieval_method IN ('BM25', 'SEMANTIC', 'GRAPH')),
+    retrieval_score   DOUBLE PRECISION,
+    retrieval_rank    INTEGER      NOT NULL CHECK (retrieval_rank > 0),
+    retrieved_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (query_id, chunk_id, retrieval_method)
+);
+```
+
+#### `evidence_ranking`
+
+```sql
+CREATE TABLE IF NOT EXISTS evidence_ranking (
+    ranking_id                  BIGSERIAL    PRIMARY KEY,
+    query_id                    BIGINT       NOT NULL REFERENCES clinical_queries(query_id),
+    chunk_id                    VARCHAR(80)  NOT NULL REFERENCES evidence_chunks(chunk_id),
+    query_relevance             NUMERIC(5,4) NOT NULL CHECK (query_relevance BETWEEN 0 AND 1),
+    patient_relevance           NUMERIC(5,4) NOT NULL CHECK (patient_relevance BETWEEN 0 AND 1),
+    graph_relevance             NUMERIC(5,4) NOT NULL CHECK (graph_relevance BETWEEN 0 AND 1),
+    evidence_quality            NUMERIC(5,4) CHECK (evidence_quality IS NULL OR evidence_quality BETWEEN 0 AND 1),
+    evidence_quality_available  BOOLEAN      NOT NULL DEFAULT TRUE,
+    evidence_recency            NUMERIC(5,4) NOT NULL CHECK (evidence_recency BETWEEN 0 AND 1),
+    final_score                 NUMERIC(6,5) NOT NULL CHECK (final_score BETWEEN 0 AND 1),
+    final_rank                  INTEGER      NOT NULL CHECK (final_rank > 0),
+    UNIQUE (query_id, chunk_id)
+);
+```
+
+### Joins, constraints and indexes
+
+```mermaid
+erDiagram
+    documents ||--o{ evidence_chunks : document_id
+    evidence_chunks ||--o| chunk_embeddings : chunk_id
+    patient_profiles ||--o{ patient_context : patient_id
+    patient_profiles o|--o{ clinical_queries : patient_id
+    clinical_queries ||--o{ retrieval_results : query_id
+    clinical_queries ||--o{ evidence_ranking : query_id
+    evidence_chunks ||--o{ retrieval_results : chunk_id
+    evidence_chunks ||--o{ evidence_ranking : chunk_id
+```
+
+```sql
+CREATE INDEX IF NOT EXISTS idx_evidence_chunks_document_id
+    ON evidence_chunks (document_id);
+
+CREATE INDEX IF NOT EXISTS idx_chunk_embeddings_hnsw_cosine
+    ON chunk_embeddings USING hnsw (embedding vector_cosine_ops);
+
+CREATE INDEX IF NOT EXISTS idx_patient_context_patient_id
+    ON patient_context (patient_id);
+
+CREATE INDEX IF NOT EXISTS idx_clinical_queries_patient_id
+    ON clinical_queries (patient_id);
+
+CREATE INDEX IF NOT EXISTS idx_retrieval_results_query_chunk
+    ON retrieval_results (query_id, chunk_id);
+
+CREATE INDEX IF NOT EXISTS idx_evidence_ranking_query_rank
+    ON evidence_ranking (query_id, final_rank);
+```
+
+- The vector column uses 768 dimensions. Semantic SQL uses cosine distance (`<=>`), returns one minus distance and filters by similarity. The HNSW search breadth is set transaction-locally when supplied. No model name is stored in this table.
+- SQL allows an absent publication year; `DocumentMetadata` requires one. SQL `sex` and runtime `gender` do not imply an automatic mapping. `PatientContext.raw_input` is a storage field, distinct from the loader's `raw_json`.
+- Runtime string query IDs cannot be inserted into BIGINT FKs. `QueryIdRegistry` maps known IDs in memory, not by inserting a query. The five patient/query/result tables exist in the schema but this workflow has no dedicated write pipeline for them.
+- `evidence_quality_available` defaults to true in SQL, independently of nullable quality. No database column represents the complete `missing_criteria` list, active weights or near-duplicate groups. The numeric SQL fields alone cannot reconstruct availability. No migration is implied.
+
+## Neo4j graph
+
+`Neo4jConnectionConfig.from_settings` uses `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` and `NEO4J_DATABASE`. Generic defaults include `bolt://localhost:7687` and `neo4j`. The test runner checks a pinned `neo4j+s` Aura URI/database identity and confirmation before graph use. Do not rely on a separate `NEO4J_ENCRYPTED` setting to select TLS.
+
+| Label | Unique property | Explicit index |
 |---|---|---|
-| `document_id` | `VARCHAR(50)` | `PRIMARY KEY` |
-| `title` | `TEXT` | `NOT NULL` |
-| `document_type` | `VARCHAR(50)` | `NOT NULL` |
-| `source` | `VARCHAR(100)` | `NOT NULL` |
-| `publication_year` | `SMALLINT` | `CHECK (publication_year > 1900)` |
-| `doi` | `VARCHAR(255)` | `UNIQUE`, `NULL` allowed |
-| `source_url` | `TEXT` | `NOT NULL` |
-| `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
+| `Disease` | `disease_id` | `name` via `disease_name_idx` |
+| `Symptom` | `symptom_id` | `name` via `symptom_name_idx` |
+| `Medication` | `medication_id` | `name` via `medication_name_idx` |
+| `Treatment` | `treatment_id` | `name` via `treatment_name_idx` |
+| `RiskFactor` | `risk_id` | `name` via `risk_name_idx` |
+| `DiagnosticTest` | `test_id` | `name` via `test_name_idx` |
+| `ClinicalOutcome` | `outcome_id` | `name` via `outcome_name_idx` |
+| `EvidenceChunk` | `chunk_id` | `document_id` via `evidence_chunk_doc_idx` |
 
-### 1.2 `evidence_chunks`
-
-**Purpose:** Store preprocessed clinical evidence chunks.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `chunk_id` | `VARCHAR(80)` | `PRIMARY KEY` |
-| `document_id` | `VARCHAR(50)` | `FOREIGN KEY → documents(document_id)` |
-| `content` | `TEXT` | `NOT NULL` |
-
-### 1.3 `chunk_embeddings`
-
-**Purpose:** Store semantic embeddings of evidence chunks.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `embedding_id` | `BIGSERIAL` | `PRIMARY KEY` |
-| `chunk_id` | `VARCHAR(80)` | `FOREIGN KEY → evidence_chunks(chunk_id)`, `UNIQUE` |
-| `embedding` | `VECTOR(N)` | `NOT NULL` |
-
-> `N` must match the selected embedding model's output dimension.
-
-### 1.4 `patient_profiles`
-
-**Purpose:** Store basic patient information.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `patient_id` | `UUID` | `PRIMARY KEY` |
-| `age` | `SMALLINT` | `CHECK (age BETWEEN 0 AND 120)`, `NULL` allowed |
-| `sex` | `VARCHAR(20)` | `NULL` allowed |
-| `height_cm` | `NUMERIC(5,2)` | `CHECK (height_cm > 0)`, `NULL` allowed |
-| `weight_kg` | `NUMERIC(5,2)` | `CHECK (weight_kg > 0)`, `NULL` allowed |
-| `bmi` | `NUMERIC(5,2)` | `NULL` allowed |
-| `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
-
-> **Mapping Note:** When ingesting structured JSON `demographics` from an external source, `gender` maps to `sex` and `bmi` is automatically calculated when both `height_cm` and `weight_kg` are available. Full demographic fields (`name`, `gender`, computed `bmi`, and optional additional key-value attributes) are preserved in `patient_context.structured_context`.
-
-### 1.5 `patient_context`
-
-**Purpose:** Store structured JSON patient information received from an external source and its validated, category-level structured representations.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `context_id` | `BIGSERIAL` | `PRIMARY KEY` |
-| `patient_id` | `UUID` | `FOREIGN KEY → patient_profiles(patient_id)` |
-| `raw_input` | `TEXT` | `NOT NULL` |
-| `category` | `VARCHAR(50)` | `NULL` allowed |
-| `structured_context` | `JSONB` | `NULL` allowed |
-| `recorded_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
-
-**Supported context categories:**
-- `Demographics` — Predefined fields (`name`, `age`, `gender`, `height_cm`, `weight_kg`), automatic `bmi` calculation when height and weight are available, plus optional additional key-value attributes (`additional_attributes`).
-- `Symptoms` — Optional `attributes` (key-value pairs) and/or optional `text`.
-- `Medical History` — Optional `attributes` (key-value pairs) and/or optional `text`.
-- `Medication History` — Optional `attributes` (key-value pairs) and/or optional `text`.
-- `Clinical Measurements` — Optional `attributes` (key-value pairs) and/or optional `text`.
-- `Diagnostic Findings` — Optional `attributes` (key-value pairs) and/or optional `text`.
-- `Lifestyle and Risk Factors` — Optional `attributes` (key-value pairs) and/or optional `text`.
-
-**Implementation:** Accept structured JSON patient input from an external source, preserve the serialized original JSON payload in `raw_input`, validate fields with Pydantic (supporting missing/optional fields and independent or combined `attributes` and `text` in the six non-demographic categories), and store the normalized structured representation in `structured_context`.
-
-### 1.6 `clinical_queries`
-
-**Purpose:** Store original clinical queries and their patient-aware reformulations.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `query_id` | `BIGSERIAL` | `PRIMARY KEY` |
-| `patient_id` | `UUID` | `FOREIGN KEY → patient_profiles(patient_id)`, `NULL` allowed |
-| `original_query` | `TEXT` | `NOT NULL` |
-| `patient_aware_query` | `TEXT` | `NULL` allowed |
-| `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
-
-> **Temporary & Runtime Query ID Note:** Generated retrieval-specific queries (`bm25_query`, `semantic_query`, and structured `graph_query` parameters) are **not** stored permanently in PostgreSQL; they are held temporarily in memory or a per-query temporary JSON file (keyed by runtime `query_id`, e.g., `QUERY_001`) and deleted after retrieval completes (including on error). When persisting rows into PostgreSQL (`clinical_queries`, `retrieval_results`, `evidence_ranking`), the database-generated numeric `BIGSERIAL`/`BIGINT` `query_id` (`DatabaseQueryId`) must be used via `QueryIdRegistry`, never a string runtime identifier.
-
-### 1.7 `retrieval_results`
-
-**Purpose:** Store evidence retrieved through BM25, semantic and Knowledge Graph retrieval.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `retrieval_id` | `BIGSERIAL` | `PRIMARY KEY` |
-| `query_id` | `BIGINT` | `FOREIGN KEY → clinical_queries(query_id)` |
-| `chunk_id` | `VARCHAR(80)` | `FOREIGN KEY → evidence_chunks(chunk_id)` |
-| `retrieval_method` | `VARCHAR(20)` | `NOT NULL` |
-| `retrieval_score` | `DOUBLE PRECISION` | `NULL` allowed |
-| `retrieval_rank` | `INTEGER` | `CHECK (retrieval_rank > 0)` |
-| `retrieved_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
-
-- **Allowed retrieval methods:** `BM25`, `SEMANTIC`, `GRAPH`.
-- **Additional constraint:** `UNIQUE (query_id, chunk_id, retrieval_method)`.
-
-### 1.8 `evidence_ranking`
-
-**Purpose:** Store individual relevance scores and final patient-aware evidence ranking.
-
-| Attribute | Data Type | Constraints |
-|---|---|---|
-| `ranking_id` | `BIGSERIAL` | `PRIMARY KEY` |
-| `query_id` | `BIGINT` | `FOREIGN KEY → clinical_queries(query_id)` |
-| `chunk_id` | `VARCHAR(80)` | `FOREIGN KEY → evidence_chunks(chunk_id)` |
-| `query_relevance` | `NUMERIC(5,4)` | `CHECK (query_relevance BETWEEN 0 AND 1)` |
-| `patient_relevance` | `NUMERIC(5,4)` | `CHECK (patient_relevance BETWEEN 0 AND 1)` |
-| `graph_relevance` | `NUMERIC(5,4)` | `CHECK (graph_relevance BETWEEN 0 AND 1)` |
-| `evidence_quality` | `NUMERIC(5,4)` | `CHECK (evidence_quality IS NULL OR evidence_quality BETWEEN 0 AND 1)` |
-| `evidence_quality_available` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` |
-| `evidence_recency` | `NUMERIC(5,4)` | `CHECK (evidence_recency BETWEEN 0 AND 1)` |
-| `final_score` | `NUMERIC(6,5)` | `CHECK (final_score BETWEEN 0 AND 1)` |
-| `final_rank` | `INTEGER` | `CHECK (final_rank > 0)` |
-
-- **Additional constraint:** `UNIQUE (query_id, chunk_id)`.
-- **Unavailable Quality Handling:** When explicit quality indicators are unavailable for a chunk, `evidence_quality` is stored as `NULL` with `evidence_quality_available = FALSE` (never substituted with `0.0` poor quality), and the remaining base weights (`0.30, 0.30, 0.15, 0.10`) are renormalized across `{query_relevance, patient_relevance, graph_relevance, evidence_recency}`.
-
----
-
-## 2. Neo4j Knowledge Graph Design
-
-### Node Types and Attributes
-
-| Node | Attributes | Constraints |
-|---|---|---|
-| `Disease` | `disease_id`, `name` | `disease_id UNIQUE`, `name NOT NULL` |
-| `Symptom` | `symptom_id`, `name` | `symptom_id UNIQUE`, `name NOT NULL` |
-| `Medication` | `medication_id`, `name` | `medication_id UNIQUE`, `name NOT NULL` |
-| `Treatment` | `treatment_id`, `name` | `treatment_id UNIQUE`, `name NOT NULL` |
-| `RiskFactor` | `risk_id`, `name` | `risk_id UNIQUE`, `name NOT NULL` |
-| `DiagnosticTest` | `test_id`, `name` | `test_id UNIQUE`, `name NOT NULL` |
-| `ClinicalOutcome` | `outcome_id`, `name` | `outcome_id UNIQUE`, `name NOT NULL` |
-
-### Relationship Types
-
-| Relationship | Connection |
-|---|---|
-| `HAS_SYMPTOM` | `Disease → Symptom` |
-| `TREATED_BY` | `Disease → Medication` |
-| `HAS_TREATMENT` | `Disease → Treatment` |
-| `ASSOCIATED_WITH` | `Disease → RiskFactor` |
-| `DIAGNOSED_BY` | `Disease → DiagnosticTest` |
-| `HAS_OUTCOME` | `Treatment → ClinicalOutcome` |
-| `INTERACTS_WITH` | `Medication → Medication` |
-| `SUPPORTED_BY` | `Medical Entity → Evidence reference` |
-
-### Graph Constraints
-
-- Unique ID for each node type.
-- Required node ID and name properties.
-- Index frequently searched entity names.
-- Preserve evidence `chunk_id` references for traceability.
-
----
-
-## 3. BM25 Index Files
-
-BM25 is maintained outside PostgreSQL.
-
-| File | Purpose |
-|---|---|
-| `bm25_index.pkl` | Store the BM25 index and tokenized corpus. |
-| `chunk_mapping.json` | Map BM25 corpus positions to evidence `chunk_id`. |
-
-- **Constraint:** Every indexed evidence chunk must map to a valid PostgreSQL `chunk_id`.
-
----
-
-## 4. PostgreSQL Indexes
-
-| Table | Index |
-|---|---|
-| `evidence_chunks` | `document_id` |
-| `chunk_embeddings` | HNSW vector index using cosine distance |
-| `patient_context` | `patient_id` |
-| `clinical_queries` | `patient_id` |
-| `retrieval_results` | `query_id`, `chunk_id` |
-| `evidence_ranking` | `query_id`, `final_rank` |
-
----
-
-## 5. Database Relationships
+The Cypher file declares uniqueness and indexes, **not** required-property constraints. The test initializer additionally prepares existence constraints for the eight IDs and seven medical names. The relationship comments are a reference; allowed endpoints and provenance checks are application logic. Existence-constraint compatibility outside the tested deployment is UNVERIFIED.
 
 ```text
-documents
-    |
-    | 1 : Many
-    v
-evidence_chunks
-    |
-    | 1 : 1
-    v
-chunk_embeddings
-
-
-patient_profiles
-    |
-    | 1 : Many
-    +-----------------> patient_context
-    |
-    +-----------------> clinical_queries
-                              |
-                              | 1 : Many
-                              v
-                       retrieval_results
-                              |
-                              | Many : 1
-                              v
-                       evidence_chunks
-                              |
-                              |
+(:Disease)-[:HAS_SYMPTOM]->(:Symptom)
+(:Disease)-[:TREATED_BY]->(:Medication)
+(:Disease)-[:HAS_TREATMENT]->(:Treatment)
+(:Disease)-[:ASSOCIATED_WITH]->(:RiskFactor)
+(:Disease)-[:DIAGNOSED_BY]->(:DiagnosticTest)
+(:Treatment)-[:HAS_OUTCOME]->(:ClinicalOutcome)
+(:Medication)-[:INTERACTS_WITH]->(:Medication)
+(:Disease|Symptom|Medication|Treatment|RiskFactor|DiagnosticTest|ClinicalOutcome)-[:SUPPORTED_BY]->(:EvidenceChunk)
 ```
+
+`GraphBuilder.upsert_evidence_chunk_nodes` merges evidence by `chunk_id` and sets `document_id`. Entity upserts merge by label-specific ID, set the name and link that entity to evidence via `SUPPORTED_BY` with `document_id`. A medical edge is merged between its endpoints using type, `chunk_id` and `document_id`; its properties include `supporting_sentence`, `validation_method` and `validation_status`. No cross-database FK exists. The graph is not the evidence-text store. Follow an evidence ID to PostgreSQL to recover content and document metadata.
+
+## BM25 files
+
+The configured general targets `storage/bm25/bm25_index.pkl` and `storage/bm25/chunk_mapping.json` are defaults, not bundled artifacts. The retrieval test configuration points to the corresponding files under `storage/test/bm25/`. The trusted pickle holds the index and tokenized corpus; the JSON `BM25ChunkMapping.index_to_chunk_id` array maps each zero-based position to its original chunk. Parent IDs resolve from the ID convention and database. `scripts/verify_knowledge_base_consistency.py` checks artifact hashes, mapping, tokens, vector fingerprints, graph provenance and cross-store identifiers without rebuilding the stores. Its historical reports must be available locally.

@@ -1,101 +1,75 @@
 # CuraMind
 
-**Knowledge Graph-Centric Patient-Aware Clinical Evidence Retrieval and Decision Support**
+**Patient-aware retrieval and ranking of coronary artery disease (CAD) evidence**
 
-## Overview
+CuraMind is a Python research project. **Part 2** operates on prepared documents and evidence chunks. It uses patient context to reformulate a question, searches three complementary stores, consolidates hits and exports ranked evidence. The supplied functional corpus is fictional: [10 documents, 25 chunks, four profiles and eight questions](data/test/README.md).
 
-CuraMind is a clinical evidence retrieval and decision support system focused on **Coronary Artery Disease (CAD)**. It collects and structures peer-reviewed medical literature, builds a tri-modal medical knowledge base (PostgreSQL + `pgvector`, `rank_bm25`, and Neo4j Knowledge Graph), incorporates patient clinical context into query reformulation, retrieves hybrid evidence, removes duplicates, and ranks evidence using a multi-criteria weighted scoring model with full source traceability.
+> **Boundary:** Evidence retrieval only. Not an autonomous diagnosis, prescription or treatment recommendation system. Synthetic results do not establish clinical accuracy. Never enter real patient information or credentials into a question or profile.
 
-> **System Boundary:** CuraMind is designed strictly for clinical evidence retrieval and decision support. It does not perform autonomous diagnosis, prescribe treatments, or replace clinical judgment.
+**Part 1 is planned, not implemented.** Collection, extraction, preprocessing, section detection and initial chunking are not available. The exchange contracts are not a document-processing pipeline.
 
-## Objectives
+## Where to start
 
-- Collect CAD clinical evidence across five categories: Clinical Practice Guidelines (ESC), Original Research Papers (PMC), Systematic Reviews (Cochrane Library), RCT Publications (PubMed/PMC), and Clinical Trial Records (ClinicalTrials.gov).
-- Preprocess and chunk clinical documents with section awareness and source metadata preservation.
-- Construct three complementary retrieval stores sharing common `document_id` and `chunk_id` identifiers:
-  - Relational & Vector Store: **PostgreSQL + `pgvector`**
-  - Lexical Keyword Index: **`rank_bm25`**
-  - Medical Knowledge Graph: **Neo4j**
-- Process structured patient clinical context across 7 clinical categories and generate patient-aware queries tailored for each retrieval method.
-- Deduplicate exact and near-duplicate evidence chunks, apply patient-aware weighted ranking, export results (JSON/CSV), and evaluate retrieval and ranking performance.
+| Need | Reference |
+|---|---|
+| Locate code, tests and generated data | [Repository map](Docs/Folder-Structure.md) |
+| Understand the pipeline, algorithms and score calculation | [Module guide and diagram](Docs/Module-Wise-Split.md) |
+| Prepare a valid patient or inspect result fields | [Contracts and examples](Docs/Shared-Contracts.md) |
+| Understand relational tables, graph links and index alignment | [Storage design](Docs/DB-design.md) |
+| Check delivered vs pending work | [Implementation status](Docs/Implementation-plam.md) · [Documentation audit](Docs/Codebase-Documentation-Alignment-Report.md) |
 
-## Technology Stack
+## Local setup and offline checks
 
-- **Language & Runtime:** Python 3.13, `venv`, `PyYAML`, `python-dotenv`
-- **Relational & Vector Storage:** PostgreSQL (Supabase/local) with `pgvector`
-- **Keyword Retrieval:** `rank_bm25`
-- **Knowledge Graph:** Neo4j Community Edition, Cypher
-- **NLP, Embeddings & LLM (Upcoming Phases):** ScispaCy, BioBERT-based Sentence-Transformers, Gemini 2.5 Flash-Lite API, Pydantic, Scikit-learn, `tiktoken`
-- **Document Extraction (Upcoming Phases):** PyMuPDF, BeautifulSoup4, ElementTree
-
-## Project Structure (Phase 1 Initial Layout)
-
-```text
-CuraMind/
-├── Docs/               # Architecture, DB design, roadmap, and module split docs
-├── config/             # Central YAML configuration files
-│   └── settings.yaml
-├── data/
-│   ├── raw/            # Raw collected clinical documents
-│   ├── processed/      # Cleaned documents and evidence chunks
-│   └── sample/         # Sample patient profiles and queries
-├── storage/            # DB schemas, BM25 indexes, and Cypher graph schemas
-├── src/                # Python source modules and shared utilities
-│   ├── __init__.py
-│   └── logging_config.py
-├── scripts/            # CLI execution scripts
-├── tests/              # Automated unit and integration tests
-├── results/            # Retrieval, ranking, and evaluation outputs
-├── .env.example        # Environment variable template
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-## Environment Setup
-
-### 1. Prerequisites
-
-- Python 3.10+ (verified with Python 3.13.7)
-- Git
-
-### 2. Create and Activate Virtual Environment
-
-**Windows (PowerShell):**
+Use Git and Python. The recorded Windows test environment used Python 3.13.7. Prefer that version for this workflow; model-cache checks use `hashlib.file_digest` (Python 3.11+). Other platforms and a clean installation are **UNVERIFIED**. From the repository root in PowerShell:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# Create only if missing. Do not replace an existing project environment.
+if (!(Test-Path .venv)) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts/validate_test_dataset.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-**macOS / Linux:**
+The validator checks local synthetic files. Unit tests use fixtures, temporary artifacts and test doubles; they do not prove hosted services are reachable. The complete unit suite includes disposable index-building tests. For an existing POSIX virtual environment, the corresponding interpreter is `.venv/bin/python`.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+The [runtime manifest](requirements.txt) specifies minimums, not a lockfile: Pydantic, PyYAML, python-dotenv, Google GenAI, psycopg2-binary, neo4j, rank-bm25, NumPy, scikit-learn, sentence-transformers and packaging. [Optional dependencies](requirements-optional.txt) concern the spaCy/SciSpaCy hook. Rule-based extraction is the default; installing SciSpaCy alone does not install a model or replace the rule engine.
 
-### 3. Configure Environment Variables
+## Live synthetic testing prerequisites
 
-Copy `.env.example` to `.env` and fill in your local/cloud credentials:
-
-**Windows (PowerShell):**
+A clean checkout is **not** a provisioned environment. The [repository map](Docs/Folder-Structure.md) identifies local-only scripts. Check that they and the existing trusted artifacts are present first. Never load an untrusted pickle.
 
 ```powershell
-Copy-Item .env.example .env
+if (!(Test-Path .env.test)) { Copy-Item .env.test.example .env.test }
+git check-ignore .env.test
 ```
 
-**macOS / Linux:**
+Keep the file local, ignored and untracked. Do not commit credentials. Separate generic library defaults (`.env.example` / `.env`) from the following test settings. The manual and audit workflows expect an already populated dedicated test environment, not the production defaults.
 
-```bash
-cp .env.example .env
+| Requirement | What the test path checks |
+|---|---|
+| Environment | `CURAMIND_ENV=test`. Use `CURAMIND_TEST_SUPABASE_CONFIRMED=true` and `CURAMIND_TEST_NEO4J_CONFIRMED=true` **only after** verifying both dedicated targets. |
+| Supabase PostgreSQL | `SUPABASE_TEST_PROJECT_REF`; authenticated Supabase CLI (`.venv/Scripts/supabase.exe` on Windows or `supabase` on PATH elsewhere) checks `curamind-part2-test` and health. Supply `SUPABASE_DB_URL` or `DATABASE_URL`, or separate `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_SSLMODE`. Use database credentials, not an API key. See [TLS and port checks](Docs/DB-design.md). |
+| Neo4j Aura | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`. The runners require the confirmed encrypted Aura fingerprint, not an arbitrary local instance. |
+| Gemini | `GEMINI_API_KEY` and matching `GEMINI_MODEL` or the YAML default `gemini-3.1-flash-lite`. Configuration readiness does not prove access, quota or successful generation. |
+| Files | Existing test index and matching mapping, pinned `pritamdeka/S-PubMedBert-MS-MARCO` cache in `models/huggingface/`, and the fixture files. Consistency checks also read Batch 2.2 and 2.3 result reports for trusted fingerprints. These outputs are not provisioned by pip. |
+
+`config/settings.yaml` controls model, connection, logging and export defaults. `config/retrieval.test.yaml` overrides the **index paths**; it does not select safe database credentials by itself. `config/ranking.yaml` supplies the active scoring rules. The manual and audit runners use repository-relative constants, not universal overrides from `TEST_DATA_DIR`, `TEST_STORAGE_DIR` or `TEST_RESULTS_DIR`.
+
+## Running Part 2 in this working tree
+
+Choose one command. Do not run initialization or population scripts just to test retrieval.
+
+```powershell
+# Interactive, confirmation before each stage. Stage 1 checks live services.
+.\.venv\Scripts\python.exe scripts/manual_functional_test.py
+# Selected unit checks and live read-only infrastructure checks; no Gemini generation.
+.\.venv\Scripts\python.exe -B -X utf8 scripts/audit_part2.py --preflight
+# Three fresh Gemini scenarios, individual and hybrid retrieval, ranking, exports and controls.
+.\.venv\Scripts\python.exe -B -X utf8 scripts/audit_part2.py
 ```
 
-## Installing Dependencies
+**Manual:** choose stages 1–4, repeat 5 for individual methods, then 6–10. `q` pauses. Append `--resume` followed by the printed session directory name. Recheck the environment; after a restart, review deduplication again before ranking. `results/test/manual_runs/` contains local checkpoints, stage attempts, a log and a summary. A generated query can be reused without another API request.
 
-With `.venv` activated, upgrade `pip` (optional) and install the project dependencies:
+**Audit:** the runner writes under `results/test/end_to_end/` and checks the existing stores. Inspect `audit.json` inside the new run, not only the shell exit code. Preflight does not execute inference. The live run sends sanitized synthetic context and the question to Gemini and may consume quota. It does not regenerate the separately authored historical reports or run every standalone batch script. The exporter needs hard-link support and rejects existing destinations.
 
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+**Limits:** No deployed production service or automated patient/result persistence is established. Local outputs can contain synthetic context and query text even after temporary query files are removed. Structured identifier filtering is not free-text anonymization. Retrieval scores are not probabilities. No gold relevance labels, clinical evaluation or validated treatment decisions are provided.
