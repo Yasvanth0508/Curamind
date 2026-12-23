@@ -1,0 +1,58 @@
+{
+  "source": "D:\\Mini_Project\\Curamind\\data\\corpus\\remediation\\phase2\\chunks.jsonl",
+  "sha256": "2459158356dae1b817307651b1013242bdde4a9cb0e5ce7cd71a4e916acdebb8",
+  "source_count": 1408,
+  "indexed": 1408,
+  "excluded": [],
+  "implementation": "rank_bm25.BM25Okapi",
+  "version": "0.2.2",
+  "k1": 1.5,
+  "b": 0.75,
+  "epsilon": 0.25,
+  "lowercase": true,
+  "min_token_length": 2,
+  "remove_punctuation": true,
+  "tokenizer_sha256": "db1fe21b460c91eb84f25bf4e9efae300a500fe6e9f384826122d5f5f68e10e9",
+  "ordered_mapping_verified": true,
+  "reproducible": true,
+  "smoke": {
+    "allopurinol trimetazidine angina": [
+      "CAD_DOC_115_CHUNK_020",
+      "CAD_DOC_115_CHUNK_021",
+      "CAD_DOC_115_CHUNK_004",
+      "CAD_DOC_115_CHUNK_019",
+      "CAD_DOC_115_CHUNK_023"
+    ],
+    "dual antiplatelet therapy PCI": [
+      "CAD_DOC_104_CHUNK_001",
+      "CAD_DOC_101_CHUNK_265",
+      "CAD_DOC_137_CHUNK_001",
+      "CAD_DOC_102_CHUNK_077",
+      "CAD_DOC_109_CHUNK_001"
+    ],
+    "LDL-C statin": [
+      "CAD_DOC_102_CHUNK_085",
+      "CAD_DOC_102_CHUNK_088",
+      "CAD_DOC_101_CHUNK_063",
+      "CAD_DOC_101_CHUNK_060",
+      "CAD_DOC_102_CHUNK_087"
+    ],
+    "chronic coronary syndrome diagnosis": [
+      "CAD_DOC_102_CHUNK_001",
+      "CAD_DOC_101_CHUNK_252",
+      "CAD_DOC_102_CHUNK_002",
+      "CAD_DOC_101_CHUNK_251",
+      "CAD_DOC_101_CHUNK_258"
+    ]
+  },
+  "artifacts": [
+    "D:\\Mini_Project\\Curamind\\storage\\bm25\\bm25_index.pkl",
+    "D:\\Mini_Project\\Curamind\\storage\\bm25\\chunk_mapping.json",
+    "D:\\Mini_Project\\Curamind\\storage\\bm25\\index_metadata.json"
+  ],
+  "digests": {
+    "bm25_index.pkl": "451a2fd58dfc044381f2053581fc7a1a4032462c477b4b55a0c3fb7302338eee",
+    "chunk_mapping.json": "07fd5a3699696e7eae3e54aa4b7f933deb06067db226064dad1140c3bf025239",
+    "index_metadata.json": "ecdd2421be6ae16a5847f7f30a3db256501d2d67740bbf575b5676040666582c"
+  }
+}

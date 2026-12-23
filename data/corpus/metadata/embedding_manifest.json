@@ -1,0 +1,49 @@
+{
+  "environment": "confirmed Supabase test",
+  "model": "pritamdeka/S-PubMedBert-MS-MARCO",
+  "revision": "96786c7024f95c5aac7f2b9a18086c7b97b23036",
+  "tokenizer_sha256": "60b91b4556c419eb29e675c0b45af37fa62baa4890a5bfd97f4aa679c20d4cdf",
+  "dimension": 768,
+  "normalized": true,
+  "batch_size": 32,
+  "documents": 30,
+  "chunks": 1616,
+  "corpus_sha256": "c3cbee6516a4cfd3262ad0cec6a622e39f60263bc3f3d0a41b07dcc438ee1871",
+  "advisory_nonclinical": 17,
+  "pgvector": "0.8.2",
+  "plan": {
+    "documents_inserted": 30,
+    "chunks_inserted": 1616,
+    "embeddings_inserted": 1616
+  },
+  "status": "VERIFIED",
+  "generated": 1616,
+  "failed": 0,
+  "committed_vectors": 1616,
+  "verified_documents": 30,
+  "verified_chunks": 1616,
+  "verified_embeddings": 1616,
+  "idempotency_replay": {
+    "documents_skipped": 30,
+    "chunks_skipped": 1616,
+    "embeddings_skipped": 1616
+  },
+  "actual": {
+    "documents_inserted": 30,
+    "chunks_inserted": 1616,
+    "embeddings_inserted": 1616,
+    "documents_updated": 0,
+    "documents_skipped": 0,
+    "documents_failed": 0,
+    "chunks_updated": 0,
+    "chunks_skipped": 0,
+    "chunks_failed": 0,
+    "embeddings_updated": 0,
+    "embeddings_skipped": 0,
+    "embeddings_failed": 0
+  },
+  "orphan_or_missing": 0,
+  "duplicate_embedding_ids_by_chunk": 0,
+  "tests_passed": 17,
+  "tests_failed": 0
+}

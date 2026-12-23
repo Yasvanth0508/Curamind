@@ -87,11 +87,20 @@ class BM25Tokenizer:
         """Tokenize clinical text into normalized lexical terms."""
         processed = text.lower() if self.lowercase else text
         if self.remove_punctuation:
-            processed = PUNCTUATION_PATTERN.sub(" ", processed)
-        processed = WHITESPACE_PATTERN.sub(" ", processed).strip()
-        if not processed:
-            return []
-        return [tok for tok in processed.split(" ") if len(tok) >= self.min_token_length]
+            # Keep dose decimals, percentages, compound units and hyphenated terms.
+            tokens = re.findall(r'\d+(?:\.\d+)?%?|[^\W\d_]+(?:[-/][\w]+)+|[\w]+', processed)
+        else:
+            tokens = processed.split()
+        result = [t for t in tokens if len(t)>=self.min_token_length or t[0].isdigit()]
+        if self.lowercase:
+            for phrase, alias in (('coronary artery disease','cad'),
+                                  ('percutaneous coronary intervention','pci'),
+                                  ('coronary artery bypass grafting','cabg'),
+                                  ('dual antiplatelet therapy','dapt'),
+                                  ('myocardial infarction','mi')):
+                if alias not in result and re.search(r'\b'+phrase+r'\b', ' '.join(result)):
+                    result.append(alias)
+        return result
 
 
 @dataclass
@@ -127,6 +136,8 @@ class BM25IndexBuilder:
         chunk_ids = [c.chunk_id for c in chunks]
         mapping = BM25ChunkMapping(index_to_chunk_id=chunk_ids)
         tokenized_corpus = [self.tokenizer.tokenize(c.content) for c in chunks]
+        if not all(tokenized_corpus):
+            raise ValueError("Empty tokenized evidence")
         index = BM25Okapi(tokenized_corpus, k1=self.config.k1, b=self.config.b)
         return BM25ArtifactBundle(
             index=index,

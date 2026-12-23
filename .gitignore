@@ -50,3 +50,26 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+/.venv-ner/
+
+# Local tooling (Supabase CLI install, web node_modules)
+tools/supabase-cli/node_modules/
+web/node_modules/
+web/dist/
+
+# Processed publication corpus: full text of third-party publications stays local (regenerate with
+# scripts/download_corpus.py → prepare_evidence.py). Only the small metadata manifests are versioned.
+data/corpus/*
+!data/corpus/metadata/
+
+# Local tools and generated artefacts
+tools/imgvenv/
+supabase/.temp/
+web/e2e-output/
+web/.profile/
+
+# Unused hero-photo candidates (the shipped portrait is clinician-*.webp built from clinician-cutout.png)
+web/src/assets/landing/candidate-*.jpg
+web/src/assets/landing/cutout-*.png
+web/src/assets/landing/clinician-hero.jpg

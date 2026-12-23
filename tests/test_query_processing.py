@@ -99,6 +99,14 @@ def _valid_gemini_response_json() -> str:
 
 
 class TestPatientAwareQueryGenerator(unittest.TestCase):
+    def test_keyword_prompt_keeps_lookup_intent_and_omits_identifiers(self):
+        patient = StructuredPatientContext.model_validate(_synthetic_patient_json())
+        prompt = PatientAwareQueryGenerator().build_prompt('CAD chest pressure', patient)
+        self.assertIn('descriptive evidence lookup', prompt)
+        self.assertIn('empty parameters list', prompt)
+        self.assertNotIn(str(patient.patient_id), prompt)
+        self.assertNotIn(patient.demographics.name, prompt)
+
     def test_model_configuration_and_env_override(self) -> None:
         gen_default = PatientAwareQueryGenerator(llm_caller=lambda sys_p, usr_p: _valid_gemini_response_json())
         self.assertEqual(gen_default.model_name, "gemini-3.1-flash-lite")

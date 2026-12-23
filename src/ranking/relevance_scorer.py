@@ -11,6 +11,7 @@ using configurable weights, normalization, and missing-value rules from config/r
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -72,6 +73,7 @@ class CriterionScores:
     evidence_quality: float | None
     evidence_recency: float
     final_score: float
+    missing_criteria: tuple[str, ...] = ()
     evidence_quality_available: bool = True
     quality_assessment: QualityAssessment | None = None
     effective_weights: dict[str, float] = field(default_factory=dict)
@@ -88,43 +90,45 @@ def _extract_patient_terms(
     """Collect normalized clinical terms and summary text from patient context."""
     parts: list[str] = []
 
-    def _collect(obj: Any) -> None:
-        if obj is None or isinstance(obj, bool):
-            return
+    categories = set(StructuredPatientContext.model_fields) - {
+        'patient_id', 'missing_categories', 'missing_fields', 'demographics'
+    }
+    demographics = {'age', 'gender', 'height_cm', 'weight_kg', 'bmi'}
+    excluded = {'name', 'full_name', 'patient_name', 'first_name', 'last_name', 'patient_id',
+                'id', 'email', 'phone', 'address', 'mrn', 'dob', 'date_of_birth', 'hobby',
+                'hobbies', 'additional_attributes', 'missing_fields', 'missing_categories'}
+
+    def collect(obj: Any) -> None:
         if isinstance(obj, dict):
-            for k, v in obj.items():
-                if v is None or v == {} or v == []:
+            for key, value in obj.items():
+                key = str(key).lower().strip().replace(' ', '_')
+                if key in excluded or value is None or value is False:
                     continue
-                if isinstance(v, bool):
-                    if v:
-                        parts.append(str(k).replace("_", " "))
+                if value is True:
+                    parts.append(key.replace('_', ' '))
+                elif isinstance(value, (int, float)):
+                    parts.extend([key.replace('_', ' '), str(value)])
                 else:
-                    if str(k) not in {"attributes", "text", "additional_attributes", "patient_id", "name"}:
-                        parts.append(str(k).replace("_", " "))
-                    _collect(v)
+                    collect(value)
         elif isinstance(obj, list):
             for item in obj:
-                _collect(item)
-        else:
-            val_str = str(obj).strip()
-            if val_str:
-                parts.append(val_str)
+                collect(item)
+        elif isinstance(obj, str):
+            parts.append(obj)
+
+    def clinical_sections(data: dict[str, Any]) -> None:
+        for key, value in data.items():
+            field_name = key.strip().lower().replace(' ', '_')
+            if field_name == 'demographics' and isinstance(value, dict):
+                collect({k: v for k, v in value.items() if k.lower() in demographics})
+            elif field_name in categories or field_name in demographics or field_name == 'conditions':
+                collect({field_name: value})
 
     if selected_attributes:
-        _collect(selected_attributes)
-
+        clinical_sections(selected_attributes)
     if patient_context is not None:
-        if isinstance(patient_context, StructuredPatientContext):
-            dumped = patient_context.model_dump(
-                exclude={"patient_id", "missing_categories", "missing_fields"},
-                exclude_none=True,
-            )
-        else:
-            dumped = dict(patient_context)
-            dumped.pop("patient_id", None)
-            dumped.pop("missing_categories", None)
-            dumped.pop("missing_fields", None)
-        _collect(dumped)
+        data = patient_context.model_dump(exclude_none=True) if isinstance(patient_context, StructuredPatientContext) else patient_context
+        clinical_sections(data)
 
     summary = " ".join(parts)
     return _tokenize(summary), summary
@@ -158,7 +162,15 @@ class RelevanceScorer:
             for cat, indicators in self.config.evidence_quality_rubric.items()
         }
 
+    @staticmethod
+    def _component(value: float) -> float:
+        if isinstance(value, bool) or not math.isfinite(float(value)) or not 0 <= float(value) <= 1:
+            raise ValueError('Ranking components must be finite numbers in [0, 1].')
+        return float(value)
+
     def clamp_score(self, value: float) -> float:
+        if not math.isfinite(float(value)):
+            raise ValueError('Non-finite score.')
         low = float(self.config.score_range.get("min", 0.0))
         high = float(self.config.score_range.get("max", 1.0))
         return round(min(high, max(low, float(value))), 4)
@@ -243,9 +255,12 @@ class RelevanceScorer:
         if chunk_embedding is not None and patient_embedding is not None:
             c_vec = np.asarray(chunk_embedding, dtype=float)
             p_vec = np.asarray(patient_embedding, dtype=float)
-            if c_vec.shape == p_vec.shape and c_vec.size > 0:
-                emb_score = float(cosine_similarity(c_vec.reshape(1, -1), p_vec.reshape(1, -1))[0][0])
-                emb_score = max(0.0, min(1.0, emb_score))
+            if c_vec.shape != p_vec.shape or c_vec.ndim != 1 or not c_vec.size:
+                raise ValueError('Patient and evidence vectors must be nonempty and aligned.')
+            if not np.isfinite(c_vec).all() or not np.isfinite(p_vec).all():
+                raise ValueError('Non-finite vector.')
+            emb_score = float(cosine_similarity(c_vec.reshape(1, -1), p_vec.reshape(1, -1))[0][0])
+            emb_score = max(0.0, min(1.0, emb_score))
 
         if term_score is not None and emb_score is not None:
             w_term = float(self.config.scoring.get("patient_term_weight", 0.70))
@@ -266,19 +281,19 @@ class RelevanceScorer:
     ) -> float:
         """Compute Knowledge Graph Relevance (G) from graph retrieval score and entity hits."""
         graph_score = candidate.method_scores.get(RetrievalMethod.GRAPH)
+        if graph_score is None or RetrievalMethod.GRAPH not in candidate.retrieval_methods:
+            return self.clamp_score(self.config.missing_values.default_graph_relevance)
+        if graph_score == 0:
+            return 0.0
         entity_overlap = None
         if chunk_text and graph_query and graph_query.entities:
             lowered = chunk_text.lower()
             hits = sum(1 for ent in graph_query.entities if ent.name.lower() in lowered)
             entity_overlap = hits / len(graph_query.entities)
 
-        if graph_score is not None and entity_overlap is not None:
+        if entity_overlap is not None:
             return self.clamp_score(0.7 * float(graph_score) + 0.3 * entity_overlap)
-        if graph_score is not None:
-            return self.clamp_score(float(graph_score))
-        if entity_overlap is not None and entity_overlap > 0.0:
-            return self.clamp_score(entity_overlap)
-        return self.clamp_score(self.config.missing_values.default_graph_relevance)
+        return self.clamp_score(float(graph_score))
 
     _INDICATOR_ALIASES: dict[str, str] = {
         "recommendation_strength": "recommendation_class",
@@ -321,7 +336,7 @@ class RelevanceScorer:
                 QualityIndicatorDetail(
                     indicator_name="quality_indicator",
                     raw_value=explicit_q,
-                    mapped_score=self.clamp_score(float(explicit_q)),
+                    mapped_score=self.clamp_score(self._component(explicit_q)),
                     source=source_label,
                 )
             )
@@ -406,32 +421,18 @@ class RelevanceScorer:
             return self.clamp_score(self.config.missing_values.default_evidence_quality)
         return None
 
-    def get_effective_weights(self, evidence_quality_available: bool) -> dict[str, float]:
-        """Return base weights or renormalized weights across available criteria."""
-        w = self.config.weights
-        base = {
-            "query_relevance": float(w.query_relevance),
-            "patient_relevance": float(w.patient_relevance),
-            "graph_relevance": float(w.graph_relevance),
-            "evidence_quality": float(w.evidence_quality),
-            "evidence_recency": float(w.evidence_recency),
-        }
-        if evidence_quality_available or self.config.missing_quality_policy != "renormalize_available_weights":
-            return base
-
-        avail_sum = (
-            base["query_relevance"]
-            + base["patient_relevance"]
-            + base["graph_relevance"]
-            + base["evidence_recency"]
-        )
-        return {
-            "query_relevance": base["query_relevance"] / avail_sum,
-            "patient_relevance": base["patient_relevance"] / avail_sum,
-            "graph_relevance": base["graph_relevance"] / avail_sum,
-            "evidence_quality": 0.0,
-            "evidence_recency": base["evidence_recency"] / avail_sum,
-        }
+    def get_effective_weights(
+        self, evidence_quality_available: bool, missing: Sequence[str] = (),
+    ) -> dict[str, float]:
+        """Exclude unavailable criteria; measured zeros always retain their weight."""
+        base = self.config.weights.model_dump()
+        excluded = set(missing)
+        if not evidence_quality_available:
+            excluded.add('evidence_quality')
+        if self.config.missing_quality_policy == 'use_missing_default':
+            excluded.discard('evidence_quality')
+        total = sum(w for key, w in base.items() if key not in excluded)
+        return {key: w / total if total and key not in excluded else 0.0 for key, w in base.items()}
 
     def score_evidence_recency(
         self,
@@ -448,7 +449,10 @@ class RelevanceScorer:
         max_age = max(1, int(rec_cfg.get("max_age_years", 15)))
         min_score = float(rec_cfg.get("min_score", 0.10))
 
-        age = max(0, ref_year - int(year))
+        for date in (publication_year, update_year):
+            if date is not None and (not re.fullmatch(r'[0-9]{4}', str(date)) or not 1900 < int(date) <= min(ref_year, 2100)):
+                raise ValueError('Invalid or future evidence year.')
+        age = ref_year - int(year)
         if age >= max_age:
             return self.clamp_score(min_score)
         raw = max(min_score, 1.0 - (age / max_age))
@@ -456,27 +460,22 @@ class RelevanceScorer:
 
     def compute_final_score(
         self,
-        query_relevance: float,
-        patient_relevance: float,
-        graph_relevance: float,
+        query_relevance: float | None,
+        patient_relevance: float | None,
+        graph_relevance: float | None,
         evidence_quality: float | None,
-        evidence_recency: float,
+        evidence_recency: float | None,
     ) -> float:
-        """Apply configurable weighted scoring formula, renormalizing when quality is unavailable."""
-        eff = self.get_effective_weights(evidence_quality_available=(evidence_quality is not None))
-        q_val = float(evidence_quality) if evidence_quality is not None else self.clamp_score(
-            self.config.missing_values.default_evidence_quality
-        )
-        weighted = (
-            eff["query_relevance"] * query_relevance
-            + eff["patient_relevance"] * patient_relevance
-            + eff["graph_relevance"] * graph_relevance
-            + eff["evidence_quality"] * q_val
-            + eff["evidence_recency"] * evidence_recency
-        )
-        low = float(self.config.score_range.get("min", 0.0))
-        high = float(self.config.score_range.get("max", 1.0))
-        return round(min(high, max(low, weighted)), 5)
+        """Use None for unavailable signals; never coerce invalid numbers to scores."""
+        values = dict(query_relevance=query_relevance, patient_relevance=patient_relevance,
+                      graph_relevance=graph_relevance, evidence_quality=evidence_quality,
+                      evidence_recency=evidence_recency)
+        missing = [k for k, v in values.items() if v is None]
+        weights = self.get_effective_weights(evidence_quality is not None, missing)
+        if evidence_quality is None and weights['evidence_quality']:
+            values['evidence_quality'] = self.config.missing_values.default_evidence_quality
+        score = sum(weights[k] * self._component(v) for k, v in values.items() if v is not None)
+        return round(score, 5)
 
     def score_candidate(
         self,
@@ -488,8 +487,12 @@ class RelevanceScorer:
         graph_query: GraphQuery | None = None,
     ) -> CriterionScores:
         """Score a single deduplicated candidate across all five criteria."""
+        if evidence_meta is not None and not isinstance(evidence_meta, dict):
+            raise TypeError('Evidence metadata must be a dictionary.')
         meta = evidence_meta or {}
         chunk_text = meta.get("content") or meta.get("text")
+        if chunk_text is not None and not isinstance(chunk_text, str):
+            raise TypeError('Evidence content must be text.')
         chunk_embedding = meta.get("embedding")
 
         q_score = self.score_query_relevance(candidate, chunk_text=chunk_text, query_text=query_text)
@@ -514,8 +517,22 @@ class RelevanceScorer:
             publication_year=meta.get("publication_year"),
             update_year=meta.get("update_year"),
         )
-        eff_weights = self.get_effective_weights(evidence_quality_available=(c_score is not None))
-        final = self.compute_final_score(q_score, p_score, g_score, c_score, r_score)
+        tokens = _tokenize(chunk_text or '')
+        missing = []
+        if not candidate.method_scores and not (tokens and _tokenize(query_text or '')):
+            missing.append('query_relevance')
+        if not (patient_terms and tokens) and not (patient_embedding is not None and chunk_embedding is not None):
+            missing.append('patient_relevance')
+        if RetrievalMethod.GRAPH not in candidate.method_scores or RetrievalMethod.GRAPH not in candidate.retrieval_methods:
+            missing.append('graph_relevance')
+        if not assessment.available:
+            missing.append('evidence_quality')
+        if meta.get('publication_year') is None and meta.get('update_year') is None:
+            missing.append('evidence_recency')
+        eff_weights = self.get_effective_weights(assessment.available, missing)
+        components = dict(query_relevance=q_score, patient_relevance=p_score, graph_relevance=g_score,
+                          evidence_quality=c_score, evidence_recency=r_score)
+        final = self.compute_final_score(**{k: None if k in missing else v for k, v in components.items()})
 
         return CriterionScores(
             chunk_id=candidate.chunk_id,
@@ -528,6 +545,7 @@ class RelevanceScorer:
             evidence_quality_available=assessment.available,
             quality_assessment=assessment,
             effective_weights=eff_weights,
+            missing_criteria=tuple(missing),
         )
 
     def score_candidates(
@@ -552,6 +570,8 @@ class RelevanceScorer:
             graph_query = query_context.graph_query
         elif isinstance(query_context, str):
             query_text = query_context
+        elif query_context is not None:
+            raise TypeError('Expected query text or a structured query.')
 
         patient_terms, _ = _extract_patient_terms(patient_context, selected_attributes=selected_attrs)
         meta_map = evidence_metadata or {}

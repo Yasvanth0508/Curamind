@@ -157,6 +157,10 @@ class TestEmbeddingAndBM25Infra(unittest.TestCase):
             bad_gen.generate_embedding("coronary artery disease")
 
     def test_bm25_builder_serialize_load_and_update_in_temp_dir(self) -> None:
+        shared = Path(__file__).resolve().parent.parent / 'storage' / 'bm25'
+        def snapshot():
+            return {p.name:p.read_bytes() for p in shared.glob('*') if p.is_file()}
+        before = snapshot()
         batch = _sample_batch()
         tokenizer = BM25Tokenizer()
         tokens = tokenizer.tokenize("Coronary artery disease (CAD), chest pain!")
@@ -186,10 +190,7 @@ class TestEmbeddingAndBM25Infra(unittest.TestCase):
             updated = builder.update_index([extra_chunk], index_path=idx_path, mapping_path=map_path)
             self.assertEqual(len(updated.mapping.index_to_chunk_id), 3)
 
-        # Ensure strict rule: real storage/bm25/ artifacts were NOT created
-        project_root = Path(__file__).resolve().parent.parent
-        self.assertFalse((project_root / "storage" / "bm25" / "bm25_index.pkl").exists())
-        self.assertFalse((project_root / "storage" / "bm25" / "chunk_mapping.json").exists())
+        self.assertEqual(before, snapshot())
 
 
 class TestNeo4jAndGraphInfra(unittest.TestCase):

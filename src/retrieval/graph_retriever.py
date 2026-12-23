@@ -29,6 +29,7 @@ from src.contracts import (
 )
 from src.knowledge_base.graph_builder import GraphBuilder
 from src.knowledge_base.relationship_extractor import ALLOWED_RELATIONSHIP_ENDPOINTS
+from src.retrieval.graph_alignment import align_graph_query
 from src.logging_config import get_logger
 
 DEFAULT_RETRIEVAL_CONFIG_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "retrieval.yaml"
@@ -63,6 +64,8 @@ class GraphRetriever:
         self.allowed_relationships: set[str] = {
             str(r) for r in graph_cfg.get("relationship_types", [])
         }
+        # B33: map generated entity labels/synonyms onto the graph's canonical taxonomy.
+        self.align_entities: bool = bool(graph_cfg.get("align_entities", True))
 
         self.graph_builder = graph_builder or GraphBuilder(settings_path=settings_path)
 
@@ -169,6 +172,15 @@ class GraphRetriever:
             raise RetrievalError(f"top_k must be positive, got {k}")
 
         validated_query = self._validate_graph_query(graph_query)
+        if self.align_entities:
+            validated_query, alignment = align_graph_query(validated_query)
+            if alignment.remapped:
+                logger.info(
+                    "Graph entities aligned to the canonical taxonomy for query %s: %s",
+                    query_id,
+                    "; ".join(f"{r['from']['name']} ({r['from']['type']}) -> {r['to']['name']} ({r['to']['type']})"
+                              for r in alignment.remapped),
+                )
         # graph_query.parameters have no defined graph semantics; they are explicitly not applied.
         self.last_ignored_parameters = dict(validated_query.parameters)
         if self.last_ignored_parameters:

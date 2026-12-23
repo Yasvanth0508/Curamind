@@ -1,0 +1,10 @@
+# Isolated Windows environment: py -3.10 -m venv .venv-ner
+# .venv-ner/Scripts/python -m pip install -r requirements-ner.txt
+numpy==1.26.4
+spacy==3.7.5
+scispacy==0.6.2
+pydantic>=2.11,<3
+PyYAML
+python-dotenv
+https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_sm-0.5.4.tar.gz
+click==8.1.8

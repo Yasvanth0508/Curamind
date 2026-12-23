@@ -1,0 +1,6 @@
+target: 350
+minimum: 100
+maximum: 450
+overlap: 50
+encoder_limit: 350
+revision: 96786c7024f95c5aac7f2b9a18086c7b97b23036

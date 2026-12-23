@@ -25,6 +25,7 @@ from pydantic import (
     Field,
     ValidationError,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -451,6 +452,16 @@ class EvidenceRanking(ContractBaseModel):
     evidence_recency: NormalizedScore
     final_score: NormalizedScore
     final_rank: PositiveInt
+    # Numeric defaults keep the SQL-facing fields non-null. This sidecar preserves
+    # the difference between those defaults and actual measured zeros in memory.
+    missing_criteria: tuple[str, ...] = ()
+
+    @model_serializer(mode="wrap")
+    def serialize_ranking(self, handler: Any) -> dict[str, Any]:
+        data = handler(self)
+        if not self.missing_criteria:
+            data.pop("missing_criteria", None)
+        return data
 
     @field_validator("chunk_id")
     @classmethod
@@ -462,7 +473,13 @@ class EvidenceRanking(ContractBaseModel):
     @model_validator(mode="after")
     def check_query_ids(self) -> EvidenceRanking:
         _sync_runtime_and_db_query_ids(self)
-        self.__dict__["evidence_quality_available"] = self.evidence_quality is not None
+        missing = set(self.missing_criteria)
+        if missing.difference(RANKING_WEIGHTS):
+            raise ValueError("Unknown missing ranking criterion.")
+        if self.evidence_quality is None:
+            missing.add("evidence_quality")
+        self.__dict__["missing_criteria"] = tuple(k for k in RANKING_WEIGHTS if k in missing)
+        self.__dict__["evidence_quality_available"] = "evidence_quality" not in missing
         return self
 
     def require_db_query_id(self, registry: QueryIdRegistry | None = None) -> int:
@@ -477,30 +494,15 @@ class EvidenceRanking(ContractBaseModel):
         )
 
     def compute_weighted_score(self) -> float:
-        """Compute weighted score using configured base weights, renormalizing if quality is unavailable."""
-        if self.evidence_quality is not None:
-            score = (
-                RANKING_WEIGHTS["query_relevance"] * self.query_relevance
-                + RANKING_WEIGHTS["patient_relevance"] * self.patient_relevance
-                + RANKING_WEIGHTS["graph_relevance"] * self.graph_relevance
-                + RANKING_WEIGHTS["evidence_quality"] * self.evidence_quality
-                + RANKING_WEIGHTS["evidence_recency"] * self.evidence_recency
-            )
-            return round(score, 5)
-
-        avail_weight_sum = (
-            RANKING_WEIGHTS["query_relevance"]
-            + RANKING_WEIGHTS["patient_relevance"]
-            + RANKING_WEIGHTS["graph_relevance"]
-            + RANKING_WEIGHTS["evidence_recency"]
-        )
-        score = (
-            RANKING_WEIGHTS["query_relevance"] * self.query_relevance
-            + RANKING_WEIGHTS["patient_relevance"] * self.patient_relevance
-            + RANKING_WEIGHTS["graph_relevance"] * self.graph_relevance
-            + RANKING_WEIGHTS["evidence_recency"] * self.evidence_recency
-        ) / avail_weight_sum
-        return round(score, 5)
+        """Recheck the standard weighted mean, excluding unavailable criteria."""
+        active = {
+            k: w for k, w in RANKING_WEIGHTS.items()
+            if k not in self.missing_criteria or (k == 'evidence_quality' and self.evidence_quality is not None)
+        }
+        total = sum(active.values())
+        if not total:
+            return 0.0
+        return round(sum(getattr(self, k) * (w / total) for k, w in active.items()), 5)
 
 
 # ---------------------------------------------------------------------------
@@ -1008,6 +1010,7 @@ class ExportedRankedEvidenceItem(ContractBaseModel):
     evidence_quality: NormalizedScore | None = None
     evidence_quality_available: bool = False
     evidence_recency: NormalizedScore | None = None
+    missing_criteria: list[str] = Field(default_factory=list)
     final_score: NormalizedScore
     final_rank: PositiveInt
 
@@ -1018,6 +1021,9 @@ class ExportedRankedEvidenceItem(ContractBaseModel):
         if not CHUNK_ID_PATTERN.match(self.chunk_id):
             raise ValueError(f"Invalid chunk_id format: {self.chunk_id!r}")
         validate_chunk_belongs_to_document(self.chunk_id, self.document_id)
+        for criterion in self.missing_criteria:
+            if criterion not in RANKING_WEIGHTS or getattr(self, criterion) is not None:
+                raise ValueError('Missing criteria must be valid, unscored ranking components.')
         return self
 
 

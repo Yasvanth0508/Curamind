@@ -1,0 +1,5895 @@
+{
+  "configuration": {
+    "encoder_limit": 350,
+    "maximum": 450,
+    "minimum": 100,
+    "model": "pritamdeka/S-PubMedBert-MS-MARCO",
+    "overlap": 50,
+    "revision": "96786c7024f95c5aac7f2b9a18086c7b97b23036",
+    "target": 350,
+    "tokenizer_sha256": "60b91b4556c419eb29e675c0b45af37fa62baa4890a5bfd97f4aa679c20d4cdf",
+    "tokenizer_version": "0.23.3",
+    "version": "1.0.0"
+  },
+  "counts": {
+    "CONSENSUS_ENUM": 1,
+    "CONTENT_BLANK_HEADING": 1,
+    "CONTENT_CHECK_BOILERPLATE": 17,
+    "CONTENT_CHECK_CONTEXT": 79,
+    "CONTENT_CHECK_ENDING": 253,
+    "CONTENT_UNCOVERED": 3,
+    "CONTENT_UNTITLED": 13,
+    "FIGURES_OUTSIDE_SCOPE": 29,
+    "HELD": 113,
+    "NORMALIZED_TITLE": 1,
+    "REPEATED_CONTENT": 2,
+    "SHORT": 299,
+    "SUPPLEMENTAL_CREDIT": 6,
+    "TARGET": 2
+  },
+  "findings": [
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_137",
+      "severity": "INFO"
+    },
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_138",
+      "severity": "INFO"
+    },
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_139",
+      "severity": "INFO"
+    },
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_140",
+      "severity": "INFO"
+    },
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_141",
+      "severity": "INFO"
+    },
+    {
+      "code": "SUPPLEMENTAL_CREDIT",
+      "detail": "Validated",
+      "location": "CAD_DOC_142",
+      "severity": "INFO"
+    },
+    {
+      "code": "SHORT",
+      "detail": 88,
+      "location": "CAD_DOC_101_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_101_CHUNK_032",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_101_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 86,
+      "location": "CAD_DOC_101_CHUNK_064",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 68,
+      "location": "CAD_DOC_101_CHUNK_070",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 83,
+      "location": "CAD_DOC_101_CHUNK_074",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 76,
+      "location": "CAD_DOC_101_CHUNK_088",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_101_CHUNK_091",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 97,
+      "location": "CAD_DOC_101_CHUNK_093",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_101_CHUNK_108",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_101_CHUNK_159",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 74,
+      "location": "CAD_DOC_101_CHUNK_209",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 78,
+      "location": "CAD_DOC_101_CHUNK_232",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 80,
+      "location": "CAD_DOC_101_CHUNK_233",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_101_CHUNK_236",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 55,
+      "location": "CAD_DOC_101_CHUNK_245",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 35,
+      "location": "CAD_DOC_101_CHUNK_269",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_101_CHUNK_275",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_101_CHUNK_329",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_101_CHUNK_335",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 99,
+      "location": "CAD_DOC_101_CHUNK_369",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_101_CHUNK_370",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_101_CHUNK_427",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 73,
+      "location": "CAD_DOC_101_CHUNK_439",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 81,
+      "location": "CAD_DOC_101_CHUNK_441",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 55,
+      "location": "CAD_DOC_102_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 34,
+      "location": "CAD_DOC_102_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 47,
+      "location": "CAD_DOC_102_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_102_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 61,
+      "location": "CAD_DOC_102_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 30,
+      "location": "CAD_DOC_102_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_102_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 55,
+      "location": "CAD_DOC_102_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_102_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 31,
+      "location": "CAD_DOC_102_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_102_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 97,
+      "location": "CAD_DOC_102_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 61,
+      "location": "CAD_DOC_102_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 51,
+      "location": "CAD_DOC_102_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 51,
+      "location": "CAD_DOC_102_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 87,
+      "location": "CAD_DOC_102_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 37,
+      "location": "CAD_DOC_102_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_102_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 30,
+      "location": "CAD_DOC_102_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_102_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_102_CHUNK_038",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 46,
+      "location": "CAD_DOC_102_CHUNK_043",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 51,
+      "location": "CAD_DOC_102_CHUNK_044",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 54,
+      "location": "CAD_DOC_102_CHUNK_045",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 53,
+      "location": "CAD_DOC_102_CHUNK_046",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 21,
+      "location": "CAD_DOC_102_CHUNK_047",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_102_CHUNK_048",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 61,
+      "location": "CAD_DOC_102_CHUNK_051",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_102_CHUNK_053",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 85,
+      "location": "CAD_DOC_102_CHUNK_056",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_102_CHUNK_060",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 88,
+      "location": "CAD_DOC_102_CHUNK_076",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 63,
+      "location": "CAD_DOC_102_CHUNK_088",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 72,
+      "location": "CAD_DOC_102_CHUNK_090",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 58,
+      "location": "CAD_DOC_102_CHUNK_092",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 91,
+      "location": "CAD_DOC_102_CHUNK_093",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 33,
+      "location": "CAD_DOC_102_CHUNK_094",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 33,
+      "location": "CAD_DOC_103_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 27,
+      "location": "CAD_DOC_103_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 62,
+      "location": "CAD_DOC_103_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 37,
+      "location": "CAD_DOC_103_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 56,
+      "location": "CAD_DOC_103_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_103_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_103_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 73,
+      "location": "CAD_DOC_103_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 98,
+      "location": "CAD_DOC_103_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 42,
+      "location": "CAD_DOC_103_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 96,
+      "location": "CAD_DOC_103_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_104_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 80,
+      "location": "CAD_DOC_104_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 45,
+      "location": "CAD_DOC_104_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_104_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_104_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_104_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_104_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_104_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 62,
+      "location": "CAD_DOC_105_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 47,
+      "location": "CAD_DOC_105_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 47,
+      "location": "CAD_DOC_105_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 64,
+      "location": "CAD_DOC_105_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_105_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_105_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 97,
+      "location": "CAD_DOC_105_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_105_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 84,
+      "location": "CAD_DOC_105_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_105_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_105_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 96,
+      "location": "CAD_DOC_105_CHUNK_062",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 44,
+      "location": "CAD_DOC_105_CHUNK_064",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 78,
+      "location": "CAD_DOC_105_CHUNK_065",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 75,
+      "location": "CAD_DOC_105_CHUNK_066",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_105_CHUNK_067",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 77,
+      "location": "CAD_DOC_105_CHUNK_068",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 71,
+      "location": "CAD_DOC_105_CHUNK_069",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 9,
+      "location": "CAD_DOC_105_CHUNK_077",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 29,
+      "location": "CAD_DOC_105_CHUNK_078",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 10,
+      "location": "CAD_DOC_105_CHUNK_079",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 75,
+      "location": "CAD_DOC_106_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_106_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 96,
+      "location": "CAD_DOC_106_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 87,
+      "location": "CAD_DOC_106_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_106_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 49,
+      "location": "CAD_DOC_106_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 91,
+      "location": "CAD_DOC_106_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 24,
+      "location": "CAD_DOC_107_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_107_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 40,
+      "location": "CAD_DOC_107_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 29,
+      "location": "CAD_DOC_107_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 73,
+      "location": "CAD_DOC_107_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_107_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 45,
+      "location": "CAD_DOC_107_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 85,
+      "location": "CAD_DOC_107_CHUNK_046",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_108_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 62,
+      "location": "CAD_DOC_108_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 63,
+      "location": "CAD_DOC_108_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_108_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_108_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 30,
+      "location": "CAD_DOC_109_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 16,
+      "location": "CAD_DOC_109_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 20,
+      "location": "CAD_DOC_109_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_109_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 54,
+      "location": "CAD_DOC_109_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 71,
+      "location": "CAD_DOC_109_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 31,
+      "location": "CAD_DOC_109_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 10,
+      "location": "CAD_DOC_109_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_109_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_109_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 73,
+      "location": "CAD_DOC_109_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_109_CHUNK_039",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 57,
+      "location": "CAD_DOC_109_CHUNK_040",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 61,
+      "location": "CAD_DOC_109_CHUNK_042",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 22,
+      "location": "CAD_DOC_110_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 81,
+      "location": "CAD_DOC_110_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 77,
+      "location": "CAD_DOC_110_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 39,
+      "location": "CAD_DOC_110_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_110_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 26,
+      "location": "CAD_DOC_110_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 14,
+      "location": "CAD_DOC_110_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_110_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_110_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 67,
+      "location": "CAD_DOC_110_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 51,
+      "location": "CAD_DOC_111_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 69,
+      "location": "CAD_DOC_111_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 94,
+      "location": "CAD_DOC_111_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 33,
+      "location": "CAD_DOC_111_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 35,
+      "location": "CAD_DOC_111_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_111_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 56,
+      "location": "CAD_DOC_111_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_111_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 88,
+      "location": "CAD_DOC_111_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 32,
+      "location": "CAD_DOC_111_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 34,
+      "location": "CAD_DOC_112_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 43,
+      "location": "CAD_DOC_112_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_112_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 36,
+      "location": "CAD_DOC_112_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 32,
+      "location": "CAD_DOC_112_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 26,
+      "location": "CAD_DOC_112_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_112_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 78,
+      "location": "CAD_DOC_112_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_112_CHUNK_032",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_112_CHUNK_033",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 73,
+      "location": "CAD_DOC_113_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 87,
+      "location": "CAD_DOC_113_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 41,
+      "location": "CAD_DOC_113_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 6,
+      "location": "CAD_DOC_113_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 67,
+      "location": "CAD_DOC_113_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 98,
+      "location": "CAD_DOC_113_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 99,
+      "location": "CAD_DOC_113_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 79,
+      "location": "CAD_DOC_114_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 34,
+      "location": "CAD_DOC_114_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_114_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 62,
+      "location": "CAD_DOC_114_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_114_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 41,
+      "location": "CAD_DOC_114_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 59,
+      "location": "CAD_DOC_115_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 56,
+      "location": "CAD_DOC_115_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 82,
+      "location": "CAD_DOC_115_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 50,
+      "location": "CAD_DOC_115_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 56,
+      "location": "CAD_DOC_116_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 89,
+      "location": "CAD_DOC_116_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 39,
+      "location": "CAD_DOC_116_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 97,
+      "location": "CAD_DOC_116_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_116_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_116_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 11,
+      "location": "CAD_DOC_116_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 41,
+      "location": "CAD_DOC_117_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 32,
+      "location": "CAD_DOC_117_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 98,
+      "location": "CAD_DOC_117_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 91,
+      "location": "CAD_DOC_117_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_117_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_117_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_118_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_118_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 18,
+      "location": "CAD_DOC_118_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 44,
+      "location": "CAD_DOC_118_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 59,
+      "location": "CAD_DOC_118_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 53,
+      "location": "CAD_DOC_118_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 45,
+      "location": "CAD_DOC_118_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 19,
+      "location": "CAD_DOC_118_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 95,
+      "location": "CAD_DOC_118_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 96,
+      "location": "CAD_DOC_118_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 85,
+      "location": "CAD_DOC_118_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 90,
+      "location": "CAD_DOC_118_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 64,
+      "location": "CAD_DOC_118_CHUNK_043",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 84,
+      "location": "CAD_DOC_118_CHUNK_046",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 36,
+      "location": "CAD_DOC_119_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 89,
+      "location": "CAD_DOC_119_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_119_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 48,
+      "location": "CAD_DOC_119_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 77,
+      "location": "CAD_DOC_119_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 72,
+      "location": "CAD_DOC_119_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 35,
+      "location": "CAD_DOC_119_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 22,
+      "location": "CAD_DOC_119_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 34,
+      "location": "CAD_DOC_119_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_119_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 47,
+      "location": "CAD_DOC_119_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 43,
+      "location": "CAD_DOC_119_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_119_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 89,
+      "location": "CAD_DOC_119_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 10,
+      "location": "CAD_DOC_119_CHUNK_035",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 16,
+      "location": "CAD_DOC_119_CHUNK_036",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_119_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 10,
+      "location": "CAD_DOC_119_CHUNK_038",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 51,
+      "location": "CAD_DOC_120_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 80,
+      "location": "CAD_DOC_120_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 77,
+      "location": "CAD_DOC_120_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 76,
+      "location": "CAD_DOC_120_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 50,
+      "location": "CAD_DOC_121_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 6,
+      "location": "CAD_DOC_121_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_121_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 39,
+      "location": "CAD_DOC_121_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 30,
+      "location": "CAD_DOC_121_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 28,
+      "location": "CAD_DOC_121_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 91,
+      "location": "CAD_DOC_121_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_122_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 57,
+      "location": "CAD_DOC_122_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 49,
+      "location": "CAD_DOC_122_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 81,
+      "location": "CAD_DOC_122_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 52,
+      "location": "CAD_DOC_123_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 66,
+      "location": "CAD_DOC_123_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_124_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 72,
+      "location": "CAD_DOC_124_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 92,
+      "location": "CAD_DOC_137_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 31,
+      "location": "CAD_DOC_137_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 22,
+      "location": "CAD_DOC_137_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 26,
+      "location": "CAD_DOC_137_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 87,
+      "location": "CAD_DOC_137_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 75,
+      "location": "CAD_DOC_137_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_137_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 36,
+      "location": "CAD_DOC_138_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 67,
+      "location": "CAD_DOC_138_CHUNK_016",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 72,
+      "location": "CAD_DOC_138_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 76,
+      "location": "CAD_DOC_138_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 42,
+      "location": "CAD_DOC_139_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 98,
+      "location": "CAD_DOC_139_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 58,
+      "location": "CAD_DOC_139_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 65,
+      "location": "CAD_DOC_139_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 68,
+      "location": "CAD_DOC_140_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 36,
+      "location": "CAD_DOC_140_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 10,
+      "location": "CAD_DOC_140_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 5,
+      "location": "CAD_DOC_140_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 66,
+      "location": "CAD_DOC_140_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 84,
+      "location": "CAD_DOC_141_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 43,
+      "location": "CAD_DOC_141_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 20,
+      "location": "CAD_DOC_141_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 25,
+      "location": "CAD_DOC_141_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 93,
+      "location": "CAD_DOC_141_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 99,
+      "location": "CAD_DOC_141_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 12,
+      "location": "CAD_DOC_141_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 67,
+      "location": "CAD_DOC_142_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 70,
+      "location": "CAD_DOC_142_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 83,
+      "location": "CAD_DOC_142_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 42,
+      "location": "CAD_DOC_142_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 46,
+      "location": "CAD_DOC_142_CHUNK_012",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 53,
+      "location": "CAD_DOC_142_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 59,
+      "location": "CAD_DOC_142_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 62,
+      "location": "CAD_DOC_142_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 38,
+      "location": "CAD_DOC_142_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 75,
+      "location": "CAD_DOC_142_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 67,
+      "location": "CAD_DOC_142_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 83,
+      "location": "CAD_DOC_142_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 33,
+      "location": "CAD_DOC_142_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 48,
+      "location": "CAD_DOC_142_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 32,
+      "location": "CAD_DOC_142_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 75,
+      "location": "CAD_DOC_142_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 26,
+      "location": "CAD_DOC_142_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 60,
+      "location": "CAD_DOC_142_CHUNK_032",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 48,
+      "location": "CAD_DOC_142_CHUNK_033",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 66,
+      "location": "CAD_DOC_142_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 56,
+      "location": "CAD_DOC_142_CHUNK_036",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 40,
+      "location": "CAD_DOC_142_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 80,
+      "location": "CAD_DOC_142_CHUNK_043",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 85,
+      "location": "CAD_DOC_142_CHUNK_045",
+      "severity": "WARNING"
+    },
+    {
+      "code": "SHORT",
+      "detail": 46,
+      "location": "CAD_DOC_142_CHUNK_059",
+      "severity": "WARNING"
+    },
+    {
+      "code": "REPEATED_CONTENT",
+      "detail": [
+        "CAD_DOC_105_CHUNK_079",
+        "CAD_DOC_119_CHUNK_038"
+      ],
+      "location": "content",
+      "severity": "WARNING"
+    },
+    {
+      "code": "REPEATED_CONTENT",
+      "detail": [
+        "CAD_DOC_108_CHUNK_031",
+        "CAD_DOC_112_CHUNK_033",
+        "CAD_DOC_137_CHUNK_030",
+        "CAD_DOC_141_CHUNK_028"
+      ],
+      "location": "content",
+      "severity": "WARNING"
+    },
+    {
+      "code": "TARGET",
+      "detail": [
+        10,
+        16,
+        16,
+        587
+      ],
+      "location": "RCT publications",
+      "severity": "WARNING"
+    },
+    {
+      "code": "TARGET",
+      "detail": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "location": "ClinicalTrials.gov records",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t61"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t1"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[1]/sec[2]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "t54"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[2]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t4"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[2]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t7"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[2]/sec[5]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "t9"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[2]/sec[6]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "t13"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[4]/sec[2]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t16"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[1]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "t22"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[4]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t27"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t28"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[6]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t30"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[6]/sec[7]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t32"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[6]/sec[7]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "t34"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[7]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t36-1"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[8]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t60"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[9]/sec[1]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t36-2"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[9]/sec[1]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t37"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[9]/sec[1]/sec[2]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t38"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[14]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t39"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[16]/sec[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t45"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[17]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t46"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[17]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t47"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[18]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "t49"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[22]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "t52"
+      },
+      "location": "CAD_DOC_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_020",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_026",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_039",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_041",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_042",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_044",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_045",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_048",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_049",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_051",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_052",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_059",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_060",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_063",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_067",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_068",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_072",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_073",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_074",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_075",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_076",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_077",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_078",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_080",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_081",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_082",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_084",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_085",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_088",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_089",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_092",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_097",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_098",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_099",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_100",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_101",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_102",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_103",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_104",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_105",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_106",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_107",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_122",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_126",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_128",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_133",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_134",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_135",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_136",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_146",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_149",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_150",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_151",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_154",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_156",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_161",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_162",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_164",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_165",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_166",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_167",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_168",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_169",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_172",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_173",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_175",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_176",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_177",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_178",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_179",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_180",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_181",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_185",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_188",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_189",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_190",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_191",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_194",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_197",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_198",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_199",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_202",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_203",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_204",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_206",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_210",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_212",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_214",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_216",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_217",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_228",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_231",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_236",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_237",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_238",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_240",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_246",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_248",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_250",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_251",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_253",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_254",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_255",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_256",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_257",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_258",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_261",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_262",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_263",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_264",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_272",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_273",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_275",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_276",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_279",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_282",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_283",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_284",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_285",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_286",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_287",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_288",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_289",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_291",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_292",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_293",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_294",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_295",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_298",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_300",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_303",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_304",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_309",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_313",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_314",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_315",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_318",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_319",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_321",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_322",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_323",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_324",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_325",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_337",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_338",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_339",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_340",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_341",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_342",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_343",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_344",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_345",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_346",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_353",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_354",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_359",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_361",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_376",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_377",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_378",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_381",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_382",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_383",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_384",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_385",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_386",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_387",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_390",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_391",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_392",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_393",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_394",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_395",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_396",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_397",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_399",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_401",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_403",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_405",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_406",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_407",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_408",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_409",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_410",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_413",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_414",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_101_CHUNK_416",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 25,
+      "location": "CAD_DOC_101",
+      "severity": "INFO"
+    },
+    {
+      "code": "CONSENSUS_ENUM",
+      "detail": "Expert consensus",
+      "location": "CAD_DOC_102",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_102_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_102_CHUNK_045",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_102",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T6"
+      },
+      "location": "CAD_DOC_103",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_103_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_103_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 10,
+      "location": "CAD_DOC_103",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_104",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_104_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_104_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 19,
+      "location": "CAD_DOC_104",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[2]",
+        "reason": "Graphical or TOC abstract"
+      },
+      "location": "CAD_DOC_105",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Header, row and notes exceed safe limit",
+        "table_id": "clc70369-tbl-0001"
+      },
+      "location": "CAD_DOC_105",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "clc70369-tbl-0002"
+      },
+      "location": "CAD_DOC_105",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_105_CHUNK_072",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_105_CHUNK_073",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_105_CHUNK_076",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_105_CHUNK_077",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_105_CHUNK_079",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 40,
+      "location": "CAD_DOC_105",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[4]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "pone.0360757.t002"
+      },
+      "location": "CAD_DOC_106",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_106_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 7,
+      "location": "CAD_DOC_106",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "T2"
+      },
+      "location": "CAD_DOC_107",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "T4"
+      },
+      "location": "CAD_DOC_107",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_107_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_107_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_107_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_107_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_107_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 5,
+      "location": "CAD_DOC_107",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/p[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_108",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_004",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_015",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_108_CHUNK_031",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 7,
+      "location": "CAD_DOC_108",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "tbl1"
+      },
+      "location": "CAD_DOC_109",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "tbl2"
+      },
+      "location": "CAD_DOC_109",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_109_CHUNK_041",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_109_CHUNK_042",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_109_CHUNK_042",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_109",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[8]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "Tab3"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[12]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "Tab5"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[14]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "Tab6"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[15]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab7"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[18]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "Tab8"
+      },
+      "location": "CAD_DOC_110",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_110_CHUNK_003",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_110_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_110_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_110_CHUNK_032",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_110",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/sec[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "pone.0339501.t003"
+      },
+      "location": "CAD_DOC_111",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/sec[4]/table-wrap[2]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "pone.0339501.t004"
+      },
+      "location": "CAD_DOC_111",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_111_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_111_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_111_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_111",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_112",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "Tab2"
+      },
+      "location": "CAD_DOC_112",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "Tab3"
+      },
+      "location": "CAD_DOC_112",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/p[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "Tab4"
+      },
+      "location": "CAD_DOC_112",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[4]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "Tab5"
+      },
+      "location": "CAD_DOC_112",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_112_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_112_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_112_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_112_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_112_CHUNK_033",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 2,
+      "location": "CAD_DOC_112",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[2]",
+        "reason": "Graphical or TOC abstract"
+      },
+      "location": "CAD_DOC_113",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "ehaf356-T2"
+      },
+      "location": "CAD_DOC_113",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_BLANK_HEADING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_014",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_032",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_113_CHUNK_035",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNCOVERED",
+      "detail": "/article[1]/front[1]/article-meta[1]/abstract[2]/p[1]",
+      "location": "CAD_DOC_113",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 9,
+      "location": "CAD_DOC_113",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "pone.0303284.t001"
+      },
+      "location": "CAD_DOC_114",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "pone.0303284.t002"
+      },
+      "location": "CAD_DOC_114",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "pone.0303284.t003"
+      },
+      "location": "CAD_DOC_114",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_114_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 2,
+      "location": "CAD_DOC_114",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "t1"
+      },
+      "location": "CAD_DOC_115",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_115_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_115_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_115_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_115_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_115",
+      "severity": "INFO"
+    },
+    {
+      "code": "NORMALIZED_TITLE",
+      "detail": "Module 4 whitespace normalization",
+      "location": "CAD_DOC_116",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[2]",
+        "reason": "Graphical or TOC abstract"
+      },
+      "location": "CAD_DOC_116",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "clc24158-tbl-0001"
+      },
+      "location": "CAD_DOC_116",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[4]/table-wrap[3]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "clc24158-tbl-0004"
+      },
+      "location": "CAD_DOC_116",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_116_CHUNK_021",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNCOVERED",
+      "detail": "/article[1]/front[1]/article-meta[1]/abstract[2]/p[1]",
+      "location": "CAD_DOC_116",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_116",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_117",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T2"
+      },
+      "location": "CAD_DOC_117",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T3"
+      },
+      "location": "CAD_DOC_117",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T4"
+      },
+      "location": "CAD_DOC_117",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[6]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T5"
+      },
+      "location": "CAD_DOC_117",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_117_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_117_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_117_CHUNK_033",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_117_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_117_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_117",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[2]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_118",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T2"
+      },
+      "location": "CAD_DOC_118",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "T3"
+      },
+      "location": "CAD_DOC_118",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_010",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_039",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_040",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_118_CHUNK_041",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_118",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "tbl-0001"
+      },
+      "location": "CAD_DOC_119",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[2]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "tbl-0002"
+      },
+      "location": "CAD_DOC_119",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[3]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "tbl-0003"
+      },
+      "location": "CAD_DOC_119",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[4]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "tbl-0004"
+      },
+      "location": "CAD_DOC_119",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_034",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_035",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_119_CHUNK_038",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_119",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "tab1"
+      },
+      "location": "CAD_DOC_120",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "tab2"
+      },
+      "location": "CAD_DOC_120",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_120_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_120_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_120_CHUNK_025",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_120_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_120_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 2,
+      "location": "CAD_DOC_120",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[1]/sec[1]",
+        "reason": "Abstract layout requires review"
+      },
+      "location": "CAD_DOC_121",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_121",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "T2"
+      },
+      "location": "CAD_DOC_121",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Missing column heading",
+        "table_id": "T3"
+      },
+      "location": "CAD_DOC_121",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_017",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_036",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_037",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_038",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_039",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_121_CHUNK_041",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 4,
+      "location": "CAD_DOC_121",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[1]/sec[1]",
+        "reason": "Abstract layout requires review"
+      },
+      "location": "CAD_DOC_122",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Header, row and notes exceed safe limit",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_122",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[2]",
+        "page": null,
+        "reason": "Header, row and notes exceed safe limit",
+        "table_id": "T2"
+      },
+      "location": "CAD_DOC_122",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_122_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_122",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "T1"
+      },
+      "location": "CAD_DOC_123",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_123_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_123_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_123_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_123_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_123",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB1"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[2]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB2"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[3]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB3"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[4]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB4"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[5]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB5"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[6]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB6"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[7]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB7"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[8]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB8"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[9]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB9"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[10]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB10"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[11]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB11"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[12]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB12"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[13]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB13"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[14]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB14"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[15]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB15"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/table-wrap[16]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "TAB16"
+      },
+      "location": "CAD_DOC_124",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_001",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_011",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_124_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_137",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[2]/table-wrap[2]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab2"
+      },
+      "location": "CAD_DOC_137",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab3"
+      },
+      "location": "CAD_DOC_137",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab4"
+      },
+      "location": "CAD_DOC_137",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_137_CHUNK_030",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_137",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[4]/sec[2]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Header, row and notes exceed safe limit",
+        "table_id": "table4-00368504261495912"
+      },
+      "location": "CAD_DOC_138",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_005",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_007",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_013",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_018",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_027",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_029",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_138_CHUNK_035",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 1,
+      "location": "CAD_DOC_138",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/front[1]/article-meta[1]/abstract[2]",
+        "reason": "Graphical or TOC abstract"
+      },
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "ehaf331-T1"
+      },
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[2]",
+        "page": null,
+        "reason": "Unclear row context",
+        "table_id": "ehaf331-T2"
+      },
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "ehaf331-T4"
+      },
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[5]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "ehaf331-T5"
+      },
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNTITLED",
+      "detail": "",
+      "location": "CAD_DOC_139_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_139_CHUNK_009",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_139_CHUNK_019",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_139_CHUNK_022",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_139_CHUNK_024",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_UNCOVERED",
+      "detail": "/article[1]/front[1]/article-meta[1]/abstract[2]/p[1]",
+      "location": "CAD_DOC_139",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 2,
+      "location": "CAD_DOC_139",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/p[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_140",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_140_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_140_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_140_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_140_CHUNK_023",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 7,
+      "location": "CAD_DOC_140",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/p[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "Tab1"
+      },
+      "location": "CAD_DOC_141",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/p[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab2"
+      },
+      "location": "CAD_DOC_141",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/p[4]/table-wrap[1]",
+        "page": null,
+        "reason": "Merged data rows require contextual review",
+        "table_id": "Tab3"
+      },
+      "location": "CAD_DOC_141",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_141_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_141_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_141_CHUNK_008",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_BOILERPLATE",
+      "detail": "",
+      "location": "CAD_DOC_141_CHUNK_028",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 3,
+      "location": "CAD_DOC_141",
+      "severity": "INFO"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[1]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "table1"
+      },
+      "location": "CAD_DOC_142",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[2]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "table2"
+      },
+      "location": "CAD_DOC_142",
+      "severity": "WARNING"
+    },
+    {
+      "code": "HELD",
+      "detail": {
+        "location": "/article[1]/body[1]/sec[3]/sec[3]/table-wrap[1]",
+        "page": null,
+        "reason": "Review grid or missing caption",
+        "table_id": "table3"
+      },
+      "location": "CAD_DOC_142",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_002",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_ENDING",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_006",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_051",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_052",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_059",
+      "severity": "WARNING"
+    },
+    {
+      "code": "CONTENT_CHECK_CONTEXT",
+      "detail": "",
+      "location": "CAD_DOC_142_CHUNK_067",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FIGURES_OUTSIDE_SCOPE",
+      "detail": 6,
+      "location": "CAD_DOC_142",
+      "severity": "INFO"
+    }
+  ],
+  "input_sha256": {
+    "data/corpus/extracted/CAD_DOC_101.json": "59810d9776a954174aecbc9af618b137c44205fe92996beed883f95bc3d335f4",
+    "data/corpus/extracted/CAD_DOC_102.json": "f288c6f8459f623517ee24b87baa91756a3ec194573b9c8d66dcb64121efb685",
+    "data/corpus/extracted/CAD_DOC_103.json": "7bd0cb6016c954202d944d51d609378596c83c63c696a844264d3583a08b5c83",
+    "data/corpus/extracted/CAD_DOC_104.json": "ff5921eade44803de8b3f555d5801047baa58d5e0e45a45940f2659342c3f461",
+    "data/corpus/extracted/CAD_DOC_105.json": "6cd15bfa9f5b0f1540fb1ea3432fe75333b22c761159e6d7125704bce05ccea0",
+    "data/corpus/extracted/CAD_DOC_106.json": "2020cc5bddbaffad97a40f88134e7e079bbd65c8f945eb11de8c93c035cea499",
+    "data/corpus/extracted/CAD_DOC_107.json": "3beb3630261f387ebce084c4eab5244605331c62f9692718bfa65b475cfb61c4",
+    "data/corpus/extracted/CAD_DOC_108.json": "2da44e3cf40ba38be4a7e66ae3b0a8614994c9b571f125d810de62aa303b5e28",
+    "data/corpus/extracted/CAD_DOC_109.json": "e7da7c8ede07c2f51f4956e531f49397afee30901b9d1f4ea163e77d298dcca3",
+    "data/corpus/extracted/CAD_DOC_110.json": "8f367f0943cc77f57deb3e26575ef19e2bf74660efb6718b73d6c3c28b00e42e",
+    "data/corpus/extracted/CAD_DOC_111.json": "5a3beaf5e4f84e1dae180aa822d74b72787ee04cc660ce6625874a7097880c23",
+    "data/corpus/extracted/CAD_DOC_112.json": "fed2368390611275739f78acec64a6e1f1fbf34e056ba9b41bf9eaf33af98485",
+    "data/corpus/extracted/CAD_DOC_113.json": "bec6364d05ae602e2acb89087bffbac4c34d7409f402893a6f0f662ded439592",
+    "data/corpus/extracted/CAD_DOC_114.json": "33ee88515e281f08bf81fa463791b464f6daca1bf8d33eeecf480ea9396ab06f",
+    "data/corpus/extracted/CAD_DOC_115.json": "9b523218f8007f10d8aff14d3319664d425bd26ba5ab1d39b8d763ee8c5bbd16",
+    "data/corpus/extracted/CAD_DOC_116.json": "29cee7136a66793e0553782cc39c65b83348a8ac6c53e25b234a2299bb4eb02d",
+    "data/corpus/extracted/CAD_DOC_117.json": "8b0b6615ab72db29846eb51e9766af74e634c7632d199fd52358bed6b8c65b3c",
+    "data/corpus/extracted/CAD_DOC_118.json": "94ad01bead2fa5ef6b28e6e00c84854482ed43019b21461b14e423fca3258d93",
+    "data/corpus/extracted/CAD_DOC_119.json": "7fe5868e1665893f3ae2170c77af1137d1077ed1ecaa2abcc9443f834dd4a1c6",
+    "data/corpus/extracted/CAD_DOC_120.json": "8beb5a2e0d1542d9e53d1295032462f78343aea498f53a2ed50fd230d9f66b7d",
+    "data/corpus/extracted/CAD_DOC_121.json": "08dcb82210b2573ff802d71dc22c2f3c873752223545314dd68c657a3741d6d9",
+    "data/corpus/extracted/CAD_DOC_122.json": "1bd08f0105252b49c0faa084dc5a7c0c14ba61f6afe64aa886fe9281b717e6ee",
+    "data/corpus/extracted/CAD_DOC_123.json": "5075515b7607d5deb95cb3bc2578a3f9bd2c863ba5edcb0738fab1c883ef4bbc",
+    "data/corpus/extracted/CAD_DOC_124.json": "bf1e401d9bb3c9b4d5b1e158ba028f83f8d714a9959a9d881189d5fc24f570a9",
+    "data/corpus/extracted/CAD_DOC_137.json": "f4f0a46f8da5fe6c4d4f854ff4803fa30166b98d916212fbb42a8eb0f909fd1c",
+    "data/corpus/extracted/CAD_DOC_138.json": "3e88fe74e4e655cfec944ae9e61073fb1b99d44584f7c203c16b66b144e08489",
+    "data/corpus/extracted/CAD_DOC_139.json": "ba1dc640e862e75fd1797afa71197663d2b0f3d363ebfa9fd292c00bda456da1",
+    "data/corpus/extracted/CAD_DOC_140.json": "2f75660d47e2360159c538127cb20f2ad164009abb5319d30dfbea8abfbe9c62",
+    "data/corpus/extracted/CAD_DOC_141.json": "b12b056c85eaec218d8b9d70e7606d1c259234f762061c2070b862422a472bba",
+    "data/corpus/extracted/CAD_DOC_142.json": "75ae79d40fc78d6150bbca8ff038cee0e8296223d2d1bcd28f2886ebf476ac27",
+    "data/corpus/metadata/attribution_supplement.json": "f220f1d5a5a1967491ae8953a97d36c9d4dd0e63fd6d0a2786d9ce8ee7e37630",
+    "data/corpus/metadata/chunking_manifest.json": "956f5bc72219217212867a2c024cfe70e107b325a93f32c04421ae886795f724",
+    "data/corpus/metadata/document_manifest.json": "2d479b0255462b7015cd7f891a3eb808343c79bd665ddd1fdbe675a7161adc90",
+    "data/corpus/metadata/document_manifest.option_b.json": "cf571054ca07e3fcffc66dcb681f9aee654a5a185d9dec263e4dca3c8bbd12c8",
+    "data/corpus/metadata/download_manifest.json": "000d796f601fe33fe1271544e7bd33989bea89a55e8ec1b18f756f10db665412",
+    "data/corpus/metadata/extraction_manifest.json": "b9478ed8cef069463b89219379cd3e6ebbe2724a2c864f335ff45f97548902bc",
+    "data/corpus/metadata/processing_manifest.json": "87941185136a8789685cc7f6fd9a1626001e67a760622061496fcd071cebf2e2",
+    "data/corpus/preprocessed/chunk_metadata.json": "9039a8f75aa137e896e16ef64169e4716c5aa02e58547f4078c0dcc2a6d95710",
+    "data/corpus/preprocessed/chunking_summary.json": "9d01014664087f80c11a40aee9b8ec8beef680b67f27f312daca019cb76897e1",
+    "data/corpus/preprocessed/chunks.jsonl": "c3cbee6516a4cfd3262ad0cec6a622e39f60263bc3f3d0a41b07dcc438ee1871",
+    "data/corpus/preprocessed/documents.json": "0fa65e55a8fce0cbf0686052501d6fcc7c12a29bc533ea7fc78b1833b76b3936",
+    "data/corpus/processed/CAD_DOC_101.json": "f280fde812cd79648e5359e150b18b298581a3a82b092367a5cf7e8cc636c12a",
+    "data/corpus/processed/CAD_DOC_102.json": "d17813f2d3443e6529bd864364a30f99f51c4493f8b746539fb2968a9fff21e9",
+    "data/corpus/processed/CAD_DOC_103.json": "38cec57763dfebfcc170ff2bc17dbf0a77291fff75f36bdcb23b974677de671c",
+    "data/corpus/processed/CAD_DOC_104.json": "d8bb693c9a1b298b67ccf93b8fe2ded8c8c80081dfa11a639b8c07bf02029812",
+    "data/corpus/processed/CAD_DOC_105.json": "14500f847bba4481143373ee52e04c5721b2938a1d1adfa616d8b484cb56689c",
+    "data/corpus/processed/CAD_DOC_106.json": "f4aac0bd8c884117626d76f1c123abef0df86f898e455e4b58ed3f4a0a27e3af",
+    "data/corpus/processed/CAD_DOC_107.json": "0b4c6f51db37677d50b15efc14b25a331377af35a37da1acbd87e2cda980219c",
+    "data/corpus/processed/CAD_DOC_108.json": "62ee4ac1bfd4a921845dbdc775ae00e5de6039ad49221d5a0b8aabdd81504753",
+    "data/corpus/processed/CAD_DOC_109.json": "0e22f39ce7a69e835e7ba7f1fcd8a2c23b9fc77c99321695e262363c30576b7d",
+    "data/corpus/processed/CAD_DOC_110.json": "1dde21bdef502e4373da4ca079a74168dcac8cbbd8946bf35223ad754cf546f0",
+    "data/corpus/processed/CAD_DOC_111.json": "955c653c053975173019127c7a1771da741bd07fd125a27c18130c02c726199c",
+    "data/corpus/processed/CAD_DOC_112.json": "090f8887b80b21e8cb6328c915d1c7d750ecd2c82d1005a71fe7a26bb9afc742",
+    "data/corpus/processed/CAD_DOC_113.json": "db116950e270bb49f16044bee2c2c34862b2316066cb336fd016e7d172299892",
+    "data/corpus/processed/CAD_DOC_114.json": "d55cb890f0ddef0dd1347061b5477e27fa697760841e073048dcf508fd3395f4",
+    "data/corpus/processed/CAD_DOC_115.json": "6c09680b5e92d485b90e522ad93866108f4ecd0db0f313aa93cac6667a308c14",
+    "data/corpus/processed/CAD_DOC_116.json": "3faa36efef22a14956a7e2036773d87a975fc155a92432641a3b4c2c4dfe402a",
+    "data/corpus/processed/CAD_DOC_117.json": "0f82e718181524f2cb939adddd79c74c07d4ac8157b9f13756c673e6f56310fd",
+    "data/corpus/processed/CAD_DOC_118.json": "5d88936ff76324223d665b9fda100015cf9fd60869ebf9194e97e6860ef1a940",
+    "data/corpus/processed/CAD_DOC_119.json": "d0cbca894dbafee8837259e6a38adfd4b3d0247e6699f1808c51e6bf5443977f",
+    "data/corpus/processed/CAD_DOC_120.json": "f5b718162e3d584249fde70a1df5e543f86c7642dd1bd18b0206daae0c803fec",
+    "data/corpus/processed/CAD_DOC_121.json": "18fd3856fd2bd420ec2021cfd02a3ebdc10d62efdb3167be584a58f82ad055cd",
+    "data/corpus/processed/CAD_DOC_122.json": "7653a4a6e92429f06ffd40c2958d2de1150fa656946331dc762c08522d26c9e5",
+    "data/corpus/processed/CAD_DOC_123.json": "3e953252540f6b3373fd44de17ebcffdbff5fdf07a5f4d0af26c405b60b8a30c",
+    "data/corpus/processed/CAD_DOC_124.json": "684c60b8b02d93b348591702fbc655130601b9c7d5a3b932a43a70dd2066f913",
+    "data/corpus/processed/CAD_DOC_137.json": "1726e62e005cc51c9ea8b43272748c9266302f9a82cae3950b91e05c532b3ecd",
+    "data/corpus/processed/CAD_DOC_138.json": "c58c468abd09c48115e778e968dcaf478bf4f5a4da00bbec3b2088d39b5b5209",
+    "data/corpus/processed/CAD_DOC_139.json": "740f87b6b45158452418c0efb5a26c655470827327b429037f4d65aa4fece69d",
+    "data/corpus/processed/CAD_DOC_140.json": "8cff939a1946fb18ceeed02db49b5a0ce7fc465b2259c24bf173abfb0c5148cb",
+    "data/corpus/processed/CAD_DOC_141.json": "7cdb92f5f74a28ed1f29363f8560b8dc9b12f536a515dd5dbf4230fbd5fdce54",
+    "data/corpus/processed/CAD_DOC_142.json": "9919b3734e85813a208fb889cc377249eda2d141255e40a0cc29518bf44e766e",
+    "data/corpus/raw/guidelines/CAD_DOC_101.xml": "e5918395178050cd0ad077a7f4d3440db47a7f5a8b67378aee9c7948589dc73d",
+    "data/corpus/raw/guidelines/CAD_DOC_102.xml": "19d2248906249acd7689ada6afa7fb29de00822bb9dbbe5272246abcddb34e1f",
+    "data/corpus/raw/observational/CAD_DOC_119.xml": "f0ccee4c7700198711b6ebe868f875ff01b894a8e6d4ffa38a0504b5b76c23ed",
+    "data/corpus/raw/observational/CAD_DOC_120.xml": "712df4785ae85dd9170d786fb3e154cfb9f44f2366c6bd40bc3981bd2f07573b",
+    "data/corpus/raw/observational/CAD_DOC_121.xml": "a063dc4b557ba60a8931984dbb89607090035e4d10584cb09f2a853af49a26a8",
+    "data/corpus/raw/observational/CAD_DOC_122.xml": "804dbfd44091e56f0265bced081643c8f9f5b38ba93f73c421c09c3279a06623",
+    "data/corpus/raw/observational/CAD_DOC_123.xml": "1db4924f91612a259363e09933bd778a1db9ebaa2ee8282f22b236657017cc50",
+    "data/corpus/raw/observational/CAD_DOC_124.xml": "9c202011fd40569d429a1eeab8e3f5584af6e9c3eb5c062a0369f7316451c8b2",
+    "data/corpus/raw/rct/CAD_DOC_109.xml": "06f0c7fdc284afb32c2b2990bc9e4a4f30ecc1ad0e827b34e4a87a8299aad23b",
+    "data/corpus/raw/rct/CAD_DOC_110.xml": "a441b75dc603ebc5e7ba6864758305d76cf993440a8479bb0ae1ed27fd46646c",
+    "data/corpus/raw/rct/CAD_DOC_111.xml": "5516604acf6db27025579028465079905c92d8df2865a80fb774839f70d24bdf",
+    "data/corpus/raw/rct/CAD_DOC_112.xml": "dc2c6260bee6692b577924ae8a2fa9743bd6d7fa360db558996f89c71430bcb7",
+    "data/corpus/raw/rct/CAD_DOC_113.xml": "597d3f4294beb63345ab235ef8be9a94128b2b14416fb636e6bb62d64eeba406",
+    "data/corpus/raw/rct/CAD_DOC_114.xml": "290923b93d8903512ceb9ce49df8cd75b7678ce0b8ab0464fd5f6c0fff6c5113",
+    "data/corpus/raw/rct/CAD_DOC_115.xml": "77cfdf28efd93f5ee751ffb485786dd3e1112b81ac3e05eb721eed8f9eac2928",
+    "data/corpus/raw/rct/CAD_DOC_116.xml": "95ecb33d4806651b704ff7b8868d0016bf2810d6f7b40a3b82d2c3d2a88668ff",
+    "data/corpus/raw/rct/CAD_DOC_117.xml": "5aef2fe38325d69ce90c8deda006a270830d30638a1398e373216ba67168394c",
+    "data/corpus/raw/rct/CAD_DOC_118.xml": "ce39922e39ad9d7628b802ac5dce2a92c80ad25576e1fd240784535e5fadb6bd",
+    "data/corpus/raw/rct/CAD_DOC_137.xml": "a062339c2295d921d837cf016695a4879e934f62b6c9ac156c8c78a141977f40",
+    "data/corpus/raw/rct/CAD_DOC_138.xml": "3bc623a1d1112cd84c0a5a03b15e384728e07b2f6b455426f6c51ea79cc9ec94",
+    "data/corpus/raw/rct/CAD_DOC_139.xml": "e1b423fe6bef0e609f81a9527d44333c63a71eb463e8ae7e510a288a199ea3ea",
+    "data/corpus/raw/rct/CAD_DOC_140.xml": "bbe393c0313ed967192e5db400d3f62776dfa00213dbde587bba3f64d42d420e",
+    "data/corpus/raw/rct/CAD_DOC_141.xml": "6f119771fa6693260ef512d3215bb384a3ce23aa23159ec47bb36272bcccadc9",
+    "data/corpus/raw/rct/CAD_DOC_142.xml": "142f571d045ab117d4877dfa52687d17e990cfb468bb1bfc147277e2249f2ee2",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_103.xml": "54fb82c2f4b025eb3e9c02b42de0cada5631e9ccf471cc94feec8c29ade58f3f",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_104.xml": "80cba0475294ca6eb70f1b646bb38b8a1d8e962f716c713a99657d9f27c7d5eb",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_105.xml": "114b6b90b9d681535f35e6bc2135809647b88c8da6b3b3b4c35e09dbba15ba53",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_106.xml": "2df57739a94710449e547585017d60a0055cb3b645e292ee4e4fee0dd7fc4a69",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_107.xml": "78ec3a05302c3057f3d6665307875aef4a75c8071c4dab3ec653fa77254555ab",
+    "data/corpus/raw/systematic_reviews/CAD_DOC_108.xml": "ed85e3188d63ca0b8b755f8210a22b4fff1427f69b54eb17919b86d5f7cc4010"
+  },
+  "severity": {
+    "INFO": 36,
+    "WARNING": 783
+  },
+  "stages": {
+    "CAD_DOC_101": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_102": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_103": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_104": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_105": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_106": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_107": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_108": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_109": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_110": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_111": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_112": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_113": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_114": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_115": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_116": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_117": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_118": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_119": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_120": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_121": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_122": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_123": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_124": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_137": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_138": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_139": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_140": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_141": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ],
+    "CAD_DOC_142": [
+      "DOWNLOADED",
+      "EXTRACTED",
+      "PROCESSED_WITH_WARNINGS",
+      "CHUNKED_WITH_WARNINGS"
+    ]
+  },
+  "statistics": {
+    "active_selection": {
+      "APPROVED": 30
+    },
+    "approved": 30,
+    "average": 207.01,
+    "chunks": 1616,
+    "content_warnings": 780,
+    "distribution": {
+      "ClinicalTrials.gov records": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "Guidelines and consensus": [
+        2,
+        2,
+        2,
+        558
+      ],
+      "Observational research": [
+        6,
+        6,
+        6,
+        197
+      ],
+      "RCT publications": [
+        10,
+        16,
+        16,
+        587
+      ],
+      "Systematic reviews": [
+        6,
+        6,
+        6,
+        274
+      ]
+    },
+    "documents": 30,
+    "duplicate_chunks": 6,
+    "duplicate_documents": 0,
+    "exclude_from_clinical_retrieval": {
+      "CAD_DOC_101_CHUNK_001": "Table of contents",
+      "CAD_DOC_101_CHUNK_002": "Table of contents",
+      "CAD_DOC_101_CHUNK_003": "Table of contents",
+      "CAD_DOC_101_CHUNK_004": "Table of contents",
+      "CAD_DOC_101_CHUNK_005": "Table of contents",
+      "CAD_DOC_101_CHUNK_006": "Table of contents",
+      "CAD_DOC_101_CHUNK_007": "Table of contents",
+      "CAD_DOC_101_CHUNK_008": "Table of contents",
+      "CAD_DOC_101_CHUNK_009": "Table of contents",
+      "CAD_DOC_105_CHUNK_079": "Disclosure or supplementary link",
+      "CAD_DOC_108_CHUNK_031": "Disclosure or supplementary link",
+      "CAD_DOC_112_CHUNK_033": "Disclosure or supplementary link",
+      "CAD_DOC_113_CHUNK_006": "Editorial pointer",
+      "CAD_DOC_119_CHUNK_038": "Disclosure or supplementary link",
+      "CAD_DOC_137_CHUNK_030": "Disclosure or supplementary link",
+      "CAD_DOC_139_CHUNK_006": "Editorial pointer",
+      "CAD_DOC_141_CHUNK_028": "Disclosure or supplementary link"
+    },
+    "failed_or_skipped": 0,
+    "flagged_chunks": 601,
+    "held_tables": 107,
+    "invalid_chunks": 0,
+    "kinds": {
+      "abstract": 147,
+      "body": 1332,
+      "table": 137
+    },
+    "licence_warnings": 0,
+    "licences": {
+      "CC BY 4.0": 24,
+      "CC BY-NC 4.0": 6
+    },
+    "maximum": 350,
+    "minimum": 5,
+    "missing_created_at": 30,
+    "missing_doi": 0,
+    "optional_missing": 30,
+    "original_selection": {
+      "APPROVED": 24,
+      "LICENCE_REVIEW_REQUIRED": 6
+    },
+    "orphan_chunks": 0,
+    "processed": 30
+  },
+  "verdict": "PASS WITH WARNINGS"
+}

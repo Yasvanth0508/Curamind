@@ -96,7 +96,11 @@ class EvidenceDeduplicator:
     ) -> tuple[QueryId, list[RetrievalResult]]:
         if isinstance(retrieval_input, HybridRetrievalOutput):
             return retrieval_input.query_id, list(retrieval_input.results)
+        if not isinstance(retrieval_input, Sequence) or isinstance(retrieval_input, (str, bytes)):
+            raise RankingError('Expected a hybrid output or a sequence of retrieval results.')
         results = list(retrieval_input)
+        if not all(isinstance(item, RetrievalResult) for item in results):
+            raise RankingError('Each retrieval hit must be a validated RetrievalResult.')
         if not results:
             if query_id is None:
                 raise RankingError("query_id is required when deduplicating an empty result list.")

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -19,6 +21,8 @@ from pydantic import ValidationError
 from src.contracts import (
     ConfigurationError,
     ContractValidationError,
+    ConsolidatedCandidate,
+    EvidenceRanking,
     ExportBundle,
     ExportedRankedEvidenceItem,
     ExportError,
@@ -60,6 +64,7 @@ CSV_DETAILED_SCORE_COLUMNS = [
     "evidence_quality",
     "evidence_quality_available",
     "evidence_recency",
+    "missing_criteria",
 ]
 
 CSV_FINAL_COLUMNS = [
@@ -134,6 +139,11 @@ class ResultExporter:
         cand = detail.candidate
         include_details = self.config.include_detailed_scores
 
+        def component(key: str) -> float | None:
+            if not include_details or key in ranking.missing_criteria:
+                return None
+            return getattr(ranking, key)
+
         method_scores = (
             {
                 (m.value if isinstance(m, RetrievalMethod) else str(m)): round(float(score), 6)
@@ -158,12 +168,13 @@ class ResultExporter:
             content=detail.content,
             retrieval_methods=list(cand.retrieval_methods),
             individual_retrieval_scores=method_scores,
-            query_relevance=ranking.query_relevance if include_details else None,
-            patient_relevance=ranking.patient_relevance if include_details else None,
-            graph_relevance=ranking.graph_relevance if include_details else None,
-            evidence_quality=ranking.evidence_quality if include_details else None,
+            query_relevance=component("query_relevance"),
+            patient_relevance=component("patient_relevance"),
+            graph_relevance=component("graph_relevance"),
+            evidence_quality=component("evidence_quality"),
             evidence_quality_available=ranking.evidence_quality_available,
-            evidence_recency=ranking.evidence_recency if include_details else None,
+            evidence_recency=component("evidence_recency"),
+            missing_criteria=list(ranking.missing_criteria),
             final_score=ranking.final_score,
             final_rank=ranking.final_rank,
         )
@@ -191,8 +202,21 @@ class ResultExporter:
 
         limit = top_k if top_k is not None else self.config.top_k
         details = ranking_output.ranked_details
+        ranks = ranking_output.rankings
+        if not isinstance(ranks, list) or not isinstance(details, list) or len(ranks) != len(details):
+            raise ExportError("Rankings and evidence details must have equal lengths.")
+        seen: set[str] = set()
+        for pos, (rank, detail) in enumerate(zip(ranks, details, strict=True), 1):
+            if not isinstance(rank, EvidenceRanking) or not isinstance(detail, RankedEvidenceDetail):
+                raise ExportError(f"Malformed ranked evidence at position {pos}.")
+            candidate = detail.candidate
+            if (not isinstance(candidate, ConsolidatedCandidate) or detail.ranking != rank
+                    or rank.query_id != ranking_output.query_id or candidate.query_id != rank.query_id
+                    or candidate.chunk_id != rank.chunk_id or rank.chunk_id in seen or rank.final_rank != pos):
+                raise ExportError(f"Inconsistent or duplicate ranked evidence at position {pos}.")
+            seen.add(rank.chunk_id)
         if limit is not None:
-            if limit <= 0:
+            if type(limit) is not int or limit <= 0:
                 raise ExportError(f"top_k limit must be positive, got {limit}")
             details = details[:limit]
 
@@ -255,6 +279,7 @@ class ResultExporter:
             row.update(
                 {
                     "individual_retrieval_scores": scores_str,
+                    "missing_criteria": json.dumps(item.missing_criteria),
                     "query_relevance": (
                         item.query_relevance if item.query_relevance is not None else ""
                     ),
@@ -311,7 +336,7 @@ class ResultExporter:
                             f"CSV header mismatch in {path}: {reader.fieldnames}"
                         )
                     rows = list(reader)
-            except OSError as exc:
+            except (OSError, csv.Error) as exc:
                 raise ExportError(f"CSV export validation failed for {path}: {exc}") from exc
             if len(rows) != expected_count:
                 raise ExportError(
@@ -320,52 +345,65 @@ class ResultExporter:
         else:
             raise ExportError(f"Unsupported format for validation: {fmt!r}")
 
-    def export_json(
-        self,
-        bundle: ExportBundle,
-        output_dir: Path | str | None = None,
-        filename: str | None = None,
-    ) -> Path:
-        """Write and validate a JSON export file."""
-        target_dir = self.ensure_output_directory(output_dir)
-        fname = filename or self.generate_filename(bundle.query_id, "json", bundle.exported_at)
-        out_path = target_dir / fname
+    def _publish(
+        self, bundle: ExportBundle, output_dir: Path | str | None, names: dict[str, str],
+    ) -> dict[str, Path]:
+        """Stage all outputs. Hard links publish complete files without replacing any destination."""
+        if not isinstance(bundle, ExportBundle) or bundle.total_results != len(bundle.results):
+            raise ExportError("Invalid export bundle or result count.")
+        seen: set[str] = set()
+        for pos, item in enumerate(bundle.results, 1):
+            if (not isinstance(item, ExportedRankedEvidenceItem) or item.query_id != bundle.query_id
+                    or item.final_rank != pos or item.chunk_id in seen):
+                raise ExportError(f"Invalid export item at position {pos}.")
+            seen.add(item.chunk_id)
+        if any(not name or Path(name).name != name or name in ('.', '..') for name in names.values()):
+            raise ExportError("Expected a filename within the export directory.")
+        target = self.ensure_output_directory(output_dir)
+        paths = {fmt: target / name for fmt, name in names.items()}
+        if any(p.exists() or p.is_symlink() for p in paths.values()):
+            raise ExportError("Export destination already exists; choose a different filename or directory.")
         try:
-            out_path.write_text(
-                json.dumps(bundle.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8",
-            )
-        except OSError as exc:
-            raise ExportError(f"Failed to write JSON export {out_path}: {exc}") from exc
+            with tempfile.TemporaryDirectory(dir=target, prefix='.export-') as tmp:
+                staged = {fmt: Path(tmp) / name for fmt, name in names.items()}
+                for fmt, path in staged.items():
+                    if fmt == 'json':
+                        path.write_text(bundle.model_dump_json(indent=2) + '\n', encoding='utf-8')
+                    else:
+                        with path.open('x', encoding='utf-8', newline='') as stream:
+                            writer = csv.DictWriter(stream, fieldnames=self.get_csv_columns())
+                            writer.writeheader()
+                            for item in bundle.results:
+                                writer.writerow(self._item_to_csv_row(item))
+                    self.validate_exported_file(path, fmt, bundle.total_results)
 
-        self.validate_exported_file(out_path, "json", expected_count=bundle.total_results)
-        logger.info("Exported %d ranked evidence items to JSON: %s", bundle.total_results, out_path)
-        return out_path
+                published = []
+                try:
+                    for fmt, path in paths.items():
+                        os.link(staged[fmt], path)
+                        published.append(fmt)
+                except BaseException:
+                    # Remove only links created by this request, never a conflicting file.
+                    for fmt in published:
+                        if paths[fmt].exists() and paths[fmt].samefile(staged[fmt]):
+                            paths[fmt].unlink()
+                    raise
+        except (OSError, csv.Error) as exc:
+            raise ExportError("Could not write or publish export files without overwriting existing data.") from exc
+        logger.info("Exported %d ranked items in formats: %s", bundle.total_results, list(paths))
+        return paths
+
+    def export_json(
+        self, bundle: ExportBundle, output_dir: Path | str | None = None, filename: str | None = None,
+    ) -> Path:
+        name = filename or self.generate_filename(bundle.query_id, 'json', bundle.exported_at)
+        return self._publish(bundle, output_dir, {'json': name})['json']
 
     def export_csv(
-        self,
-        bundle: ExportBundle,
-        output_dir: Path | str | None = None,
-        filename: str | None = None,
+        self, bundle: ExportBundle, output_dir: Path | str | None = None, filename: str | None = None,
     ) -> Path:
-        """Write and validate a CSV export file."""
-        target_dir = self.ensure_output_directory(output_dir)
-        fname = filename or self.generate_filename(bundle.query_id, "csv", bundle.exported_at)
-        out_path = target_dir / fname
-        columns = self.get_csv_columns()
-
-        try:
-            with out_path.open("w", encoding="utf-8", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=columns)
-                writer.writeheader()
-                for item in bundle.results:
-                    writer.writerow(self._item_to_csv_row(item))
-        except OSError as exc:
-            raise ExportError(f"Failed to write CSV export {out_path}: {exc}") from exc
-
-        self.validate_exported_file(out_path, "csv", expected_count=bundle.total_results)
-        logger.info("Exported %d ranked evidence items to CSV: %s", bundle.total_results, out_path)
-        return out_path
+        name = filename or self.generate_filename(bundle.query_id, 'csv', bundle.exported_at)
+        return self._publish(bundle, output_dir, {'csv': name})['csv']
 
     def export(
         self,
@@ -383,16 +421,9 @@ class ResultExporter:
             patient_aware_query=patient_aware_query,
             top_k=top_k,
         )
-        selected_formats = [f.strip().lower() for f in (formats or self.config.formats)]
-        if not selected_formats:
-            raise ExportError("At least one export format must be specified.")
-
-        written: dict[str, Path] = {}
-        for fmt in selected_formats:
-            if fmt == "json":
-                written["json"] = self.export_json(bundle, output_dir=output_dir)
-            elif fmt == "csv":
-                written["csv"] = self.export_csv(bundle, output_dir=output_dir)
-            else:
-                raise ExportError(f"Unsupported export format: {fmt!r}")
-        return written
+        requested = self.config.formats if formats is None else formats
+        if not requested or not all(isinstance(fmt, str) for fmt in requested):
+            raise ExportError("Expected at least one supported export format.")
+        names = {fmt.strip().lower(): self.generate_filename(bundle.query_id, fmt, bundle.exported_at)
+                 for fmt in requested}
+        return self._publish(bundle, output_dir, names)

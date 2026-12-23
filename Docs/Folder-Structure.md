@@ -121,3 +121,8 @@ tests/test_retrieval.py
 - `results/test/` currently contains: `bm25/`, `deduplication/`, `end_to_end/`, `exports/`, `graph/`, `hybrid_retrieval/`, `manual_runs/`, `query_generation/`, `ranking/`, `reports/`, `semantic/`. These are local records, not code or guaranteed checkout contents.
 - `.venv/`, `models/huggingface/`, `logs/` and `supabase/.temp/` are environment-specific. Do not publish local credentials, provider metadata, model files, logs or session checkpoints. The generic exporter default is `results/ranked_evidence/`, not a test destination.
 - No implemented collection, preprocessing or dedicated evaluation package was found. See [phase status](Implementation-plam.md).
+
+
+## Module 13 — synthetic integration validation
+
+results/part1/module13 contains synthetic audits and paired exports. Reports are in results/part1/reports.

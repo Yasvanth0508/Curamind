@@ -1,0 +1,1 @@
+"""CuraMind HTTP API (FastAPI)."""

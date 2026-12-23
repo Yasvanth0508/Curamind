@@ -32,6 +32,7 @@ retrieval:
     top_k: 10
     max_hops: 1  # graph evidence comes from direct validated edges only
     include_evidence_links: true
+    align_entities: true  # map generated labels/synonyms to graph taxonomy (exact registry aliases only)
     relationship_types:
       - "HAS_SYMPTOM"
       - "TREATED_BY"

@@ -1,0 +1,143 @@
+{
+  "CAD_DOC_137": {
+    "authors": [
+      "Yue Li",
+      "Tienan Zhou",
+      "Yan Liu",
+      "Junxian Qi",
+      "Lei Zhang",
+      "Ruoxi Gu",
+      "Dongyuan Sun",
+      "Xiaozeng Wang"
+    ],
+    "title": "Low-Dose Rivaroxaban vs. Aspirin in Addition to Clopidogrel After Percutaneous Coronary Intervention in Coronary Atherosclerotic Heart Disease Patients with Gastrointestinal Disease",
+    "source": "Cardiovascular drugs and therapy",
+    "year": 2026,
+    "doi": "10.1007/s10557-025-07682-5",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/40116999/",
+    "license_name": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  },
+  "CAD_DOC_138": {
+    "authors": [
+      "Wenlong Jiang",
+      "Mei Liu",
+      "Xiaoshuang Xiong",
+      "Jing Cheng",
+      "Fangzhou Cheng"
+    ],
+    "title": "Effects of evolocumab on lipid profile and circulating endothelial biomarkers in patients undergoing primary percutaneous coronary intervention",
+    "source": "Science progress",
+    "year": 2026,
+    "doi": "10.1177/00368504261495912",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/42858058/",
+    "license_name": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material. Noncommercial only.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  },
+  "CAD_DOC_139": {
+    "authors": [
+      "Ziad A Ali",
+      "Doosup Shin",
+      "Rajesh Vijayvergiya",
+      "Atit A Gawalkar",
+      "Richard A Shlofmitz",
+      "Fernando Alfonso",
+      "Giuseppe Calligaris",
+      "Paolo Canova",
+      "Koshiro Sakai",
+      "Matthew J Price",
+      "David Leistner",
+      "Francesco Prati",
+      "Gary Mintz",
+      "Mitsuaki Matsumura",
+      "Robert J McGreevy",
+      "Robert W McNutt",
+      "Hong Nie",
+      "Jana Buccola",
+      "Ulf Landmesser",
+      "Akiko Maehara",
+      "Gregg W Stone"
+    ],
+    "title": "Optical coherence tomography- vs angiography-guided coronary stent implantation in calcified lesions: the ILUMIEN IV trial",
+    "source": "European heart journal",
+    "year": 2025,
+    "doi": "10.1093/eurheartj/ehaf331",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/40470719/",
+    "license_name": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  },
+  "CAD_DOC_140": {
+    "authors": [
+      "Maria Glezer",
+      "Yuri Vasyuk",
+      "Yuri Karpov"
+    ],
+    "title": "Efficacy of Ivabradine in Combination with Beta-Blockers Versus Uptitration of Beta-Blockers in Patients with Stable Angina (CONTROL-2 Study)",
+    "source": "Advances in therapy",
+    "year": 2018,
+    "doi": "10.1007/s12325-018-0681-5",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/29508153/",
+    "license_name": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material. Noncommercial only.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  },
+  "CAD_DOC_141": {
+    "authors": [
+      "Zhengqing Ba",
+      "Jing Yuan",
+      "Sheng Zhao",
+      "Mengyuan Liu",
+      "Guangzhi Chen",
+      "Xiaodan Lian",
+      "Fei Yu",
+      "Yajing Su",
+      "Zuoxiang Wang",
+      "Lanshu Yang",
+      "Ximei Wang",
+      "Yang Wang",
+      "Xue Zhang",
+      "Wei Zhao",
+      "Xiaojin Gao",
+      "Yongjian Wu"
+    ],
+    "title": "Artificial intelligence-enhanced management system for secondary prevention of coronary heart disease: a randomized clinical trial",
+    "source": "BMC medicine",
+    "year": 2026,
+    "doi": "10.1186/s12916-026-05135-w",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/42613609/",
+    "license_name": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  },
+  "CAD_DOC_142": {
+    "authors": [
+      "Yang Liu",
+      "Xiting Huang",
+      "Ziying Dai",
+      "Zhili Jiang",
+      "Wenxiao Wu",
+      "Jing Wang",
+      "Zhiqian Wang",
+      "Luyao Yu",
+      "Hanyu Li",
+      "Lihua Huang"
+    ],
+    "title": "Effects of an eHealth Cardiac Exercise Rehabilitation Platform for Patients After Percutaneous Coronary Intervention Based on the Persuasive Systems Design Model: Randomized Controlled Trial",
+    "source": "Journal of medical Internet research",
+    "year": 2026,
+    "doi": "10.2196/71450",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/41534075/",
+    "license_name": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "restrictions": "Use licensed article text only via PMC. Retain notices, credit creators and NLM, link licence, disclose changes, exclude third-party material.",
+    "changes": "Structured extraction, whitespace normalization and segmentation by CuraMind. No endorsement implied."
+  }
+}

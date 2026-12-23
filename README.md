@@ -73,3 +73,8 @@ Choose one command. Do not run initialization or population scripts just to test
 **Audit:** the runner writes under `results/test/end_to_end/` and checks the existing stores. Inspect `audit.json` inside the new run, not only the shell exit code. Preflight does not execute inference. The live run sends sanitized synthetic context and the question to Gemini and may consume quota. It does not regenerate the separately authored historical reports or run every standalone batch script. The exporter needs hard-link support and rejects existing destinations.
 
 **Limits:** No deployed production service or automated patient/result persistence is established. Local outputs can contain synthetic context and query text even after temporary query files are removed. Structured identifier filtering is not free-text anonymization. Retrieval scores are not probabilities. No gold relevance labels, clinical evaluation or validated treatment decisions are provided.
+
+
+## Module 13 — synthetic integration validation
+
+Run scripts/validate_integration.py with configured test services. Completed case audits are reused.

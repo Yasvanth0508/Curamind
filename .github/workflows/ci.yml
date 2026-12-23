@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, fullstack]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install CPU-only dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pip-audit
+      # Offline suite: Gemini, Supabase and Neo4j are mocked; live tests skip without CURAMIND_LIVE_DB_TESTS.
+      - name: Unit and integration tests
+        run: python -m unittest discover tests -v
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt --progress-spinner off
+
+  frontend:
+    name: Frontend build, type check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CURAMIND_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install API dependencies (for OpenAPI type check)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        working-directory: web
+        run: npm ci
+      - name: Build (API type check + tsc + vite) and component tests
+        working-directory: web
+        run: npm run ci
+      - name: Runtime dependency audit
+        working-directory: web
+        run: npm audit --omit=dev --audit-level=high

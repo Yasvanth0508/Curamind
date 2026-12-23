@@ -1,0 +1,10 @@
+{
+  "directory": "remediation/phase2",
+  "manifest_sha256": "a355570a09890e732405e1f9625ab4ec7df5992137abab62005033e518074748",
+  "documents": 30,
+  "chunks": 1408,
+  "generated": 300,
+  "reused": 87,
+  "unchanged": 1021,
+  "removed": 208
+}

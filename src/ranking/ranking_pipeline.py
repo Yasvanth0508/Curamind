@@ -92,6 +92,11 @@ class RankingPipeline:
         patient_embedding: Sequence[float] | None = None,
     ) -> RankingPipelineOutput:
         """Deduplicate Step 5 retrieval hits, score all criteria, and assign final ranks."""
+        if evidence_metadata is not None and (
+            not isinstance(evidence_metadata, dict)
+            or any(not isinstance(meta, dict) for meta in evidence_metadata.values())
+        ):
+            raise TypeError('Expected evidence metadata dictionaries keyed by chunk ID.')
         dedup_result: DeduplicationResult = self.deduplicator.deduplicate(
             retrieval_input=retrieval_input,
             query_id=query_id,
@@ -169,6 +174,7 @@ class RankingPipeline:
                 evidence_recency=scores.evidence_recency,
                 final_score=scores.final_score,
                 final_rank=rank_idx,
+                missing_criteria=scores.missing_criteria,
             )
             rankings.append(ranking)
 

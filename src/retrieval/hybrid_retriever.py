@@ -171,19 +171,53 @@ class HybridRetriever:
         finally:
             executor.shutdown(wait=True)
 
+    @staticmethod
+    def _notifying(
+        method: RetrievalMethod,
+        fn: Callable[[], list[RetrievalResult]],
+        on_method_done: Callable[[str, int | None], None],
+    ) -> Callable[[], list[RetrievalResult]]:
+        """Wrap a retriever so `on_method_done(method, hit_count or None)` fires when it finishes.
+
+        Hook errors are logged and never affect retrieval.
+        """
+
+        def notify(count: int | None) -> None:
+            try:
+                on_method_done(method.value, count)
+            except Exception as exc:  # progress reporting must not break retrieval
+                logger.warning("Method progress hook failed for %s: %s", method.value, type(exc).__name__)
+
+        def run() -> list[RetrievalResult]:
+            try:
+                hits = fn()
+            except CuraMindError:
+                notify(None)
+                raise
+            notify(len(hits))
+            return hits
+
+        return run
+
     async def retrieve_async(
         self,
         query_input: GeneratedQueryPayload | QueryProcessingResult,
         top_k: int | None = None,
         fail_on_all_failed: bool = True,
+        on_method_done: Callable[[str, int | None], None] | None = None,
     ) -> HybridRetrievalOutput:
-        """Execute enabled retrieval methods and consolidate results without deduplication."""
+        """Execute enabled retrieval methods and consolidate results without deduplication.
+
+        `on_method_done(method, count)` is called as each method finishes (count None = failed).
+        """
         payload = self._coerce_payload(query_input)
         if top_k is not None and (isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0):
             raise RetrievalError(f"top_k must be a positive integer, got {top_k!r}")
         tasks = self._build_tasks(payload, top_k=top_k)
         if not tasks:
             raise RetrievalError("No retrieval methods are enabled in configuration.")
+        if on_method_done is not None:
+            tasks = [(method, self._notifying(method, fn, on_method_done)) for method, fn in tasks]
 
         if self.parallel_execution:
             outcomes = await self._run_parallel(tasks)
@@ -243,6 +277,7 @@ class HybridRetriever:
         query_input: GeneratedQueryPayload | QueryProcessingResult,
         top_k: int | None = None,
         fail_on_all_failed: bool = True,
+        on_method_done: Callable[[str, int | None], None] | None = None,
     ) -> HybridRetrievalOutput:
         """Synchronous wrapper around retrieve_async for CLI and script callers."""
         return asyncio.run(
@@ -250,5 +285,6 @@ class HybridRetriever:
                 query_input=query_input,
                 top_k=top_k,
                 fail_on_all_failed=fail_on_all_failed,
+                on_method_done=on_method_done,
             )
         )

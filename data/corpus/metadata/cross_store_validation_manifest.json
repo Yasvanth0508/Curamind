@@ -1,0 +1,181 @@
+{
+  "verdict": "PASS WITH WARNINGS",
+  "errors": [],
+  "unavailable": {},
+  "warnings": [
+    "Limited clinical coverage: five evidence edges for four logical relationships. No missing validated edges implied."
+  ],
+  "counts": {
+    "Source provenance": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Supabase documents": {
+      "expected": 30,
+      "actual": 30,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Supabase chunks": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Supabase embeddings": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Exact vector values": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "BM25 mapping": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "BM25 metadata": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Neo4j chunks": {
+      "expected": 1408,
+      "actual": 1408,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Biomedical nodes": {
+      "expected": 82,
+      "actual": 82,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Mention IDs": {
+      "expected": 7365,
+      "actual": 7365,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "SUPPORTED_BY": {
+      "expected": 4016,
+      "actual": 4016,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    },
+    "Clinical evidence edges": {
+      "expected": 5,
+      "actual": 5,
+      "missing": [],
+      "extra": [],
+      "duplicate": [],
+      "coverage": 100.0
+    }
+  },
+  "results": {
+    "allopurinol versus trimetazidine for angina": {
+      "BM25": [
+        "CAD_DOC_115_CHUNK_005",
+        "CAD_DOC_115_CHUNK_014",
+        "CAD_DOC_115_CHUNK_003"
+      ],
+      "SEMANTIC": [
+        "CAD_DOC_115_CHUNK_019",
+        "CAD_DOC_115_CHUNK_004",
+        "CAD_DOC_115_CHUNK_016"
+      ],
+      "GRAPH": [
+        "CAD_DOC_101_CHUNK_099",
+        "CAD_DOC_115_CHUNK_001",
+        "CAD_DOC_115_CHUNK_002"
+      ]
+    },
+    "chronic coronary syndrome diagnosis": {
+      "BM25": [
+        "CAD_DOC_102_CHUNK_001",
+        "CAD_DOC_101_CHUNK_252",
+        "CAD_DOC_102_CHUNK_002"
+      ],
+      "SEMANTIC": [
+        "CAD_DOC_102_CHUNK_001",
+        "CAD_DOC_101_CHUNK_251",
+        "CAD_DOC_102_CHUNK_038"
+      ],
+      "GRAPH": [
+        "CAD_DOC_101_CHUNK_001",
+        "CAD_DOC_101_CHUNK_248",
+        "CAD_DOC_101_CHUNK_249"
+      ]
+    },
+    "antiplatelet therapy after PCI": {
+      "BM25": [
+        "CAD_DOC_104_CHUNK_001",
+        "CAD_DOC_104_CHUNK_006",
+        "CAD_DOC_102_CHUNK_077"
+      ],
+      "SEMANTIC": [
+        "CAD_DOC_104_CHUNK_001",
+        "CAD_DOC_104_CHUNK_006",
+        "CAD_DOC_102_CHUNK_080"
+      ],
+      "GRAPH": [
+        "CAD_DOC_101_CHUNK_039",
+        "CAD_DOC_101_CHUNK_051",
+        "CAD_DOC_101_CHUNK_052"
+      ]
+    }
+  },
+  "details": {
+    "source": "D:\\Mini_Project\\Curamind\\data\\corpus\\remediation\\phase2\\chunks.jsonl",
+    "sha256": "2459158356dae1b817307651b1013242bdde4a9cb0e5ce7cd71a4e916acdebb8",
+    "vector_type": "vector(768)",
+    "historical_module7": 1616,
+    "retired_ids": 208,
+    "clinical": {
+      "ASSOCIATED_WITH": 2,
+      "HAS_OUTCOME": 3
+    },
+    "labels": {
+      "Disease": 11,
+      "Symptom": 8,
+      "Medication": 22,
+      "Treatment": 10,
+      "RiskFactor": 10,
+      "DiagnosticTest": 9,
+      "ClinicalOutcome": 12,
+      "EvidenceChunk": 1408
+    },
+    "mention_chunks": 1108
+  }
+}
