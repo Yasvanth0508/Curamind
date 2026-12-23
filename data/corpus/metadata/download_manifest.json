@@ -1,0 +1,1825 @@
+{
+  "selection_sha256": "cf571054ca07e3fcffc66dcb681f9aee654a5a185d9dec263e4dca3c8bbd12c8",
+  "updated_at": "2026-12-20T02:09:43+00:00",
+  "records": [
+    {
+      "document_id": "CAD_DOC_101",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:09+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        },
+        {
+          "time": "2026-12-20T02:08:16+00:00",
+          "status": "DOWNLOADED",
+          "action": "SKIPPED: verified existing original"
+        }
+      ],
+      "category": "Guidelines and consensus",
+      "title": "Diretriz de Síndrome Coronariana Crônica – 2025",
+      "sha256": "e5918395178050cd0ad077a7f4d3440db47a7f5a8b67378aee9c7948589dc73d",
+      "size_bytes": 2094460,
+      "original_filename": "PMC13400070.1.xml",
+      "saved_filename": "CAD_DOC_101.xml",
+      "saved_path": "data/corpus/raw/guidelines/CAD_DOC_101.xml",
+      "source_url": "https://journals.cardiol.br/article/diretriz-de-sindrome-coronariana-cronica-2025/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13400070.1/PMC13400070.1.xml",
+      "download_timestamp": "2026-12-20T02:08:09+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13400070&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.36660/abc.20250619",
+      "pmid": "41294178",
+      "pmcid": "PMC13400070",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "41294178",
+        "doi": "10.36660/abc.20250619",
+        "pmcid": "PMC13400070",
+        "title": "Guideline for Chronic Coronary Syndrome - 2025.",
+        "authors": [
+          "Luiz A Machado Cesar",
+          "Luis Henrique W Gowdak",
+          "Ricardo Pavanello",
+          "João Fernando M Ferreira",
+          "Bruno M Mioto",
+          "Nilson T Poppi",
+          "Caio Menezes M de Mendonça",
+          "Adenalva Lima de Souza Beck",
+          "Adriana Soares Xavier de Brito",
+          "Alexandre Abizaid",
+          "Andréa Araujo Brandão",
+          "Andrea Maria Gomes Marinho Falcão",
+          "Andrei Sposito",
+          "Antônio Carlos Sobral Sousa",
+          "Antonio de Padua Mansur",
+          "Ariane Vieira Scarlatelli Macedo",
+          "Áurea Jacob Chaves",
+          "Breno de Alencar Araripe Falcão",
+          "Brivaldo Markman Filho",
+          "Bruno Ramos Nascimento",
+          "Camila Paixão Jordão",
+          "Carlos Augusto Homem de Magalhães Campos",
+          "Carlos Eduardo Lucena Montenegro",
+          "Carlos Eduardo Rochitte",
+          "Carlos Vicente Serrano Jr",
+          "Celia Maria Cassaro Strunz",
+          "Daniel Medeiros Moreira",
+          "Danielle Misumi Watanabe",
+          "Eduardo Gomes Lima",
+          "Eduardo Nagib Gaui",
+          "Elizabeth Regina Giunco Alexandre",
+          "Fabiana Hanna Rached",
+          "Fabio Biscegli Jatene",
+          "Gentil Barreira de Aguiar Filho",
+          "Gilson Soares Feitosa-Filho",
+          "Henrique Patrus Mundim Pena",
+          "Ibraim Masciarelli Francisco Pinto",
+          "Iran Castro",
+          "Jaqueline R Scholz",
+          "João Carlos Ferreira Leal",
+          "José Armando Mangione",
+          "José Jayme Galvão de Lima",
+          "Jose Rocha Faria Neto",
+          "José Soares Junior",
+          "Kleisson Antônio Pontes Maia",
+          "Lara Cristiane Terra Ferreira Carreira",
+          "Luciana Diniz Nagem Janot de Matos",
+          "Luciana Oliveira Cascaes Dourado",
+          "Luhanda Leonora Cardoso Monti Sousa",
+          "Luis Alberto Oliveira Dallan",
+          "Luiz Eduardo Mastrocola",
+          "Marcia Maria Godoy Gowdak",
+          "Olimpio Ribeiro França Neto",
+          "Otavio Rizzi Coelho",
+          "Otávio R Coelho-Filho",
+          "Paulo Eduardo Ballvé Behr",
+          "Paulo Ricardo Avancini Caramori",
+          "Pedro Alves Lemos Neto",
+          "Pedro Silvio Farsky",
+          "Raul Dias Dos Santos Filho",
+          "Renato D Lopes",
+          "Salvador Manoel Serra",
+          "Sarah Fagundes Grobe",
+          "Sérgio Tavares Montenegro",
+          "Silvio Henrique Barberato",
+          "Tania Mara Varejão Strabelli",
+          "Ursula Maria Moreira Costa Burgos",
+          "Vinicius José da Silva Nina",
+          "Walter Jose Gomes",
+          "William Azem Chalela",
+          "Wilson Mathias Junior"
+        ],
+        "journal": "Arquivos brasileiros de cardiologia",
+        "publication_date": {
+          "Year": "2025",
+          "Month": "Nov",
+          "Day": "21"
+        },
+        "abstract": null,
+        "retracted": false
+      },
+      "correction": {
+        "pmid": "42585521",
+        "doi": "10.36660/abc.20260565",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42585521/",
+        "action": "Reconcile correction with article before extraction or clinical use. Not counted as a separate publication."
+      },
+      "last_action": "SKIPPED: verified existing original"
+    },
+    {
+      "document_id": "CAD_DOC_102",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:23+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Guidelines and consensus",
+      "title": "Korean Society of Interventional Cardiology Expert Consensus for the Management of Chronic Coronary Syndrome: Part 1",
+      "sha256": "19d2248906249acd7689ada6afa7fb29de00822bb9dbbe5272246abcddb34e1f",
+      "size_bytes": 237881,
+      "original_filename": "PMC13368462.1.xml",
+      "saved_filename": "CAD_DOC_102.xml",
+      "saved_path": "data/corpus/raw/guidelines/CAD_DOC_102.xml",
+      "source_url": "https://pc.e-kcj.org/DOIx.php?id=10.4070/kcj.2026.0191",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13368462.1/PMC13368462.1.xml",
+      "download_timestamp": "2026-12-20T02:08:23+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13368462&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.4070/kcj.2026.0191",
+      "pmid": "42438234",
+      "pmcid": "PMC13368462",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42438234",
+        "doi": "10.4070/kcj.2026.0191",
+        "pmcid": "PMC13368462",
+        "title": "Korean Society of Interventional Cardiology Expert Consensus for the Management of Chronic Coronary Syndrome: Part 1.",
+        "authors": [
+          "Joo Myung Lee",
+          "Yisik Kim",
+          "Sang Yoon Lee",
+          "Woochan Kwon",
+          "Doyeon Hwang",
+          "Min Ku Chon",
+          "Hyun Sung Joh",
+          "Seung Hun Lee",
+          "Kwan Yong Lee",
+          "Young-Hoon Seo",
+          "Seonghyeon Bu",
+          "Sang-Don Park",
+          "Namkyun Kim",
+          "Jung-Sun Kim",
+          "Pil-Ki Min",
+          "Chang-Wook Nam",
+          "Cheol Whan Lee",
+          "Young Joon Hong",
+          "Hyeon-Cheol Gwon",
+          "Joo-Yong Hahn",
+          "Youngkeun Ahn"
+        ],
+        "journal": "Korean circulation journal",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Jul"
+        },
+        "abstract": "Coronary artery disease is one of the leading causes of death worldwide and represents a major health burden in Korea. Chronic coronary syndrome (CCS) encompasses the long-term and heterogeneous clinical manifestations of ischemic heart disease, ranging from obstructive epicardial disease to non-obstructive and microvascular disease. This pathophysiological heterogeneity necessitates individualized diagnostic and therapeutic strategies to prevent progression from CCS to acute coronary syndrome. Since the publication of recent CCS guidelines, new evidence has emerged regarding optimal diagnostic strategies, physiological and intravascular imaging-based assessments, and medical therapy. In addition, contemporary CCS management increasingly emphasizes multidisciplinary integration, including cardiovascular prevention, non-invasive imaging-guided decision-making, and patient-centered revascularization strategies. However, the implementation of these principles in real-world Korean clinical practice remains unclear, highlighting the need for localized, evidence-based guidance for Korean patients with CCS. This expert consensus provides a comprehensive, stepwise framework for the diagnosis, treatment, and long-term management of CCS by integrating the latest international evidence with Korean clinical data and practice patterns.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_103",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:26+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Effectiveness of eHealth-based smoking cessation intervention for coronary heart disease patients: a systematic review and meta-analysis of randomized controlled trials",
+      "sha256": "54fb82c2f4b025eb3e9c02b42de0cada5631e9ccf471cc94feec8c29ade58f3f",
+      "size_bytes": 145250,
+      "original_filename": "PMC13848072.1.xml",
+      "saved_filename": "CAD_DOC_103.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_103.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43162863/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13848072.1/PMC13848072.1.xml",
+      "download_timestamp": "2026-12-20T02:08:26+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13848072&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.3389/fcvm.2026.1823468",
+      "pmid": "43162863",
+      "pmcid": "PMC13848072",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "43162863",
+        "doi": "10.3389/fcvm.2026.1823468",
+        "pmcid": "PMC13848072",
+        "title": "Effectiveness of eHealth-based smoking cessation intervention for coronary heart disease patients: a systematic review and meta-analysis of randomized controlled trials.",
+        "authors": [
+          "Junhui Li",
+          "Yingnan Zhao",
+          "Rulan Yin",
+          "Lifen Mao",
+          "Shulin Zhang",
+          "Liwen Xia",
+          "Xiaoxiao Chen",
+          "Minxia Lu",
+          "Xiaoqing Shi",
+          "Meifang Xu"
+        ],
+        "journal": "Frontiers in cardiovascular medicine",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "Despite rapid uptake of eHealth and mobile health, the effectiveness of digital smoking-cessation interventions for smokers with coronary heart disease (CHD) remains uncertain. To evaluate the effectiveness of eHealth-based cessation in CHD and examine modification by delivery modality and follow-up window. PubMed, Embase, CNKI, and CBM were systematically searched for eligible randomized controlled trials (RCTs). Pooled odds ratios (ORs) with 95% confidence intervals (CIs) were calculated. Subgroup, meta-regression, and sensitivity analyses were conducted, and the certainty of evidence was assessed using GRADE. Nine RCTs involving 1,033 participants were included. eHealth interventions were associated with higher smoking-abstinence rates than control conditions (OR 1.66, 95% CI 1.28-2.16). The pooled OR was 1.33 (95% CI 0.97-1.81) for mobile device health interventions (telephone/SMS) and 2.96 (95% CI 1.80-4.88) for telemedicine interventions (app/web). Among telemedicine interventions, the pooled OR was 2.65 (95% CI 0.74-9.46; I 2 = 73%) at <6 months and 2.50 (95% CI 1.00-6.23; I 2 = 0%) at ≥6 months, with no significant difference between the follow-up-duration subgroups (P = 0.94). Meta-regression did not identify publication year, sample size, personalization/interactivity, or intervention frequency as significant effect modifiers. The long-term estimate became nonsignificant under the worst-case missing-outcome assumption. The certainty of evidence was rated as low. eHealth interventions may improve smoking abstinence among patients with CHD. Although a more favorable pooled estimate was observed for app/web-based interventions, the comparative effectiveness of different digital modalities remains uncertain because of the limited number of studies and differences in intervention characteristics. No statistically significant difference was detected between the follow-up-duration subgroups. Given the low certainty of evidence, eHealth may be considered a promising adjunct to established smoking-cessation care, while its effectiveness as a stand-alone intervention requires further investigation. https://www.crd.york.ac.uk/PROSPERO/view/CRD42024522539, CRD42024522539.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_104",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:29+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Antiplatelet monotherapy maintenance strategies after percutaneous coronary intervention in patients with coronary artery disease at high bleeding risk: a network meta-analysis",
+      "sha256": "80cba0475294ca6eb70f1b646bb38b8a1d8e962f716c713a99657d9f27c7d5eb",
+      "size_bytes": 96674,
+      "original_filename": "PMC13751440.1.xml",
+      "saved_filename": "CAD_DOC_104.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_104.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43016639/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13751440.1/PMC13751440.1.xml",
+      "download_timestamp": "2026-12-20T02:08:29+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13751440&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.3389/fcvm.2026.1941814",
+      "pmid": "43016639",
+      "pmcid": "PMC13751440",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "43016639",
+        "doi": "10.3389/fcvm.2026.1941814",
+        "pmcid": "PMC13751440",
+        "title": "Antiplatelet monotherapy maintenance strategies after percutaneous coronary intervention in patients with coronary artery disease at high bleeding risk: a network meta-analysis.",
+        "authors": [
+          "Xiao Zhang",
+          "YuJie Wang",
+          "YuXin Guo",
+          "XiangJun Li"
+        ],
+        "journal": "Frontiers in cardiovascular medicine",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "The optimal antiplatelet monotherapy maintenance strategy after percutaneous coronary intervention (PCI) remains uncertain in patients with coronary artery disease at high bleeding risk, particularly among those not receiving oral anticoagulant therapy. We performed a network meta-analysis to compare the safety and efficacy of different antiplatelet monotherapy strategies after an ultrashort course of dual antiplatelet therapy (DAPT). We searched PubMed, Embase, Web of Science, Cochrane CENTRAL, and ClinicalTrials from database inception to July 1, 2026. Randomized controlled trials and subgroup analyses of randomized trials were eligible if they enrolled high bleeding risk patients undergoing PCI who were not receiving oral anticoagulant therapy and compared antiplatelet monotherapy strategies with DAPT or with another monotherapy strategy. The primary safety outcome was BARC major bleeding, and the primary efficacy outcome was major adverse cardiovascular events (MACE). Secondary outcomes included myocardial infarction, all-cause death, and stroke. Odds ratios (ORs) with 95% confidence intervals (CIs) were estimated using a frequentist random-effects network meta-analysis. All six included studies informed the drug-specific network meta-analysis. Compared with DAPT, the ORs for major bleeding were 0.26 (95% CI, 0.05-1.42) for aspirin, 0.28 (95% CI, 0.07-1.15) for clopidogrel, and 0.42 (95% CI, 0.17-1.08) for ticagrelor monotherapy. All three confidence intervals were wide and compatible with both lower and higher odds of major bleeding. No significant differences were observed for MACE, all-cause death, or stroke. The higher MI estimates for clopidogrel and aspirin require cautious interpretation given the sparse network and indirect evidence. In patients at high bleeding risk undergoing PCI who were not receiving oral anticoagulant therapy, the available evidence was insufficient to determine whether antiplatelet monotherapy after ultrashort DAPT reduces major bleeding compared with DAPT. Ticagrelor monotherapy showed numerically favorable estimates for MACE and major bleeding compared with DAPT, but neither comparison reached statistical significance. However, the sparse evidence network and low certainty of evidence warrant cautious interpretation. https://www.crd.york.ac.uk/prospero/display_record.php?ID=CRD420261448916, PROSPERO CRD420261448916.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_105",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:32+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Moderate Intensity Statins Plus Ezetimibe Combination Therapy Versus High Intensity Statins Monotherapy After Percutaneous Coronary Intervention: A Systematic Review and Meta-Analysis",
+      "sha256": "114b6b90b9d681535f35e6bc2135809647b88c8da6b3b3b4c35e09dbba15ba53",
+      "size_bytes": 183091,
+      "original_filename": "PMC13267995.1.xml",
+      "saved_filename": "CAD_DOC_105.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_105.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42296115/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13267995.1/PMC13267995.1.xml",
+      "download_timestamp": "2026-12-20T02:08:32+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13267995&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1002/clc.70369",
+      "pmid": "42296115",
+      "pmcid": "PMC13267995",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42296115",
+        "doi": "10.1002/clc.70369",
+        "pmcid": "PMC13267995",
+        "title": "Moderate Intensity Statins Plus Ezetimibe Combination Therapy Versus High Intensity Statins Monotherapy After Percutaneous Coronary Intervention: A Systematic Review and Meta-Analysis.",
+        "authors": [
+          "Emad Uddin Sajid",
+          "Muhammad Hasnain Azeem",
+          "Alishba Fatima",
+          "Syeda Masooma Jafri",
+          "Danish Hassan",
+          "Taha Ibrahim",
+          "Kashish Zehra Manjee",
+          "Syed Rayyan Ahmed",
+          "Tooba Ali",
+          "Rida Shakeel",
+          "Muhammad Usman",
+          "Raghabendra Kumar Mahato",
+          "Danish Bawa"
+        ],
+        "journal": "Clinical cardiology",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Jun"
+        },
+        "abstract": "High-intensity statins are standard therapy after percutaneous coronary intervention (PCI) for acute coronary syndrome (ACS), yet tolerability concerns and residual cardiovascular risk remain important challenges. Moderate-intensity statin therapy combined with ezetimibe has emerged as a potential alternative, although its comparative effectiveness after PCI remains uncertain. We performed a systematic review and meta-analysis according to PRISMA guidelines. PubMed, Cochrane Library, and ClinicalTrials.gov were searched through September 2025 for studies enrolling adults undergoing PCI and comparing moderate-intensity statin plus ezetimibe therapy with high-intensity statin therapy. The primary outcome was major adverse cardiovascular events (MACE), defined as all-cause mortality, myocardial infarction (MI), stroke, and revascularization. Secondary outcomes included individual cardiovascular endpoints and safety outcomes such as new-onset diabetes and rhabdomyolysis. Random-effects models were used to calculate pooled risk ratios (RRs). Nine studies involving 179 621 patients were included, the majority being observational studies. No significant difference was observed in MACE between treatment strategies (RR 0.96, 95% CI 0.81-1.12). Modest reductions were observed in cardiovascular mortality (RR 0.83, 95% CI 0.71-0.98) and MI (RR 0.74, 95% CI 0.58-0.95), although findings were non-robust with wide prediction intervals. Revascularization rates were similar between groups. Subgroup analyses suggested lower heterogeneity in intermediate follow-up and non-ACS populations. Moderate-intensity statin plus ezetimibe therapy may provide cardiovascular outcomes comparable to high-intensity statins after PCI. However, persistent heterogeneity limits certainty, and large randomized trials are needed to confirm long-term efficacy and safety.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_106",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:35+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Clinical outcomes in various coronary artery bypass grafting techniques: A systematic review and network meta-analysis",
+      "sha256": "2df57739a94710449e547585017d60a0055cb3b645e292ee4e4fee0dd7fc4a69",
+      "size_bytes": 317456,
+      "original_filename": "PMC13739143.1.xml",
+      "saved_filename": "CAD_DOC_106.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_106.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42986881/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13739143.1/PMC13739143.1.xml",
+      "download_timestamp": "2026-12-20T02:08:35+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13739143&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1371/journal.pone.0360757",
+      "pmid": "42986881",
+      "pmcid": "PMC13739143",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42986881",
+        "doi": "10.1371/journal.pone.0360757",
+        "pmcid": "PMC13739143",
+        "title": "Clinical outcomes in various coronary artery bypass grafting techniques: A systematic review and network meta-analysis.",
+        "authors": [
+          "Dudy Arman Hanafy",
+          "Theresia Feline Husen",
+          "Ananda Pipphali Vidya",
+          "Diski Saisa",
+          "Derren David Christian Homenta Rempengan",
+          "Defin Allevia Yumnanisha",
+          "Ruth Angelica",
+          "Muhammad Fahd Abdurrahman"
+        ],
+        "journal": "PloS one",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "There are different coronary artery bypass grafting (CABG) techniques, conventional (C-CABG), minimally invasive (MI-CABG), and robotic (R-CABG), each with its respective advantages and drawbacks. This study aimed to compare all three techniques and their nine sub-technique variations to provide a reference for the clinical selection of the most suitable surgical approach. A systematic search was applied to seven databases to find observational studies or randomized controlled trials (RCTs) that compared outcomes between CABG techniques in patients. Critical appraisal of observational studies (Newcastle-Ottawa Scale) and RCTs (Cochrane Risk of Bias 2.0) was performed. We used frequentist network meta-analysis to rank and analyze the pooled odds ratios and mean differences of each intervention. Primary outcomes were mortality and complete revascularization, while the rest were secondary outcomes. The protocol was registered with the ID CRD42023480325. A total of 132 studies with 779,773 patients were included. All three techniques were associated with comparable revascularization rates. However, in the comparison of the nine sub-techniques port access (PA)-CABG was associated with a significantly higher rate compared to C-ONCAB. R-CABG demonstrated the most favorable outcomes in terms of ICU stay, overall hospital stay, mortality, and ventilation time compared to MI-CABG and C-CABG. Additionally, R-CABG was associated with lower rates of wound infection, cerebrovascular accident, and renal failure. Both R-CABG and MI-CABG were associated with lower rates of non-sinus rhythm compared to C-CABG. While MI-CABG was associated with the highest reoperation rate. R-CABG suggested promising outcomes over MI-CABG and C-CABG. However, as this exploratory NMA was predominantly based on observational data, these findings should be regarded as a hypothesis-generating framework for future research. Clinicians should interpret results cautiously, prioritizing patient-specific factors and institutional experience until higher-level evidence emerges.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_107",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:38+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Sensitivity and specificity of speckle tracking echocardiography for coronary artery disease: a systematic review and meta-analysis",
+      "sha256": "78ec3a05302c3057f3d6665307875aef4a75c8071c4dab3ec653fa77254555ab",
+      "size_bytes": 192779,
+      "original_filename": "PMC13561902.1.xml",
+      "saved_filename": "CAD_DOC_107.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_107.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42729198/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13561902.1/PMC13561902.1.xml",
+      "download_timestamp": "2026-12-20T02:08:38+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13561902&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.3389/fcvm.2026.1895229",
+      "pmid": "42729198",
+      "pmcid": "PMC13561902",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42729198",
+        "doi": "10.3389/fcvm.2026.1895229",
+        "pmcid": "PMC13561902",
+        "title": "Sensitivity and specificity of speckle tracking echocardiography for coronary artery disease: a systematic review and meta-analysis.",
+        "authors": [
+          "Linping Xu",
+          "Haoqi Xu",
+          "Zhi Pan",
+          "Ruizhong Ye"
+        ],
+        "journal": "Frontiers in cardiovascular medicine",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "To determine the diagnostic performance of various myocardial strain parameters obtained by speckle-tracking echocardiography for detecting coronary artery disease. PubMed, Embase, Web of Science, and Cochrane Library were systematically searched from inception to 1 September 2025. Eligible studies included patients with suspected CAD, used CAG as the reference standard, and reported STE-derived strain parameters (e.g., GLS, GCS, GRS, GAS). Methodological quality was assessed via QUADAS-2, and meta-analyses were performed using a bivariate hierarchical random-effects model in STATA 18.0. A total of 40 non-randomized studies involving 5,296 participants were included. The overall pooled sensitivity and specificity of STE for CAD were 77.3% (95% CI: 73.4-80.8%) and 75.0% (95% CI: 71.5-78.1%), respectively, with substantial heterogeneity across studies. Subgroup analyses suggested that global longitudinal strain (GLS) had more optimal performance (sensitivity: 78.6%, 95% CI: 74.5-82.2%; specificity: 76.3%, 95% CI: 72.7-79.7%), while global area strain (GAS) showed the highest sensitivity (83.3%, 95% CI: 74.5-89.5%) but moderate specificity (72.2%, 95% CI: 58.9-82.5%). Exercise stress STE demonstrated higher sensitivity than dobutamine stress or no stress protocols, and recovery-phase measurements showed promising but imprecise results. Deek's funnel plot indicated no significant publication bias (P = 0.202). GRADE assessment rated the overall certainty of evidence as low due to high risk of bias, indirectness, and imprecision. STE exhibits moderate diagnostic accuracy for CAD, with GLS being the most robust parameter. Future research should focus on standardizing methodologies, validating strain thresholds, and integrating STE into multidisciplinary diagnostic pathways. https://www.crd.york.ac.uk/PROSPERO/view/CRD420251207466.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_108",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:41+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Systematic reviews",
+      "title": "Residual inflammatory risk and clinical outcomes after contemporary percutaneous coronary intervention: a systematic review and meta-analysis",
+      "sha256": "ed85e3188d63ca0b8b755f8210a22b4fff1427f69b54eb17919b86d5f7cc4010",
+      "size_bytes": 114621,
+      "original_filename": "PMC12976032.1.xml",
+      "saved_filename": "CAD_DOC_108.xml",
+      "saved_path": "data/corpus/raw/systematic_reviews/CAD_DOC_108.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41673443/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12976032.1/PMC12976032.1.xml",
+      "download_timestamp": "2026-12-20T02:08:41+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12976032&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1038/s41598-026-39691-1",
+      "pmid": "41673443",
+      "pmcid": "PMC12976032",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "41673443",
+        "doi": "10.1038/s41598-026-39691-1",
+        "pmcid": "PMC12976032",
+        "title": "Residual inflammatory risk and clinical outcomes after contemporary percutaneous coronary intervention: a systematic review and meta-analysis.",
+        "authors": [
+          "Francisco José Romeo",
+          "Michele Golino",
+          "Matteo Morello",
+          "Francesca Maria Di Muro",
+          "Francesco Moroni",
+          "Marco Giuseppe Del Buono",
+          "Giuseppe Biondi-Zoccai",
+          "Antonio Abbate"
+        ],
+        "journal": "Scientific reports",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Feb",
+          "Day": "12"
+        },
+        "abstract": "Elevated low-density lipoprotein cholesterol (LDL-C) and subclinical inflammation - measured with high-sensitivity C-reactive protein (hsCRP) - contribute to atherosclerosis progression. Despite medical therapy, high-risk patients may still have residual cholesterol risk, residual inflammatory risk (RIR), both, or neither. We aimed to study the impact of RIR in patients undergoing contemporary percutaneous coronary intervention (PCI). A comprehensive search of Pubmed, EMBASE, Cochrane and MEDLINE was performed up to December 2024. Only studies including patients with coronary artery disease undergoing PCI were considered. Inflammatory burden was evaluated with two hs-CRP measurements at baseline and follow-up (> 4 weeks apart). High RIR was defined as hsCRP ≥ 2 mg/L at 1-month follow-up. The risk ratio (RR) with a 95% confidence interval (CI) was computed using a random-effect model. We identified five studies enrolling 13,604 patients, including 5,833 with high RIR at 30 days post-PCI. At 12-month follow-up, persistent high RIR was associated with an increased risk of major adverse cardiovascular events (MACE) (random-effects RR = 1.64, 95% CI 1.33-2.03; I² = 80.2%). High RIR was also associated with increased all-cause mortality (random-effects RR = 3.25, 95% CI 2.49-4.25; I² = 67%), non-fatal myocardial infarction (random-effects RR = 1.46, 95% CI 1.00-2.12; I² = 73%), and non-fatal stroke (random-effects RR = 1.64, 95% CI 1.14-2.37; I² = 0%). Sensitivity analyses, including Baujat plots and leave-one-out analyses, identified a single study as a major contributor to heterogeneity; exclusion of this study substantially reduced heterogeneity without materially altering the direction or magnitude of the associations. In patients undergoing contemporary PCI, a high RIR was associated with a significantly higher risk of adverse cardiovascular outcomes. This data could help tailor lipid-lowering and anti-inflammatory therapies in this high-risk population.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_109",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:44+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Efficacy of dual antiplatelet therapy for three months versus 12 months after coronary artery bypass grafting: multicentre, double blinded, randomised controlled trial",
+      "sha256": "06f0c7fdc284afb32c2b2990bc9e4a4f30ecc1ad0e827b34e4a87a8299aad23b",
+      "size_bytes": 136954,
+      "original_filename": "PMC13162091.1.xml",
+      "saved_filename": "CAD_DOC_109.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_109.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42120081/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13162091.1/PMC13162091.1.xml",
+      "download_timestamp": "2026-12-20T02:08:44+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13162091&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1136/bmj-2025-088939",
+      "pmid": "42120081",
+      "pmcid": "PMC13162091",
+      "nct_id": "NCT05380063",
+      "pubmed": {
+        "pmid": "42120081",
+        "doi": "10.1136/bmj-2025-088939",
+        "pmcid": "PMC13162091",
+        "title": "Efficacy of dual antiplatelet therapy for three months versus 12 months after coronary artery bypass grafting: multicentre, double blinded, randomised controlled trial.",
+        "authors": [
+          "Xin Yuan",
+          "Jingkuo Li",
+          "Lubi Lei",
+          "Lihua Zhang",
+          "Kai Chen",
+          "Qing Chu",
+          "Wei Feng",
+          "Xianqiang Wang",
+          "Xin Wang",
+          "Fei Xu",
+          "Sheng Liu",
+          "Yan Yang",
+          "Xiaoqi Wang",
+          "Huishan Wang",
+          "Aiqiang Dong",
+          "Zhaoyun Cheng",
+          "Huiming Guo",
+          "Tingwen Zhou",
+          "Xin Chen",
+          "Jianjun Ge",
+          "Liang Zhang",
+          "Su Liu",
+          "Zhenya Shen",
+          "Jue Wang",
+          "Yang Wang",
+          "Wei Li",
+          "Shengshou Hu",
+          "TOP-CABG Collaborative Group"
+        ],
+        "journal": "BMJ (Clinical research ed.)",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "May",
+          "Day": "12"
+        },
+        "abstract": "To evaluate the efficacy of dual antiplatelet therapy (DAPT) for three months versus 12 months in saphenous vein graft occlusion while reducing bleeding risk. Multicentre, non-inferiority, double blind, randomised controlled trial. 13 cardiac surgery centres in China, with enrolment between February 2023 and July 2024. 2300 participants aged 18 to 80 years who underwent elective primary coronary artery bypass grafting with ≥1 saphenous vein graft. Participants were randomly assigned (1:1) to receive DAPT (ticagrelor 90 mg twice daily plus aspirin 100 mg once daily) for 12 months or the same dual antiplatelet regimen for the first three months, followed by placebo plus aspirin for nine months. The primary outcomes were saphenous vein graft occlusion at one year (non-inferiority) and Bleeding Academic Research Consortium (BARC) type 2, 3, or 5 bleeding (superiority). Secondary outcomes were major adverse cardiovascular events (MACCE), saphenous vein graft failure, venous or arterial graft stenosis, and venous or arterial graft occlusion. 2290 patients (mean age 61.5 (standard deviation (SD) 8.4) years, 20.6% (n=472) women) were included in the modified intention-to-treat set. The mean number of saphenous vein graft segments was 2.5 (SD 0.8). 2070 patients (90.4%) with a total of 5125 saphenous vein graft segments were assessed at one year. Saphenous vein graft occlusion occurred in 280 of 2596 (10.8%) in the three month DAPT group and 283 of 2529 (11.2%) in the 12 month DAPT group (absolute difference -0.31%, 95% confidence interval (CI) -3.13% to 2.52%; P=0.008 for non-inferiority). During a median follow-up of 368 (interquartile range 358-382) days, BARC type 2, 3, or 5 bleeding occurred in 95 patients (8.3%) in the three month DAPT group and 149 patients (13.2%) in the 12 month DAPT group (absolute difference -4.67%, 95% CI -7.18% to -2.16%; P<0.001). The number needed to treat to prevent one bleeding event was 21 (95% CI 13 to 46). MACCE occurred in 26 (2.3%) patients in the three month DAPT group and 27 (2.7%) in the 12 month DAPT group (absolute difference -0.11%, 95% CI -1.48% to 1.26%). The findings for other secondary outcomes were also similar between the two groups. A three month DAPT strategy was non-inferior to the 12 month DAPT strategy in saphenous vein graft occlusion and was superior in reducing bleeding risk. ClinicalTrials.gov NCT05380063.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_110",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:46+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Evaluation of safety and affection of variable duration of dual antiplatelet therapy using aspirin plus ticagrelor after successful percutaneous coronary intervention for diabetic patients with acute coronary syndrome",
+      "sha256": "a441b75dc603ebc5e7ba6864758305d76cf993440a8479bb0ae1ed27fd46646c",
+      "size_bytes": 103127,
+      "original_filename": "PMC13064407.1.xml",
+      "saved_filename": "CAD_DOC_110.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_110.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41896747/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13064407.1/PMC13064407.1.xml",
+      "download_timestamp": "2026-12-20T02:08:46+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13064407&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1186/s12872-026-05708-w",
+      "pmid": "41896747",
+      "pmcid": "PMC13064407",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "41896747",
+        "doi": "10.1186/s12872-026-05708-w",
+        "pmcid": "PMC13064407",
+        "title": "Evaluation of safety and affection of variable duration of dual antiplatelet therapy using aspirin plus ticagrelor after successful percutaneous coronary intervention for diabetic patients with acute coronary syndrome.",
+        "authors": [
+          "Nour Eldeen Mahmoud Shabaan Ibrahim",
+          "Mohamed Tarek Mounir Zaki",
+          "Khaled Ahmed Fouad Abdel Magid",
+          "Khaled Ahmed Fouad",
+          "Mina Magued Abdalla Iskandar"
+        ],
+        "journal": "BMC cardiovascular disorders",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Mar",
+          "Day": "27"
+        },
+        "abstract": "BACKGROUND: Atherosclerotic cardiovascular disease (ASCVD) represents the primary cause of morbidity and mortality among cases with diabetes. PURPOSE: To determine whether a strategy of ticagrelor monotherapy initiated after 3 months of dual antiplatelet treatment (DAPT) modifies the rate of major adverse cardiovascular effect (MACE) as the primary endpoint and bleeding events as the secondary endpoint, relative to a 12-month regimen of ticagrelor-based DAPT in diabetic cases with acute coronary syndrome (ACS) treated by Percutaneous coronary intervention (PCI). METHODS: This randomized, open-label study included 400 diabetic patients with acute coronary syndrome (STEMI or NSTEMI) treated with PCI. Patients were randomly assigned to receive ticagrelor monotherapy after 3 months of DAPT or to continue ticagrelor plus aspirin for 12 months. The primary endpoint was major adverse cardiovascular events (MACE), and the secondary endpoint was bleeding events. RESULTS: Hemoglobin level after three month was substantially higher in group 1, the mean ± SD was 12.97 ± 1.7 g/dl while group 2 was 12.6 ± 1.47 g/dl (p = 0.02). Platelet count did not differ markedly between groups. Similarly, the incidence of complications—mortality, chest pain, bleeding, ICH, ischemic stroke, recurrent MI, and repeated PCI—showed no significant variation between them. There was no significant difference in the incidence of MACE between the two groups during 12 months of follow-up. Ticagrelor monotherapy was associated with a lower incidence of overall bleeding events, mainly driven by reductions in mild bleeding, while rates of moderate or severe bleeding were comparable between groups. CONCLUSIONS: Switching to ticagrelor monotherapy after 3 months of DAPT results in a significant reduction in bleeding events among diabetic cases with ACS undergoing PCI, while maintaining a comparable safety profile regarding complications. TRIAL REGISTRATION: Pan African Clinical Trials Registry (PACTR202511832264697) Date of registration 24 November 2025.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_111",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:49+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "The efficacy of preoperative evolocumab-rosuvastatin combination therapy in patients with ST-elevation myocardial infarction",
+      "sha256": "5516604acf6db27025579028465079905c92d8df2865a80fb774839f70d24bdf",
+      "size_bytes": 109523,
+      "original_filename": "PMC12758709.1.xml",
+      "saved_filename": "CAD_DOC_111.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_111.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41481564/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12758709.1/PMC12758709.1.xml",
+      "download_timestamp": "2026-12-20T02:08:49+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12758709&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1371/journal.pone.0339501",
+      "pmid": "41481564",
+      "pmcid": "PMC12758709",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "41481564",
+        "doi": "10.1371/journal.pone.0339501",
+        "pmcid": "PMC12758709",
+        "title": "The efficacy of preoperative evolocumab-rosuvastatin combination therapy in patients with ST-elevation myocardial infarction.",
+        "authors": [
+          "Hongxu Li",
+          "Huawei Dong",
+          "Shilin Bao",
+          "Xuemei Wang",
+          "Zuolin Fu"
+        ],
+        "journal": "PloS one",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "The impact of single-dose preoperative evolocumab combined with rosuvastatin therapy prior to emergency percutaneous coronary intervention (PCI) in patients with acute ST-elevation myocardial infarction (STEMI) remains insufficiently characterized within current guideline-directed medical therapy. In this prospective randomized trial conducted at Liaocheng People's Hospital (2023-2024), 80 STEMI patients undergoing emergency PCI were randomized to: Treatment group: Single subcutaneous evolocumab 140 mg plus oral rosuvastatin 10 mg administered pre-PCI, followed by rosuvastatin 10 mg/day; Control group: Rosuvastatin 10 mg/day alone initiated post-PCI. Primary endpoint was major adverse cardiovascular events (MACEs) at 6 months. Secondary endpoints included angina incidence, low-density lipoprotein cholesterol (LDL-C) levels, interleukins, and ST-segment resolution rate (STR). The trial was registered at the Chinese Clinical Trial Registry (ChiCTR2500099498). Primary endpoint (MACEs): 5.0% (treatment group) vs. 12.5% (control group)(P = 0.228) at 6-month follow-up. Secondary endpoints: Angina incidence: 7.5% vs 27.5% (P = 0.037) at 6-month follow-up; LDL-C reduction: Significant in treatment group at day 1 (2.97 ± 0.63 vs 3.33 ± 0.78 mmol/L; P = 0.029), day 7 (1.66 ± 0.89 vs 2.25 ± 0.77 mmol/L, P = 0.003), and month 1 (P = 0.036); ST-segment resolution >70%: 60% vs 30% (P < 0.05); Inflammatory markers: Lower IL-6 (P = 0.02) and IL-17 (P = 0.01) in treatment group. While the evolocumab-rosuvastatin combination did not significantly reduce 6-month MACEs, it demonstrated clinically important benefits including reduced angina frequency, accelerated LDL-C lowering, improved myocardial reperfusion, and attenuated inflammatory response, with a favorable safety profile. These findings support further investigation of intensive lipid-lowering strategies in acute STEMI management.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_112",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:53+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Comparative Study Between the Effects of High Doses of Rosuvastatin and Atorvastatin on Ventricular Remodeling in Patients with ST-Segment Elevation Myocardial Infarction",
+      "sha256": "dc2c6260bee6692b577924ae8a2fa9743bd6d7fa360db558996f89c71430bcb7",
+      "size_bytes": 115882,
+      "original_filename": "PMC12602584.1.xml",
+      "saved_filename": "CAD_DOC_112.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_112.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/39264503/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12602584.1/PMC12602584.1.xml",
+      "download_timestamp": "2026-12-20T02:08:53+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12602584&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1007/s10557-024-07621-w",
+      "pmid": "39264503",
+      "pmcid": "PMC12602584",
+      "nct_id": "NCT05895123",
+      "pubmed": {
+        "pmid": "39264503",
+        "doi": "10.1007/s10557-024-07621-w",
+        "pmcid": "PMC12602584",
+        "title": "Comparative Study Between the Effects of High Doses of Rosuvastatin and Atorvastatin on Ventricular Remodeling in Patients with ST-Segment Elevation Myocardial Infarction.",
+        "authors": [
+          "Zeinab M Elhadad",
+          "Amira B Kassem",
+          "Ahmed Mahmoud El Amrawy",
+          "Ahmad Salahuddin",
+          "Noha A El-Bassiouny"
+        ],
+        "journal": "Cardiovascular drugs and therapy",
+        "publication_date": {
+          "Year": "2025",
+          "Month": "Oct"
+        },
+        "abstract": "Most studies reported that treating ST-Elevation Myocardial Infarction (STEMI) patients with high doses of rosuvastatin or atorvastatin could improve left ventricular remodeling and cardiac function. The current study compared the impact of high doses of rosuvastatin and atorvastatin on hypertrophy, fibrosis markers, serum inflammatory markers, and left ventricular function in STEMI patients after primary percutaneous coronary intervention (PCI). After primary PCI, eighty STEMI patients were randomized to receive either 20 mg of rosuvastatin (n = 40) or 40 mg of atorvastatin (n = 40) once daily for 3 months. Soluble Suppression of Tumorigenicity-2 (sST2), Matrix Metalloproteinase-9 (MMP9), C-Reactive Protein (CRP), lipid parameters, liver enzymes, and echocardiographic parameters were assessed for the two groups at baseline and after 3 months. After 3 months of treatment, a statistically significant reduction was observed in the rosuvastatin group regarding the levels of CRP (16 ± 6 vs. 20 ± 10 mg/L, P = 0.024) and MMP9 (104 ± 33 vs. 130 ± 42 ng/L, P = 0.003) compared with the atorvastatin group. The median percentage decrease in sST2 level in the rosuvastatin group was higher (6.1%) than in the atorvastatin group (2.3%) after 3 months of treatment. Also, in the rosuvastatin group, LVEF was significantly increased (48.5 ± 9 vs. 43.5 ± 11%, P = 0.029), while LVEDV and LVESV were significantly decreased compared to those of the atorvastatin group (101 [81/135] vs. 134 [100/150] ml, P = 0.041) (53 [37/75] vs. 73 [52/92] ml, P = 0.033), respectively. High-intensity rosuvastatin was superior to high-intensity atorvastatin in reducing the inflammatory response and myocardial fibrosis, thus improving ventricular remodeling and cardiac function better in STEMI patients. This randomized controlled trial was registered on October 11, 2022, on ClinicalTrials.gov under registration number: NCT05895123 \"retrospectively registered\".",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_113",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:56+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Optimal medical care and coronary flow capacity-guided myocardial revascularization vs usual care for chronic coronary artery disease: the CENTURY trial",
+      "sha256": "597d3f4294beb63345ab235ef8be9a94128b2b14416fb636e6bb62d64eeba406",
+      "size_bytes": 139287,
+      "original_filename": "PMC12401582.1.xml",
+      "saved_filename": "CAD_DOC_113.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_113.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/40439159/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12401582.1/PMC12401582.1.xml",
+      "download_timestamp": "2026-12-20T02:08:56+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12401582&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1093/eurheartj/ehaf356",
+      "pmid": "40439159",
+      "pmcid": "PMC12401582",
+      "nct_id": "NCT00756379",
+      "pubmed": {
+        "pmid": "40439159",
+        "doi": "10.1093/eurheartj/ehaf356",
+        "pmcid": "PMC12401582",
+        "title": "Optimal medical care and coronary flow capacity-guided myocardial revascularization vs usual care for chronic coronary artery disease: the CENTURY trial.",
+        "authors": [
+          "K Lance Gould",
+          "Nils P Johnson",
+          "Amanda E Roby",
+          "Richard Kirkeeide",
+          "Mary Haynie",
+          "Tung Nguyen",
+          "Linh Bui",
+          "Monica B Patel",
+          "Danai Kitkungvan",
+          "Patricia Mendoza",
+          "Dejian Lai",
+          "Ruosha Li",
+          "Stefano Sdringola",
+          "David McPherson",
+          "Jagat Narula"
+        ],
+        "journal": "European heart journal",
+        "publication_date": {
+          "Year": "2025",
+          "Month": "Sep",
+          "Day": "02"
+        },
+        "abstract": "The randomized CENTURY trial tested the hypothesis that a comprehensive strategy integrating intense lifestyle modification and aggressive medical management to goals with revascularization reserved for severely reduced coronary flow capacity (CFC) by positron emission tomography (PET) would reduce risk factors, subsequent revascularization, death and myocardial infarction (MI) compared with standard of care in chronic stable coronary artery disease (CAD). Participants were randomly assigned to standard or comprehensive care groups. Rest-stress PET quantified CFC for physiological CAD severity at baseline, 2, 5, and up to 11 years. The comprehensive care group reviewed PET results with frequent clinic visits and open 24/7 phone/email support. Standard care lacked supportive contact with blinded PET results that were unblinded only for severely reduced CFC with high mortality risk for potential revascularization. Between 2009-2017, 515 patients were assigned to comprehensive care and 513 to standard care and followed for 5 or more years. Comprehensive vs standard care decreased risk factors and summed 5-year risk score (Δ-1.1 vs + 0.33; 95% confidence interval -1.84 to -0.97; P < .0001), decreased cumulative 11-year all-cause death (4.7% vs 8.2%; P = .023), death or MI (7.0% vs 11.1%; P = .024) late revascularization (9.5% vs 14.8%; P = .021) and major adverse cardiac events (20.5% vs 29.9%; P = .0006). Only 56 of 1028 (5.4%) CENTURY patients with chronic CAD had revascularization within 90 days predominantly guided by CFC severity. The randomized CENTURY trial demonstrates that comprehensive integrated lifestyle modification and medical management towards goals with revascularization reserved for severely reduced CFC, significantly reduced risk factor scores, death, death or MI, and revascularization. NCT00756379.",
+        "retracted": false
+      },
+      "correction": {
+        "pmid": "40581490",
+        "doi": "10.1093/eurheartj/ehaf446",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40581490/",
+        "action": "Reconcile correction with article before extraction or clinical use. Not counted as a separate publication."
+      },
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_114",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:59+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "In-hospital versus after-discharge complete revascularization in patients with ST segment elevation myocardial infarction and multivessel disease. REVIVA-ST trial",
+      "sha256": "290923b93d8903512ceb9ce49df8cd75b7678ce0b8ab0464fd5f6c0fff6c5113",
+      "size_bytes": 171651,
+      "original_filename": "PMC11093342.1.xml",
+      "saved_filename": "CAD_DOC_114.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_114.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/38743727/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11093342.1/PMC11093342.1.xml",
+      "download_timestamp": "2026-12-20T02:08:59+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:11093342&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1371/journal.pone.0303284",
+      "pmid": "38743727",
+      "pmcid": "PMC11093342",
+      "nct_id": "NCT04743154",
+      "pubmed": {
+        "pmid": "38743727",
+        "doi": "10.1371/journal.pone.0303284",
+        "pmcid": "PMC11093342",
+        "title": "In-hospital versus after-discharge complete revascularization in patients with ST segment elevation myocardial infarction and multivessel disease. REVIVA-ST trial.",
+        "authors": [
+          "Eva Rumiz",
+          "Ernesto Valero",
+          "Carmen Fernandez",
+          "Juan Vicente Vilar",
+          "Mauricio Pellicer",
+          "Andres Cubillos",
+          "Alberto Berenguer",
+          "Lorenzo Facila",
+          "Joan Vaño",
+          "Julio Nuñez"
+        ],
+        "journal": "PloS one",
+        "publication_date": {
+          "Year": "2024"
+        },
+        "abstract": "Complete revascularization (CR) in patients with ST-segment elevation myocardial infarction (STEMI) and multivessel disease (MVD), is associated with a reduction in major adverse cardiovascular events (MACE). However, there is uncertainty about whether nonculprit-lesion revascularization should be performed, during index hospitalization or delayed, especially regarding health care resources utilization. In this study, we aimed to evaluate the impact of in-hospital nonculprit-lesion revascularization vs. delayed (after discharge) revascularization on the length of index hospitalization. In this single-center study, we randomly assigned patients with STEMI and MVD who underwent successful culprit-lesion PCI to a strategy of either CR during in-hospital admission or a delayed CR after discharge. The first primary endpoint was the length of hospital stay. The second endpoint was the composite of cardiovascular death, myocardial infarction or ischemia-driven revascularization at 12 months (MACE). From January 2018 to December 2022, we enrolled 258 patients (131 allocated to CR during in-hospital admission and 127 to an after-discharge CR). We found a significant reduction in the length of hospital stay in those assigned to after-discharge CR strategy [4 days (3-5) versus 7 days (5-9); p = 0.001]. At 12-month of follow-up, no differences were found in the occurrence of MACE, 7 (5.34%) patients in in-hospital CR and 4 (3.15%) in after-discharge CR strategy; (hazard ratio, 0.59; 95% confidence interval, 0.17 to 2.02; p = 0.397). In STEMI patients with MVD, an after-discharge CR strategy reduces the length of index hospitalization without an increased risk of MACE after 12 months of follow-up. ClinicalTrials.gov number: NCT04743154.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_115",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:02+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Allopurinol versus Trimetazidine for the Treatment of Angina: A Randomized Clinical Trial",
+      "sha256": "77cfdf28efd93f5ee751ffb485786dd3e1112b81ac3e05eb721eed8f9eac2928",
+      "size_bytes": 104924,
+      "original_filename": "PMC11463339.1.xml",
+      "saved_filename": "CAD_DOC_115.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_115.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/39194039/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11463339.1/PMC11463339.1.xml",
+      "download_timestamp": "2026-12-20T02:09:02+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:11463339&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.36660/abc.20230659",
+      "pmid": "39194039",
+      "pmcid": "PMC11463339",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "39194039",
+        "doi": "10.36660/abc.20230659",
+        "pmcid": "PMC11463339",
+        "title": "Allopurinol versus Trimetazidine for the Treatment of Angina: A Randomized Clinical Trial.",
+        "authors": [
+          "Tainá Viana",
+          "Rodrigo Morel Vieira de Melo",
+          "Diogo Freitas Cardoso Azevedo",
+          "Clara Salles Figueiredo",
+          "Gustavo Santana",
+          "Luanna Mota Damasceno",
+          "Luisa Latado",
+          "Ludmila Tambuque",
+          "Raissa Barreto",
+          "Luiz Carlos Santana Passos"
+        ],
+        "journal": "Arquivos brasileiros de cardiologia",
+        "publication_date": {
+          "Year": "2024",
+          "Month": "Jul"
+        },
+        "abstract": "Recently, it was demonstrated that allopurinol, a xanthine oxidase inhibitor, has cardiovascular and anti-ischaemic properties and may be a metabolic antianginal agent option.Objective: The objective of this study was to evaluate the antianginal effect of allopurinol as a third drug for patients with stable coronary artery disease (CAD). This was a randomized clinical trial between 2018 and 2020 including patients with CAD who maintained angina despite initial optimization with beta-blockers and calcium channel blockers. The individuals were randomized 1:1 to 300 mg of allopurinol twice daily or 35 mg of trimetazidine twice daily. The main outcome was the difference in the angina frequency domain of the Seattle Angina Questionnaire (SAQ-AF). A probability (p) value < 0.05 was considered statistically significant. A hundred and eight patients were included in the randomization phase, with 54 (50%) in the allopurinol group and 54 (50%) in the trimetazidine group. Six (5.6%) individuals, 3 from each group, were lost to follow-up for the primary outcome. In the allopurinol and trimetazidine groups, the median SAQ-AF scores were 50 (30.0 to 70.0) and 50 (21.3 to 78.3), respectively. In both groups, the SAQ-AF score improved, but the median of the difference compared to baseline was lower in the allopurinol group (10 [0 to 30] versus 20 [10 to 40]; p < 0.001), as was the mean of the difference in the total SAQ score (12.8 ± 17.8 versus 21.2 ± 15.9; p = 0.014). Both allopurinol and trimetazidine improved the control of angina symptoms; however, trimetazidine presented a greater gain compared to baseline. Brazilian Registry of Clinical Trials - Registration Number RBR-5kh98y.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_116",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:04+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Antianginal effects of empagliflozin in patients with type 2 diabetes and refractory angina; a randomized, double-blind placebo-controlled trial (EMPT-ANGINA Trial)",
+      "sha256": "95ecb33d4806651b704ff7b8868d0016bf2810d6f7b40a3b82d2c3d2a88668ff",
+      "size_bytes": 133925,
+      "original_filename": "PMC10766003.1.xml",
+      "saved_filename": "CAD_DOC_116.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_116.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/37721420/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10766003.1/PMC10766003.1.xml",
+      "download_timestamp": "2026-12-20T02:09:04+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:10766003&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1002/clc.24158",
+      "pmid": "37721420",
+      "pmcid": "PMC10766003",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "37721420",
+        "doi": "10.1002/clc.24158",
+        "pmcid": "PMC10766003",
+        "title": "Antianginal effects of empagliflozin in patients with type 2 diabetes and refractory angina; a randomized, double-blind placebo-controlled trial (EMPT-ANGINA Trial).",
+        "authors": [
+          "Mohammad Hadi Mansouri",
+          "Pejman Mansouri",
+          "Masoumeh Sadeghi",
+          "Seyedeh Melika Hashemi",
+          "Alireza Khosravi",
+          "Mohaddeseh Behjati",
+          "Javad Shahabi",
+          "Asieh Mansouri",
+          "Reihaneh Zavar",
+          "Afshin Amirpour",
+          "Hamid Sanei",
+          "Nizal Sarrafzadegan"
+        ],
+        "journal": "Clinical cardiology",
+        "publication_date": {
+          "Year": "2024",
+          "Month": "Jan"
+        },
+        "abstract": "Sodium-glucose cotransporter 2 (SGLT2) inhibitors are emerging antidiabetic agents with various potential cardiovascular benefits. The EMPT-ANGINA trial examined the effect of empagliflozin on the angina burden in those with concurrent type 2 diabetes mellitus (T2DM) and refractory angina (RA). In this 8-week, double-blind, randomized, placebo-controlled trial, 75 patients with T2DM and RA were randomly assigned to one of two groups: empagliflozin (n = 37) and placebo (n = 38). The primary outcome was an improvement in angina, which was assessed by the Seattle Angina Questionnaire (SAQ). The secondary outcomes of this study included alterations in the SAQ domains and exercise test components. The mean age of individuals in the empagliflozin and placebo groups was 67.46 ± 9.4 and 65.47 ± 7.0 years, respectively (p = .304). Patients who received empagliflozin showed a significant improvement in both the primary endpoint, which was the SAQ Summary Score (192.73 ± 20.70 vs. 224 ± 25.36, p < .001) and the secondary endpoints. Exercise test components, including treadmill exercise duration, time till angina, 1 mm ST-segment depression onset, and heart rate (HR) recovery, were all significantly improved in the empagliflozin group. This positive impact was reached with no clinically significant changes in resting and exertion HR or blood pressure. There were no significant side effects in the empagliflozin group (p = .125). Empagliflozin can be safely added as a metabolic modulator agent to existing antianginal medications in individuals with concurrent T2DM and RA to reduce angina symptoms and enhance exercise capacity with minimal side effects.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_117",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:07+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Personalized Smartphone Messaging for Secondary Prevention After Percutaneous Coronary Intervention: Randomized Controlled Trial",
+      "sha256": "5aef2fe38325d69ce90c8deda006a270830d30638a1398e373216ba67168394c",
+      "size_bytes": 158323,
+      "original_filename": "PMC13105232.1.xml",
+      "saved_filename": "CAD_DOC_117.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_117.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42024557/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13105232.1/PMC13105232.1.xml",
+      "download_timestamp": "2026-12-20T02:09:07+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13105232&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.2196/81524",
+      "pmid": "42024557",
+      "pmcid": "PMC13105232",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42024557",
+        "doi": "10.2196/81524",
+        "pmcid": "PMC13105232",
+        "title": "Personalized Smartphone Messaging for Secondary Prevention After Percutaneous Coronary Intervention: Randomized Controlled Trial.",
+        "authors": [
+          "Sunki Lee",
+          "Ji Bak Kim",
+          "Seung Eon Shin",
+          "Jeonghoon Ahn",
+          "Hyun-Ghang Jeong",
+          "Kyung Ho Jung",
+          "Younghoon Song",
+          "Eung Ju Kim"
+        ],
+        "journal": "Journal of medical Internet research",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Apr",
+          "Day": "23"
+        },
+        "abstract": "Cardiac rehabilitation improves outcomes after percutaneous coronary intervention (PCI), but participation remains suboptimal due to barriers such as distance, cost, and lack of referral. Mobile health interventions may enhance accessibility and engagement. This study evaluated the effectiveness and user acceptability of a smartphone messaging app (AnSim) in improving cardiovascular risk factors among patients who recently underwent PCI. A 2-arm randomized controlled trial was conducted at 2 Korean hospitals; 120 patients who had undergone PCI within the prior month were randomized (1:1) to receive AnSim plus usual care (intervention) or usual care alone (control). The intervention comprised personalized messages tailored by behavioral stage and risk profile, delivered 6 times/week for 6 months. Outcomes were assessed at baseline, 6 months, and 9 months. The primary outcome was change in blood pressure (BP) at 6 and 9 months. Secondary outcomes were lipid profiles, hemoglobin A1c, BMI, smoking status, physical activity, and achievement of guideline-recommended risk-factor targets. User acceptability was assessed by questionnaire. Overall, 115 (95.8%; intervention: n=58, control: n=57) participants completed follow-up at 6 months and 110 (91.7%; intervention: n=54, control: n=56) at 9 months. At 6 months, systolic BP was 124.9 (SD 16.7) mmHg in the intervention group and 124.8 (SD 13.1) mmHg in the control group (between-group difference 0.1 mmHg, 95% CI -5.4 to 5.6), and diastolic BP was 80.2 (SD 11.4) mmHg vs 78.4 (SD 10.6) mmHg (difference 1.8 mmHg, 95% CI -2.3 to 5.9). At 9 months, systolic BP was 126 (SD 14.2) mmHg vs 128 (SD 15.4) mmHg (difference -2 mmHg, 95% CI -7.6 to 3.6), and diastolic BP was 80.8 (SD 13.2) mmHg vs 81.3 (SD 12.0) mmHg (difference -0.5 mmHg, 95% CI -5.3 to 4.3). No significant between-group differences were observed in secondary outcomes. In post hoc analyses, participants with above-median message reading were more likely to achieve ≥4 of 5 guideline-recommended risk-factor targets at 9 months (69% vs 19.2%; relative risk 3.59, 95% CI 1.57-8.18; P<.001) and logged more diary entries (mean difference 203.4 entries, 95% CI 79.3-327.5; P=.001). BP responders at 9 months read messages on more days than nonresponders (110.3 vs 83.3 d; mean difference 27 d, 95% CI 4.6-49.3; P=.02). Among survey respondents (54/60, 90%), 87% (47/54) found the messages helpful and 81.4% (44/54) wished to continue. Two events occurred in the control group (P=.50). This trial found no between-group improvement in BP with low-intensity personalized messaging compared to an attention-matched diary app, but exploratory analyses suggest engagement may be a key determinant of potential benefit. Unlike comprehensive app-based cardiac rehabilitation programs, AnSim provides scalable behavioral reinforcement that can be integrated into post-PCI follow-up with minimal burden. These findings support future pragmatic trials optimizing engagement strategies and evaluating longer-term clinical and implementation outcomes.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_118",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:10+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Effect of home-based cardiac rehabilitation on quality of life, health behaviours and cardiac anxiety in patients with coronary artery disease: findings from a single-blinded randomised controlled trial",
+      "sha256": "ce39922e39ad9d7628b802ac5dce2a92c80ad25576e1fd240784535e5fadb6bd",
+      "size_bytes": 104974,
+      "original_filename": "PMC13330954.1.xml",
+      "saved_filename": "CAD_DOC_118.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_118.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42379722/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13330954.1/PMC13330954.1.xml",
+      "download_timestamp": "2026-12-20T02:09:10+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13330954&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1136/bmjopen-2025-114349",
+      "pmid": "42379722",
+      "pmcid": "PMC13330954",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42379722",
+        "doi": "10.1136/bmjopen-2025-114349",
+        "pmcid": "PMC13330954",
+        "title": "Effect of home-based cardiac rehabilitation on quality of life, health behaviours and cardiac anxiety in patients with coronary artery disease: findings from a single-blinded randomised controlled trial.",
+        "authors": [
+          "Adnan Yaqoob",
+          "Laila Ladak",
+          "Aamir Hameed Khan",
+          "Aysha Almas",
+          "Asif Hanif",
+          "Furqan Yaqub Pannu",
+          "Faizan Khemani",
+          "Wajeeha Sahar",
+          "Rubina Barolia"
+        ],
+        "journal": "BMJ open",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Jun",
+          "Day": "30"
+        },
+        "abstract": "To evaluate the effectiveness of a contextually developed home-based cardiac rehabilitation (HBCR) programme on heart-related quality of life (QoL), cardiac health behaviours (CHB) and cardiac anxiety (CA) among patients with coronary artery disease (CAD) in Lahore, Pakistan. Single-blinded randomised controlled trial (RCT). Cardiology department of a public tertiary-care hospital in Lahore, Pakistan. 120 patients aged 18-65 years diagnosed with coronary artery disease who had undergone percutaneous coronary intervention or medical management were recruited and randomly allocated to intervention (n=60) and control (n=60) groups. Participants in the intervention group received a nurse-led HBCR programme consisting of discharge education, structured physical activity and exercise guidance, dietary counselling, medication adherence support, and regular telephonic and physical follow-ups over 24 weeks. The control group received routine care and standard discharge advice. Primary outcomes were heart-related quality of life (MacNew HRQoL), cardiac health behaviours (Cardiac Health Behaviour Scale-21) and cardiac anxiety (Cardiac Anxiety Questionnaire-18), assessed at baseline, 3 months and 6 months postdischarge. At 6-month follow-up, the intervention group demonstrated significantly higher global QoL scores compared with the control group (mean difference 30.71, 95% CI 22.90 to 38.50). CHB scores were also significantly higher in the intervention group (mean difference 19.60, 95% CI 16.20 to 23.00). CA scores were significantly lower among participants receiving HBCR (mean difference -18.72, 95% CI -21.00 to -16.40). These improvements were evident after 3 months and sustained at 6 months. The nurse-led HBCR programme significantly improved QoL and CHB and reduced CA among patients with CAD. HBCR may provide an effective and scalable secondary prevention strategy in settings where centre-based cardiac rehabilitation services are limited. Australian New Zealand Clinical Trial Registry, ACTRN12623000049673p.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_119",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:12+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Diabetes Mellitus Duration and Major Adverse Cardiovascular Events Following Percutaneous Coronary Intervention: A Prospective Cohort Study",
+      "sha256": "f0ccee4c7700198711b6ebe868f875ff01b894a8e6d4ffa38a0504b5b76c23ed",
+      "size_bytes": 158267,
+      "original_filename": "PMC13531459.1.xml",
+      "saved_filename": "CAD_DOC_119.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_119.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42682946/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13531459.1/PMC13531459.1.xml",
+      "download_timestamp": "2026-12-20T02:09:12+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13531459&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1155/ijvm/8260099",
+      "pmid": "42682946",
+      "pmcid": "PMC13531459",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42682946",
+        "doi": "10.1155/ijvm/8260099",
+        "pmcid": "PMC13531459",
+        "title": "Diabetes Mellitus Duration and Major Adverse Cardiovascular Events Following Percutaneous Coronary Intervention: A Prospective Cohort Study.",
+        "authors": [
+          "Ayesha Tariq",
+          "Zohra Bhatti",
+          "Amer H Khan",
+          "Madeeha Laghari",
+          "Bandeh Ali Talpur",
+          "Muhammad Aamir",
+          "Khalid Hussain"
+        ],
+        "journal": "International journal of vascular medicine",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "This study is aimed at evaluating the impact of Type 2 diabetes mellitus (T2DM) duration on major adverse cardiovascular events (MACEs) after percutaneous coronary intervention (PCI). A single-center prospective cohort study was conducted in which 465 T2DM patients undergoing PCI and completing the 1-year follow-up were enrolled. Patients were divided into three groups based on duration of DM: < 5 years, 5-10 years, and > 10 years. The primary endpoint was MACE, a composite of nonfatal myocardial infarction (MI), stroke, coronary artery bypass grafting (CABG), repeat PCI, and mortality. The incidence of MACE increased progressively with longer diabetes duration: 3.7% (< 5 years), 8.1% (5-10 years), and 13.9% (> 10 years), with particularly higher rates of stroke (0.6%-3.0%) and repeat PCI (1.8%-6.0%) among T2DM patients after PCI. The Kaplan-Meier analysis demonstrated a clear stepwise rise in cumulative MACE incidence over 12 months, with the highest event rates observed in patients with diabetes for more than 10 years (log-rank p < 0.004). Consistently, Cox proportional hazards models showed significantly elevated risk compared with the < 5-year group, with adjusted hazard ratios of 3.16 (95% CI: 1.06-9.47, p = 0.039) for 5-10 years and 4.37 (95% CI: 1.59-12.01, p = 0.004) for > 10 years. Patients with longer duration (> 10 years) of T2DM had the highest incidence and hazard of adverse cardiovascular events compared to shorter duration (< 5 years and 5-10 years). These results suggest that targeted preventive strategies and closer post-PCI monitoring are essential for patients with prolonged diabetes duration.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_120",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:15+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Association of healthy lifestyle with coronary artery disease risk varies by weight status: a prospective cohort study",
+      "sha256": "712df4785ae85dd9170d786fb3e154cfb9f44f2366c6bd40bc3981bd2f07573b",
+      "size_bytes": 108810,
+      "original_filename": "PMC13381236.1.xml",
+      "saved_filename": "CAD_DOC_120.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_120.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42518998/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13381236.1/PMC13381236.1.xml",
+      "download_timestamp": "2026-12-20T02:09:15+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13381236&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.3389/fnut.2026.1854100",
+      "pmid": "42518998",
+      "pmcid": "PMC13381236",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42518998",
+        "doi": "10.3389/fnut.2026.1854100",
+        "pmcid": "PMC13381236",
+        "title": "Association of healthy lifestyle with coronary artery disease risk varies by weight status: a prospective cohort study.",
+        "authors": [
+          "Fengxu Zhang",
+          "Zhengfang Wang",
+          "Han Zhang"
+        ],
+        "journal": "Frontiers in nutrition",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "A healthy lifestyle reduces the risk of coronary artery disease (CAD). However, whether this observed association varies by weight status remains unclear. This study aimed to evaluate the relationship between a healthy lifestyle and the risk of CAD across different weight statuses. This prospective cohort study included 8,787 Chinese adults recruited from a health examination center. We developed a healthy lifestyle score (0-4 points) based on smoking, drinking, physical activity, and diet. Participants were classified as normal weight (18.5 ≤ BMI < 24.0) or obesity (BMI ≥ 28 kg/m2). The primary outcome was the incidence of CAD. Cox proportional hazards regression models were used to estimate hazard ratios (HR) and 95% confidence intervals (CI), stratified by weight status, and interaction effects were assessed. Over a median follow-up period of 7 years, 476 CAD events occurred. Each 1-point increase in lifestyle score was associated with a 24% reduction in CAD risk (HR = 0.76, 95% CI: 0.68-0.86). Stratified analysis revealed a significant inverse association in normal-weight individuals (HR = 0.75, 95% CI: 0.65-0.86), while the association in the obesity group did not achieve statistical significance (HR = 0.85, 95% CI: 0.67-1.07). The interaction between lifestyle score and weight status was not statistically significant (p for interaction = 0.464). Joint effect analysis indicated that obese individuals with an unhealthy lifestyle exhibited the highest CAD risk (HR = 1.58, 95% CI: 1.13-2.21). A healthy lifestyle is significantly associated with a reduced risk of CAD among normal-weight individuals. In contrast, this association is not statistically significant in obese individuals, suggesting potential heterogeneity in the relationship between healthy lifestyle scores and CAD risk based on weight status. Given the observational design and limited power in some subgroup analyses, the results should be interpreted as hypothesis-generating and require confirmation in larger prospective studies.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_121",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:18+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Association of hyperuricaemia with long-term outcomes after percutaneous coronary intervention across glycaemic states: a retrospective cohort study at a tertiary hospital in Tianjin, China",
+      "sha256": "a063dc4b557ba60a8931984dbb89607090035e4d10584cb09f2a853af49a26a8",
+      "size_bytes": 111335,
+      "original_filename": "PMC13875230.1.xml",
+      "saved_filename": "CAD_DOC_121.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_121.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43172746/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13875230.1/PMC13875230.1.xml",
+      "download_timestamp": "2026-12-20T02:09:18+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13875230&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1136/bmjopen-2026-118061",
+      "pmid": "43172746",
+      "pmcid": "PMC13875230",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "43172746",
+        "doi": "10.1136/bmjopen-2026-118061",
+        "pmcid": "PMC13875230",
+        "title": "Association of hyperuricaemia with long-term outcomes after percutaneous coronary intervention across glycaemic states: a retrospective cohort study at a tertiary hospital in Tianjin, China.",
+        "authors": [
+          "Tong Wang",
+          "Jikun Wu",
+          "Xin Zhang",
+          "Tingting Li",
+          "Le Wang",
+          "Jingxia Zhang",
+          "Hongliang Cong"
+        ],
+        "journal": "BMJ open",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Dec",
+          "Day": "11"
+        },
+        "abstract": "This study aimed to investigate the association between hyperuricaemia and continuous serum uric acid (SUA) levels and long-term outcomes in patients following percutaneous coronary intervention (PCI) and to determine whether these associations vary according to glucose metabolism status. Retrospective cohort study. A tertiary hospital in Tianjin, China, patients who underwent successful PCI between January 2019 and December 2019 were enrolled. A total of 4811 patients, including 1948 with normal glucose metabolism (NGM), 1424 with pre-diabetes mellitus (pre-DM) and 1439 with DM. The primary outcome was all-cause death, while the secondary outcomes were cardiac death and major adverse cardiac and cerebrovascular events (MACCE). During a median follow-up of 4.8 years, 279 all-cause deaths occurred. In NGM patients, Kaplan-Meier curves showed higher risks of all-cause death, cardiac death and MACCE with hyperuricaemia. Multivariate Cox regression analyses revealed that hyperuricaemia was associated with all-cause death (HR= 1.937, 95% CI 1.185 to 3.164), cardiac death (HR=3.381, 95% CI 1.770 to 6.457) and MACCEs (HR=1.287, 95% CI 1.004 to 1.651) in the NGM group, but no statistically significant association was found in the pre-DM or DM group. In the NGM group, for every 1-SD increase in SUA, the risk of all-cause death and cardiac death both increased. Restrictive cubic spline analysis did not reveal any statistically significant non-linear associations. Interaction tests showed that only for cardiac death was there association heterogeneity across different glucose metabolism statuses. Sensitivity analyses using the full case set yielded similar results. Incremental predictive analysis showed that after including hyperuricaemia, the net reclassification improvement and integrated discrimination improvement improved significantly, but the C-statistic did not change significantly. Hyperuricaemia and higher continuous SUA levels are significantly associated with long-term adverse outcomes among patients with NGM undergoing PCI.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_122",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:23+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Prognostic value of the C-reactive protein-triglyceride-glucose index (CTI) for major adverse cardiovascular events in patients with coronary artery disease: a retrospective cohort study",
+      "sha256": "804dbfd44091e56f0265bced081643c8f9f5b38ba93f73c421c09c3279a06623",
+      "size_bytes": 137678,
+      "original_filename": "PMC13711598.1.xml",
+      "saved_filename": "CAD_DOC_122.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_122.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42933839/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13711598.1/PMC13711598.1.xml",
+      "download_timestamp": "2026-12-20T02:09:23+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13711598&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.1136/bmjopen-2026-119720",
+      "pmid": "42933839",
+      "pmcid": "PMC13711598",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42933839",
+        "doi": "10.1136/bmjopen-2026-119720",
+        "pmcid": "PMC13711598",
+        "title": "Prognostic value of the C-reactive protein-triglyceride-glucose index (CTI) for major adverse cardiovascular events in patients with coronary artery disease: a retrospective cohort study.",
+        "authors": [
+          "Lirong Zhou",
+          "Qin Yang",
+          "Baozhen Zhu",
+          "Xuehu Zhang",
+          "Yuru Ma",
+          "Peng Wu",
+          "Ru Yan",
+          "Lin Yang",
+          "Shaorui Ye",
+          "Guangzhi Cong",
+          "Ying Zhang",
+          "Shaobin Jia"
+        ],
+        "journal": "BMJ open",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Oct",
+          "Day": "26"
+        },
+        "abstract": " Coronary artery disease (CAD) is a leading cause of cardiovascular death, highlighting the need for improved risk stratification. The C-reactive protein-triglyceride-glucose index (CTI) is a novel integrated biomarker that captures the synergistic effects of metabolic and inflammatory pathways by combining C-reactive protein (CRP), triglycerides (TG) and glucose. However, its prognostic value for long-term major adverse cardiovascular events (MACE) in patients with CAD remains unclear. This single-centre retrospective cohort study included 1533 newly diagnosed CAD patients stratified by admission CTI tertiles (T1: <8.744, n=511; T2: 8.744–9.367, n=512; T3: ≥9.367, n=510). The primary endpoint, MACE (397 events), was confirmed via medical records and follow-up. Group comparisons were performed using ANOVA/Kruskal-Wallis or χ2 tests, as appropriate. Multivariable Cox proportional hazards regression was used to assess the independent association between CTI and MACE, with sequential adjustment for confounders. Kaplan-Meier curves and receiver operating characteristic (ROC) curves were applied. Analyses were conducted using SPSS 26.0, with a two-sided p<0.05 considered significant. In the fully adjusted Cox model, elevated CTI remained significantly associated with an increased risk of MACE (per 1-unit increase: HR 1.851, 95% CI 1.632 to 2.098; p<0.001). Compared with the lowest tertile (T1), the highest CTI tertile (T3, ≥9.367) was associated with a significantly higher MACE risk (HR 1.936, 95% CI 1.538 to 2.437; p<0.001). Kaplan-Meier analysis revealed a dose-dependent relationship (log-rank p=0.001). ROC curve analysis yielded an area under the curve of 0.698 (95% CI 0.666 to 0.769), with an optimal CTI cut-off of ≥9.49 (sensitivity 53.9%, specificity 79.8%). Sensitivity analyses adjusting for potential mediators confirmed the robustness of these findings. Based on Cox proportional hazards regression analysis, CTI is an independent predictor of MACE risk in patients with CAD. CTI offers superior prognostic value over its individual components and may assist in risk assessment. However, larger prospective studies are needed to validate its clinical utility before routine application.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_123",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:26+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Beyond traditional lipids: evaluating novel lipid-derived indices in premature coronary artery disease: a case control study",
+      "sha256": "1db4924f91612a259363e09933bd778a1db9ebaa2ee8282f22b236657017cc50",
+      "size_bytes": 106693,
+      "original_filename": "PMC13848414.1.xml",
+      "saved_filename": "CAD_DOC_123.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_123.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/43162886/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13848414.1/PMC13848414.1.xml",
+      "download_timestamp": "2026-12-20T02:09:26+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13848414&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.3389/fcvm.2026.2003380",
+      "pmid": "43162886",
+      "pmcid": "PMC13848414",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "43162886",
+        "doi": "10.3389/fcvm.2026.2003380",
+        "pmcid": "PMC13848414",
+        "title": "Beyond traditional lipids: evaluating novel lipid-derived indices in premature coronary artery disease: a case control study.",
+        "authors": [
+          "Thamir Al-Khlaiwi",
+          "Aida A Korish",
+          "Salah A Elmalik",
+          "Ahmed O Alsabih",
+          "Mohamed M Khalifa",
+          "Khalid Alanezi",
+          "Faisal Abdulaziz Alsabr",
+          "Rafan Alhazzani",
+          "Hessah Alshammari"
+        ],
+        "journal": "Frontiers in cardiovascular medicine",
+        "publication_date": {
+          "Year": "2026"
+        },
+        "abstract": "Premature coronary artery disease (PCAD) emerges as an important cardiovascular health concern in younger adults. Its social as well as economic impact cannot be neglected. This study examined the association of Novel lipid-derived indices with PCAD and evaluated their discriminative performance. This retrospective case-control study was conducted at King Saud University Medical City, Riyadh, Saudi Arabia, and included adults aged 18-50 years. Patients had angiographically confirmed PCAD including acute and chronic coronary syndrome patients and the data obtained from the electronic medical records of the patients from 2015 to 2023, while controls were healthy blood bank donors without known diabetes or hypertension. Novel lipid-derived indices were evaluated including total cholesterol/high-density lipoprotein cholesterol (TC/HDL-C), low-density lipoprotein cholesterol/HDL-C (LDL-C/HDL-C), remnant cholesterol (RC), non-HDL-C/HDL-C (NHHR), and RC/HDL-C. Each marker was examined in a separate logistic regression model adjusted for age, ethnicity, gender, body mass index (BMI), smoking status, and glycated hemoglobin (HbA1c). Individual-marker discrimination was assessed using receiver operating characteristic (ROC) curves. The analysis included 493 patients with PCAD and 427 healthy controls. Per one-unit increase, the adjusted odds ratios (95% confidence intervals) were 1.510 (1.230-1.852) for both TC/HDL-C and NHHR, 1.329 (1.060-1.668) for LDL-C/HDL-C, and 2.228 (1.389-3.574) for RC/HDL-C. For RC, the adjusted odds ratio per 1-mmol/L increase was 2.014 (1.208-3.357). RC/HDL-C had the highest observed area under the curve (AUC), at 0.797 (95% CI: 0.768-0.825), followed by TC/HDL-C and NHHR (both 0.791), RC (0.731), and LDL-C/HDL-C (0.697). Among adults 50 years or younger with premature coronary artery disease, TC/HDL-C, LDL-C/HDL-C, remnant cholesterol, NHHR, and RC/HDL-C were associated with PCAD after adjustment for selected cardiovascular risk factors. RC/HDL-C showed the numerically highest discrimination among the evaluated lipid-derived indices, followed by TC/HDL-C and NHHR, but its superiority and incremental clinical value require formal comparison and external validation. Independent validation is needed to confirm the proposed cutoffs and determine whether these indices improve discrimination beyond conventional cardiovascular risk factors. Association between these indices and PCAD encourages further research to confirm clinical applications in order to reduce the risk of incidence as well as the prognosis of detrimental health issues.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_124",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:29+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "Observational research",
+      "title": "Cardiometabolic Risk Factors, Obesity Phenotypes, and Novel Anthropometric Indices in Patients With Acute Coronary Syndrome: A Hospital-Based Case-Control Study in Central India",
+      "sha256": "9c202011fd40569d429a1eeab8e3f5584af6e9c3eb5c062a0369f7316451c8b2",
+      "size_bytes": 107442,
+      "original_filename": "PMC13676020.1.xml",
+      "saved_filename": "CAD_DOC_124.xml",
+      "saved_path": "data/corpus/raw/observational/CAD_DOC_124.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42892963/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13676020.1/PMC13676020.1.xml",
+      "download_timestamp": "2026-12-20T02:09:29+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13676020&metadataPrefix=pmc_fm",
+      "attribution": "Credit listed authors, original article and journal, DOI, National Library of Medicine (PMC) and linked licence. Identify all modifications.",
+      "doi": "10.7759/cureus.116416",
+      "pmid": "42892963",
+      "pmcid": "PMC13676020",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42892963",
+        "doi": "10.7759/cureus.116416",
+        "pmcid": "PMC13676020",
+        "title": "Cardiometabolic Risk Factors, Obesity Phenotypes, and Novel Anthropometric Indices in Patients With Acute Coronary Syndrome: A Hospital-Based Case-Control Study in Central India.",
+        "authors": [
+          "Sanskruti Boob",
+          "Tanuja Manohar",
+          "Fahad Idrees Shaikh",
+          "Yash Dad",
+          "Ibtehsam Ather Hussain",
+          "Rehmat F Varawalla",
+          "Masood Ali Mohammed",
+          "Shaestha Khatoon",
+          "Malvika Chandwani"
+        ],
+        "journal": "Cureus",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Sep"
+        },
+        "abstract": "Acute coronary syndrome (ACS) is the most severe manifestation of cardiovascular disease and disproportionately affects South Asians at a younger age than Western populations. Body mass index (BMI) inadequately reflects visceral adiposity, particularly in Indian populations. Obesity phenotypes, which combine BMI with metabolic status, and novel anthropometric indices may improve cardiovascular risk assessment, but data from Indian ACS patients remain limited. To evaluate the association between cardiometabolic risk factors, obesity phenotypes, and novel anthropometric indices with ACS, and to quantify these associations using odds ratios (ORs). This case-control study enrolled 50 patients with confirmed ACS (unstable angina, Non-ST-elevation myocardial infarction (NSTEMI), or ST-elevation myocardial infarction (STEMI)) and 50 age-, sex-, and weight-matched healthy controls at a tertiary care hospital. Sociodemographic, clinical, anthropometric, and biochemical data were recorded. Participants were classified into four obesity phenotypes - metabolically healthy normal weight (MHNW), metabolically unhealthy normal weight (MUNW), metabolically healthy overweight/obese (MHO), and metabolically unhealthy overweight/obese (MUO) - based on BMI and presence of hypertension, diabetes, and/or dyslipidemia. Five novel indices were calculated: A body shape index (ABSI), body roundness index (BRI), waist-to-height ratio (WHtR), weight-adjusted waist index (WWI), and abdominal volume index (AVI). Continuous variables were compared using t-tests and categorical variables using chi-square/Fisher's exact test; unadjusted ORs with 95% CIs were calculated. p<0.05 was significant. ST-elevation myocardial infarction Results: Cases and controls were comparable for age and sex (p>0.05). Hypertension (60% vs 36%), diabetes (52% vs 28%), dyslipidemia (56% vs 32%), and smoking (44% vs 24%) were more common among cases (all p<0.05). Per 1-SD increase, BMI was not significantly associated with ACS (Exp(B) 1.208, 95% CI 0.816-1.790, Wald 0.89, p=0.345), whereas waist circumference, waist-to-hip ratio, and neck circumference were each significantly associated with ACS. Each of the five novel indices was significantly associated with ACS per 1-SD increase (all p<0.001; e.g., WHtR Exp(B) 2.473, 95% CI 1.638-3.732, Wald 18.59); because each index reflects a different geometric construct even when expressed per 1-SD, indices are not ranked by strength of association. Using MHNW as reference, MUO showed significantly increased odds of ACS (OR 3.33, 95% CI 1.10-10.12); MUNW showed a similar point estimate (OR 3.33, 95% CI 0.89-12.49) that did not reach significance (p=0.074), and MHO was not significantly associated with ACS (OR 1.50, 95% CI 0.48-4.65). All ORs are unadjusted. In this unadjusted, cross-sectional comparison, metabolic health and central fat distribution were associated with ACS, whereas BMI was not. Obesity phenotyping and novel anthropometric indices warrant further evaluation in larger, multivariable-adjusted, prospective studies as potential adjuncts to cardiovascular risk stratification in South Asian populations.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_137",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:08:12+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        },
+        {
+          "time": "2026-12-20T02:08:16+00:00",
+          "status": "DOWNLOADED",
+          "action": "SKIPPED: verified existing original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Low-Dose Rivaroxaban vs. Aspirin in Addition to Clopidogrel After Percutaneous Coronary Intervention in Coronary Atherosclerotic Heart Disease Patients with Gastrointestinal Disease",
+      "sha256": "a062339c2295d921d837cf016695a4879e934f62b6c9ac156c8c78a141977f40",
+      "size_bytes": 118030,
+      "original_filename": "PMC12872657.1.xml",
+      "saved_filename": "CAD_DOC_137.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_137.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/40116999/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12872657.1/PMC12872657.1.xml",
+      "download_timestamp": "2026-12-20T02:08:12+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12872657&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.1007/s10557-025-07682-5",
+      "pmid": "40116999",
+      "pmcid": "PMC12872657",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "40116999",
+        "doi": "10.1007/s10557-025-07682-5",
+        "pmcid": "PMC12872657",
+        "title": "Low-Dose Rivaroxaban vs. Aspirin in Addition to Clopidogrel After Percutaneous Coronary Intervention in Coronary Atherosclerotic Heart Disease Patients with Gastrointestinal Disease.",
+        "authors": [
+          "Yue Li",
+          "Tienan Zhou",
+          "Yan Liu",
+          "Junxian Qi",
+          "Lei Zhang",
+          "Ruoxi Gu",
+          "Dongyuan Sun",
+          "Xiaozeng Wang"
+        ],
+        "journal": "Cardiovascular drugs and therapy",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Feb"
+        },
+        "abstract": "Dual antiplatelet therapy (DAPT) is the cornerstone for patients with coronary atherosclerotic heart disease (CHD) undergoing percutaneous coronary intervention (PCI) while increasing the risk of bleeding, particularly when combined with gastrointestinal disease (GID). Rivaroxaban 10 mg once daily is widely used in Asia. This study compared the effects of low-dose rivaroxaban (10 mg daily) plus clopidogrel vs. DAPT in CHD patients with GID undergoing PCI. In this prospective, single-center, randomized controlled trial, eligible CHD patients with GID undergoing PCI were randomized (1:1) to either the dual pathway inhibition (DPI) group (rivaroxaban 10 mg plus clopidogrel 75 mg daily) or the DAPT group (aspirin 100 mg plus clopidogrel 75 mg daily). The primary outcome was Bleeding Academic Research Consortium (BARC) type 2-5 bleeding. The secondary outcome was major adverse cardiovascular or cerebrovascular events (MACCE), which included cardiac death, nonfatal myocardial infarction, ischemia-driven target vessel revascularization, all-cause death, stent thrombosis, and stroke during the 6-month follow-up. A total of 1042 patients were enrolled and analyzed (DPI, 522; DAPT, 520). Low-dose rivaroxaban (10 mg daily) plus clopidogrel was non-inferior to DAPT in BARC type 2-5 bleeding [8 (1.5%) vs. 6 (1.2%), absolute risk difference 0.38%, 95% confidence interval (CI) (- 1.02-1.78), p < 0.0001 for non-inferiority]. Abdominal pain was significantly lower in the DPI group (p = 0.009). Other abdominal discomforts, gastrointestinal bleeding, or MACCE were similar. In CHD patients with GID undergoing PCI, low-dose rivaroxaban (10 mg daily) plus clopidogrel was non-inferior to DAPT. Chinese Clinical Trial Registry ChiCTR2100044319. Registered on March 16, 2021.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "SKIPPED: verified existing original"
+    },
+    {
+      "document_id": "CAD_DOC_138",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:32+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Effects of evolocumab on lipid profile and circulating endothelial biomarkers in patients undergoing primary percutaneous coronary intervention",
+      "sha256": "3bc623a1d1112cd84c0a5a03b15e384728e07b2f6b455426f6c51ea79cc9ec94",
+      "size_bytes": 108600,
+      "original_filename": "PMC13775258.1.xml",
+      "saved_filename": "CAD_DOC_138.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_138.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42858058/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13775258.1/PMC13775258.1.xml",
+      "download_timestamp": "2026-12-20T02:09:32+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13775258&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.1177/00368504261495912",
+      "pmid": "42858058",
+      "pmcid": "PMC13775258",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "42858058",
+        "doi": "10.1177/00368504261495912",
+        "pmcid": "PMC13775258",
+        "title": "Effects of evolocumab on lipid profile and circulating endothelial biomarkers in patients undergoing primary percutaneous coronary intervention.",
+        "authors": [
+          "Wenlong Jiang",
+          "Mei Liu",
+          "Xiaoshuang Xiong",
+          "Jing Cheng",
+          "Fangzhou Cheng"
+        ],
+        "journal": "Science progress",
+        "publication_date": {
+          "Year": "2026",
+          "Season": "Oct-Dec"
+        },
+        "abstract": "ObjectiveTo evaluate the effects of early evolocumab plus atorvastatin on lipid metabolism, circulating endothelial biomarkers, and inflammation in STEMI patients undergoing primary percutaneous coronary intervention (PPCI).MethodsIn this single-center, open-label trial, 90 patients were randomized 1:1 to atorvastatin 20 mg/day (control, n=45) or atorvastatin 20 mg/day plus evolocumab 140 mg biweekly (combination, n=45) for 12 weeks. One patient withdrew from the combination group at day 28; last-observation-carried-forward (LOCF) was applied to impute missing 12-week endpoints for the withdrawn participant. All 90 randomized patients were included in the intention-to-treat (ITT) analytic population. Lipid profiles, endothelial biomarkers, inflammatory cytokines, and safety outcomes were assessed at baseline and 12 weeks. Standard Analysis of Covariance (ANCOVA) with 12-week value as dependent variable and corresponding baseline level as covariate was used to compare between-group treatment effects for normally distributed outcomes; non-parametric tests were applied for non-normally distributed data. All secondary biomarker, cardiac function and safety analyses were predefined as exploratory without multiplicity adjustment.ResultsBaseline characteristics were well-balanced. The primary endpoint-change in LDL-C from baseline-was significantly greater in the combination group (adjusted mean difference: -0.31 mmol/L, 95% CI: -0.60 to -0.02, P=0.037). A significantly higher proportion achieved the guideline-recommended LDL-C target of <1.4 mmol/L (48.89% vs. 22.2%, P=0.007). Secondary endpoints showed favorable changes in nitric oxide, endothelin-1, and sICAM-1 (all P<0.05), and a significant reduction in IL-6 by non-parametric testing (P=0.005). No significant between-group differences were observed for other biomarkers, cardiac function indices, or adverse events (all P>0.05).ConclusionsIn this small, single-center trial, early evolocumab added to moderate-intensity atorvastatin was associated with additional LDL-C reduction and favorable changes in selected circulating endothelial biomarkers and IL-6 over 12 weeks in STEMI patients post-PPCI, no major safety signal was observed in this short-term study. These findings are preliminary and require confirmation in larger, adequately powered trials using guideline-directed high-intensity statin therapy as the standard of care. Chinese Clinical Trial Register submission ID: PID343553 (application currently under administrative review, not publicly released).",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_139",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:34+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Optical coherence tomography- vs angiography-guided coronary stent implantation in calcified lesions: the ILUMIEN IV trial",
+      "sha256": "e1b423fe6bef0e609f81a9527d44333c63a71eb463e8ae7e510a288a199ea3ea",
+      "size_bytes": 111029,
+      "original_filename": "PMC12369818.1.xml",
+      "saved_filename": "CAD_DOC_139.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_139.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/40470719/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12369818.1/PMC12369818.1.xml",
+      "download_timestamp": "2026-12-20T02:09:34+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12369818&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.1093/eurheartj/ehaf331",
+      "pmid": "40470719",
+      "pmcid": "PMC12369818",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "40470719",
+        "doi": "10.1093/eurheartj/ehaf331",
+        "pmcid": "PMC12369818",
+        "title": "Optical coherence tomography- vs angiography-guided coronary stent implantation in calcified lesions: the ILUMIEN IV trial.",
+        "authors": [
+          "Ziad A Ali",
+          "Doosup Shin",
+          "Rajesh Vijayvergiya",
+          "Atit A Gawalkar",
+          "Richard A Shlofmitz",
+          "Fernando Alfonso",
+          "Giuseppe Calligaris",
+          "Paolo Canova",
+          "Koshiro Sakai",
+          "Matthew J Price",
+          "David Leistner",
+          "Francesco Prati",
+          "Gary Mintz",
+          "Mitsuaki Matsumura",
+          "Robert J McGreevy",
+          "Robert W McNutt",
+          "Hong Nie",
+          "Jana Buccola",
+          "Ulf Landmesser",
+          "Akiko Maehara",
+          "Gregg W Stone"
+        ],
+        "journal": "European heart journal",
+        "publication_date": {
+          "Year": "2025",
+          "Month": "Aug",
+          "Day": "21"
+        },
+        "abstract": "The large-scale, randomized ILUMIEN IV trial was examined to determine whether procedural guidance with optical coherence tomography (OCT) during percutaneous coronary intervention (PCI) of angiographically calcified lesions improves outcomes. Patients with a single PCI target lesion were included in the present analysis. The presence of none, mild, moderate or severe lesion calcification was determined by an angiographic core laboratory. The primary imaging endpoint was the post-PCI minimal stent area (MSA) assessed by OCT. The primary clinical endpoint was 2-year target-vessel failure (TVF), a composite of cardiac death, target-vessel myocardial infarction (TV-MI), or ischaemia-driven target-vessel revascularization. In the overall population (n = 2114), there was a significant interaction between the effect of randomization to OCT guidance vs angiography guidance in lesions with moderate/severe calcification (n = 1082) vs no/mild calcification (n = 1032) on the 2-year rate of TVF (Pinteraction = .01). The post-PCI MSA in moderately and severely calcified lesions was larger with OCT guidance (n = 544) compared with angiography guidance (n = 538) (5.57 ± 1.86 mm2 vs 5.33 ± 1.78 mm2; P = .03). In the moderate/severe calcified lesion cohort, TVF within 2 years occurred in 35 patients with OCT guidance and in 51 patients with angiography guidance (6.8% vs 9.7%; adjusted hazard ratio [aHR] 0.62; 95% confidence interval [CI] 0.40-0.96), whereas there was no significant difference in TVF in the no/mild calcified lesion cohort (7.7% vs 5.2%; aHR 1.48; 95% CI 0.90-2.44) (Pinteraction = .01). In moderately/severely calcified lesions, OCT-guided PCI also reduced the 2-year rates of serious major adverse cardiac events (2.8% vs 4.7%; aHR 0.49; 95% CI 0.25-0.95; P = .03), TV-MI (1.9% vs 4.0%; aHR 0.36; 95% CI 0.17-0.79; P = .01), and stent thrombosis (0.2% vs 1.5%; aHR 0.11; 95% CI 0.01-0.89; P = .04) compared with angiography-guided PCI. In the ILUMIEN IV trial, OCT-guided PCI in patients with angiographically determined moderately or severely calcified lesions reduced the 2-year rate of TVF compared with angiography-guided PCI, an effect that was not seen in patients with lesions with no or mild angiographic calcium.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_140",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:37+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Efficacy of Ivabradine in Combination with Beta-Blockers Versus Uptitration of Beta-Blockers in Patients with Stable Angina (CONTROL-2 Study)",
+      "sha256": "bbe393c0313ed967192e5db400d3f62776dfa00213dbde587bba3f64d42d420e",
+      "size_bytes": 83558,
+      "original_filename": "PMC5859687.1.xml",
+      "saved_filename": "CAD_DOC_140.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_140.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/29508153/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5859687.1/PMC5859687.1.xml",
+      "download_timestamp": "2026-12-20T02:09:37+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:5859687&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.1007/s12325-018-0681-5",
+      "pmid": "29508153",
+      "pmcid": "PMC5859687",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "29508153",
+        "doi": "10.1007/s12325-018-0681-5",
+        "pmcid": "PMC5859687",
+        "title": "Efficacy of Ivabradine in Combination with Beta-Blockers Versus Uptitration of Beta-Blockers in Patients with Stable Angina (CONTROL-2 Study).",
+        "authors": [
+          "Maria Glezer",
+          "Yuri Vasyuk",
+          "Yuri Karpov"
+        ],
+        "journal": "Advances in therapy",
+        "publication_date": {
+          "Year": "2018",
+          "Month": "Mar"
+        },
+        "abstract": "Heart rate (HR) reduction is an integral part of antianginal therapy, but many patients do not reach the guideline-recommended target of less than 60 bpm despite high use of beta-blockers (BB). Failure to uptitrate BB doses may be partly to blame. To explore other options for lowering HR and improving angina control, CONTROL-2 was initiated to compare the efficacy and tolerability of the combination of BBs with ivabradine versus uptitration of BBs to maximal tolerated dose, in patients with stable angina. This multicenter, open, randomized study included 1104 patients with Canadian Cardiovascular Society (CCS) class II or III stable angina, in sinus rhythm, and on background stable treatment with non-maximal recommended doses of BBs. Consecutive patients were allocated to ivabradine + BB or BB uptitration in a 4:1 ratio. At the end of the study (week 16), addition of ivabradine to BB treatment and BB uptitration resulted in reduction in HR (61 ± 6 vs. 63 ± 8 bpm; p = 0.001). At week 16, significantly more patients on ivabradine + BB were in CCS class I than with BB uptitration (37.1% vs. 28%; p = 0.017) and significantly more patients were angina-free (50.6% vs. 34.2%; p < 0.001). Patient health status based on the visual analogue scale (VAS) was also better in the ivabradine + BB group. Adverse events (AEs) were significantly more common with BB uptitration than with the ivabradine + BB combination (18.4% vs. 9.4%, p < 0.001). In patients with stable angina, combination therapy with ivabradine + BB demonstrated good tolerability, safety, and more pronounced clinical improvement, compared to BB uptitration. ISRCTN30654443. Servier.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_141",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:40+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Artificial intelligence-enhanced management system for secondary prevention of coronary heart disease: a randomized clinical trial",
+      "sha256": "6f119771fa6693260ef512d3215bb384a3ce23aa23159ec47bb36272bcccadc9",
+      "size_bytes": 128119,
+      "original_filename": "PMC13488134.1.xml",
+      "saved_filename": "CAD_DOC_141.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_141.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/42613609/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13488134.1/PMC13488134.1.xml",
+      "download_timestamp": "2026-12-20T02:09:40+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:13488134&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.1186/s12916-026-05135-w",
+      "pmid": "42613609",
+      "pmcid": "PMC13488134",
+      "nct_id": "NCT06686056",
+      "pubmed": {
+        "pmid": "42613609",
+        "doi": "10.1186/s12916-026-05135-w",
+        "pmcid": "PMC13488134",
+        "title": "Artificial intelligence-enhanced management system for secondary prevention of coronary heart disease: a randomized clinical trial.",
+        "authors": [
+          "Zhengqing Ba",
+          "Jing Yuan",
+          "Sheng Zhao",
+          "Mengyuan Liu",
+          "Guangzhi Chen",
+          "Xiaodan Lian",
+          "Fei Yu",
+          "Yajing Su",
+          "Zuoxiang Wang",
+          "Lanshu Yang",
+          "Ximei Wang",
+          "Yang Wang",
+          "Xue Zhang",
+          "Wei Zhao",
+          "Xiaojin Gao",
+          "Yongjian Wu"
+        ],
+        "journal": "BMC medicine",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Aug",
+          "Day": "18"
+        },
+        "abstract": "Secondary prevention of coronary heart disease (CHD) remains suboptimal due to fragmented care and therapeutic inertia. While digital health interventions offer a promising strategy, few existing tools provide comprehensive, closed-loop management of multidimensional risk factors without increasing clinician workload. This study aimed to evaluate the efficacy of an artificial intelligence (AI)-enhanced management system (AIM-CHD) in improving multidimensional risk factor control among patients with CHD. This single-center, open-label, parallel-group, randomized clinical trial was conducted from November 2024 to June 2025 in China. A total of 1100 adults with confirmed CHD were randomized 1:1 to receive either the AIM-CHD intervention (n = 549) or usual care (n = 551) for 3 months. The AIM-CHD system featured automated multi-source data capture, guideline-directed risk stratification, and closed-loop feedback via smartphone. The primary outcome was the low-density lipoprotein cholesterol (LDL-C) level at 3 months. Secondary outcomes included goal attainment rates for LDL-C (< 70 mg/dL) and blood pressure (BP, < 130/80 mm Hg), glycated hemoglobin, smoking cessation, body mass index (BMI), medication adherence, and a composite cardiovascular endpoint at 3 months. Analysis was performed on an intention-to-treat (ITT) basis. Of 1100 randomized participants (mean age 61 years; 75.3% male), 943 (85.7%) completed the 3-month follow-up. The intervention group achieved a significantly lower mean LDL-C level compared with the control group (60.4 ± 23.4 vs. 63.7 ± 26.0 mg/dL), with an adjusted mean difference of - 3.2 mg/dL (95% CI, - 6.2 to - 0.3; p = 0.03). Furthermore, participants in the intervention group were more likely to achieve the LDL-C target (71% vs. 64%; RR, 1.10; 95% CI, 1.01-1.20; p = 0.03) and the BP target (45% vs. 35%; RR, 1.27; 95% CI, 1.09-1.48; p = 0.002). No significant differences were observed for HbA1c, BMI, or medication adherence. The AIM-CHD system significantly improved short-term lipid and BP control compared with usual care. These findings support interoperable, low-burden digital management systems as a scalable strategy in routine secondary prevention. ClinicalTrials.gov Identifier: NCT06686056. Registered on 11 November 2024.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    },
+    {
+      "document_id": "CAD_DOC_142",
+      "status": "DOWNLOADED",
+      "history": [
+        {
+          "time": "2026-12-20T02:09:43+00:00",
+          "status": "DOWNLOADED",
+          "action": "Saved and verified original"
+        }
+      ],
+      "category": "RCT publications",
+      "title": "Effects of an eHealth Cardiac Exercise Rehabilitation Platform for Patients After Percutaneous Coronary Intervention Based on the Persuasive Systems Design Model: Randomized Controlled Trial",
+      "sha256": "142f571d045ab117d4877dfa52687d17e990cfb468bb1bfc147277e2249f2ee2",
+      "size_bytes": 197689,
+      "original_filename": "PMC12853092.1.xml",
+      "saved_filename": "CAD_DOC_142.xml",
+      "saved_path": "data/corpus/raw/rct/CAD_DOC_142.xml",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41534075/",
+      "retrieved_from": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12853092.1/PMC12853092.1.xml",
+      "download_timestamp": "2026-12-20T02:09:43+00:00",
+      "original_format": "xml",
+      "content_type": "binary/octet-stream",
+      "license_name": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence_url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:12853092&metadataPrefix=pmc_fm",
+      "attribution": null,
+      "doi": "10.2196/71450",
+      "pmid": "41534075",
+      "pmcid": "PMC12853092",
+      "nct_id": null,
+      "pubmed": {
+        "pmid": "41534075",
+        "doi": "10.2196/71450",
+        "pmcid": "PMC12853092",
+        "title": "Effects of an eHealth Cardiac Exercise Rehabilitation Platform for Patients After Percutaneous Coronary Intervention Based on the Persuasive Systems Design Model: Randomized Controlled Trial.",
+        "authors": [
+          "Yang Liu",
+          "Xiting Huang",
+          "Ziying Dai",
+          "Zhili Jiang",
+          "Wenxiao Wu",
+          "Jing Wang",
+          "Zhiqian Wang",
+          "Luyao Yu",
+          "Hanyu Li",
+          "Lihua Huang"
+        ],
+        "journal": "Journal of medical Internet research",
+        "publication_date": {
+          "Year": "2026",
+          "Month": "Jan",
+          "Day": "14"
+        },
+        "abstract": "Cardiac exercise rehabilitation is an important intervention for disease management of patients with coronary heart disease (CHD) after percutaneous coronary intervention (PCI). Still, the participation and compliance with exercise rehabilitation remain suboptimal. Mobile health technology is a promising approach to promoting involvement in cardiac exercise rehabilitation. Remote rehabilitation can overcome the problems existing in traditional rehabilitation. This study aimed to evaluate the effects of an eHealth cardiac rehabilitation (CR) platform based on the persuasive systems design model in addition to standard CR after PCI on physical activity (PA), exercise endurance, self-perceived fatigue, exercise self-efficacy (ESE), and quality of life for patients after PCI. A single-blinded, parallel, randomized controlled trial design was used. The study was conducted in the Department of Cardiology of a tertiary hospital in Hangzhou, China. A total of 180 eligible patients with CHD were enrolled from June to December 2023. Participants were randomly assigned (1:1) to the intervention group or the control group, with 90 patients in each group. The study is a 24-week eHealth CR program. The primary outcome was PA level; the secondary outcomes included exercise endurance, self-perceived fatigue, ESE, and quality of life. Data on the primary and secondary outcome measures were collected at baseline (T0), at 12 weeks of intervention (T1), and at 4 (T2), 8 (T3), and 12 (T4) weeks of follow-up. The generalized estimating equation model was used to examine changes in the outcome variables between the 2 groups across the study end points. Generalized estimating equation analyses revealed significant group-by-time interactions for all outcome measures (all P<.001). At T4, compared with the control group, the intervention group demonstrated statistically significant improvements in the following outcomes: PA: median 1723.00 versus 805.50 Metabolic Equivalent Task minutes per week (β coefficient=937.29, 95% CI 867.61-1006.97); 6-minute walk distance: median 436.00 versus 405.00 m (β coefficient=31.00); self-perceived fatigue: median 9.00 versus 10.00 (β coefficient=-1.00, indicating reduced fatigue); ESE: 61.11 versus 27.78 (β coefficient=33.33); Short Form of 36 Health Survey Questionnaire score: 91.19 versus 84.13 (β coefficient=7.06; all P<.001). Notably, there was no significant difference in self-perceived fatigue between the 2 groups at T1 (P=.50). The findings of this study demonstrate the effectiveness of the eHealth CR based on the persuasive systems design model in addition to standard CR after PCI in improving the PA level, exercise endurance, ESE, quality of life, and self-perceived fatigue of patients. These findings also provide insights into the application of an eHealth cardiac exercise rehabilitation interventions to enhance the rehabilitation of patients with CHD. China Clinical Trials Registry (ChiCTR) ChiCTR2300071666; https://www.chictr.org.cn/showprojEN.html?proj=197908.",
+        "retracted": false
+      },
+      "correction": null,
+      "last_action": "Saved and verified original"
+    }
+  ]
+}

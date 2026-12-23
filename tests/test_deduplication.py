@@ -8,6 +8,7 @@ from src.contracts import (
     DeduplicationSettingsConfig,
     HybridRetrievalOutput,
     NearDuplicateConfig,
+    RankingError,
     RetrievalMethod,
     RetrievalResult,
 )
@@ -127,6 +128,12 @@ class TestEvidenceDeduplicator(unittest.TestCase):
                 self.assertEqual(len(result.candidates), 2)
                 self.assertFalse(result.duplicate_groups)
         self.assertEqual(len(dedup.deduplicate(hits, embeddings_by_chunk_id=vectors).candidates), 2)
+
+    def test_malformed_inputs_raise_ranking_error(self):
+        dedup = EvidenceDeduplicator()
+        for invalid in (None, [{}], 'bad'):
+            with self.subTest(value=invalid), self.assertRaises(RankingError):
+                dedup.deduplicate(invalid, query_id='QUERY_001')
 
     def test_empty_retrieval_output(self) -> None:
         dedup = EvidenceDeduplicator()

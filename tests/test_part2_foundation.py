@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import importlib
-import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -106,17 +106,17 @@ class TestPart2Foundation(unittest.TestCase):
         ):
             self.assertTrue(issubclass(exc_cls, CuraMindError))
 
-        logger = setup_logging()
-        sub_logger = get_logger("retrieval.foundation_test")
-        sub_logger.info("Part 2 Step 1 logging verification")
-        log_file = PROJECT_ROOT / "logs" / "curamind.log"
-        self.assertTrue(log_file.exists())
-        self.assertIn("Part 2 Step 1 logging verification", log_file.read_text(encoding="utf-8"))
-
-        for handler in list(logger.handlers):
-            handler.close()
-            logger.removeHandler(handler)
-        shutil.rmtree(PROJECT_ROOT / "logs", ignore_errors=True)
+        with tempfile.TemporaryDirectory() as work:
+            cfg = Path(work) / 'logging.yaml'
+            cfg.write_text(f"logging:\n  log_dir: '{Path(work).as_posix()}'\n  console_enabled: false\n", encoding='utf8')
+            logger = setup_logging(cfg, log_level='INFO', logger_name='curamind.isolated_test')
+            try:
+                get_logger('isolated_test.child').info('Part 2 Step 1 logging verification')
+                self.assertIn('Part 2 Step 1 logging verification', (Path(work) / 'curamind.log').read_text(encoding='utf8'))
+            finally:
+                for handler in list(logger.handlers):
+                    handler.close()
+                    logger.removeHandler(handler)
 
 
 if __name__ == "__main__":

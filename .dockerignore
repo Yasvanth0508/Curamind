@@ -1,0 +1,25 @@
+# Keep the image small and free of secrets.
+.git
+.github
+.venv
+.venv-ner
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+!.env.test.example
+results
+logs
+tools
+web/node_modules
+web/dist
+web/e2e
+Docs
+tests
+# Only the pinned snapshot and its model are copied (see Dockerfile); exclude other corpus stages.
+data/corpus/raw
+data/corpus/extracted*
+data/corpus/cleaned*
+data/corpus/chunks*
+models/*
+!models/huggingface

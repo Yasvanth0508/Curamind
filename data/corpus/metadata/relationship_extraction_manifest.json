@@ -1,0 +1,32 @@
+{
+  "chunks": 1408,
+  "model": "core_sci_sm",
+  "version": "0.5.4",
+  "candidates": 3202,
+  "validated": 5,
+  "unique_edges": 4,
+  "by_category": {
+    "HAS_SYMPTOM": 0,
+    "TREATED_BY": 0,
+    "HAS_TREATMENT": 0,
+    "ASSOCIATED_WITH": 2,
+    "DIAGNOSED_BY": 0,
+    "HAS_OUTCOME": 3,
+    "INTERACTS_WITH": 0
+  },
+  "rejected": {
+    "no_direct_predicate": 3188,
+    "context_hold": 5,
+    "duplicate": 1,
+    "partial_token": 3
+  },
+  "duplicates": 1,
+  "flags": {
+    "negated": 3,
+    "uncertain": 1,
+    "historical": 1,
+    "conditional": 1,
+    "family_history": 0
+  },
+  "polarity_conflicts": []
+}

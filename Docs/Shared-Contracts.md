@@ -791,3 +791,8 @@ evidence_quality_available: bool = True
 quality_assessment: QualityAssessment | None = None
 effective_weights: dict[str, float] = field(default_factory=dict)
 ```
+
+
+## Module 13 — synthetic integration validation
+
+Integration uses StructuredPatientContext, QueryProcessingResult, HybridRetrievalOutput and ExportBundle. A graph query can succeed with zero matches. Ranking scores are not clinical probabilities.

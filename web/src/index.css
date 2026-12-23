@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/*
+ * CuraMind design tokens — "clinical editorial" (Docs/UI-Redesign-Plan.md §2).
+ * Every text/background pair used is ≥ 4.5:1 (WCAG 2.2 AA); gold is an accent for navy surfaces only.
+ * Legacy names (brand, ink, canvas, line, …) map onto the new palette so existing screens adopt it.
+ */
+@theme {
+  /* Navy — headings, primary text, sidebar, dark bands */
+  --color-navy-950: #0B1B2B;
+  --color-navy-900: #10263B;
+  --color-navy-800: #173451;
+  --color-navy-700: #284660;
+  --color-slate-700: #334155;
+
+  /* Clinical teal — primary actions */
+  --color-teal-50: #EEF8F7;
+  --color-teal-100: #D3EFEC;
+  --color-teal-200: #A8DED8;
+  --color-teal-300: #5FD3C7;
+  --color-teal-600: #0E7A74;
+  --color-teal-700: #0B625E;
+  --color-teal-800: #0A4F4C;
+
+  /* Accents and semantics */
+  --color-gold-300: #D9BE85;
+  --color-gold-500: #B08A3E;
+  --color-sapphire: #2B59C3;
+  --color-success: #15803D;
+  --color-success-soft: #EFFAF3;
+
+  /* Surfaces */
+  --color-porcelain: #F7F7F4;
+  --color-subtle: #F1F3F5;
+  --color-border: #E3E6EA;
+  --color-border-strong: #CBD2D9;
+
+  /* Legacy aliases used across the app */
+  --color-canvas: #F7F7F4;
+  --color-ink: #0B1B2B;
+  --color-muted: #5A6B7D;
+  --color-line: #E3E6EA;
+  --color-brand: #0B625E;
+  --color-brand-dark: #0A4F4C;
+  --color-brand-soft: #EEF8F7;
+  --color-warn: #A15C07;
+  --color-warn-soft: #FFF7EB;
+  --color-danger: #B42318;
+  --color-danger-soft: #FEF3F2;
+  --color-info: #2B59C3;
+  --color-info-soft: #EFF4FF;
+
+  /* Type */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* Depth */
+  --shadow-card: 0 1px 2px rgb(11 27 43 / 0.06), 0 1px 1px rgb(11 27 43 / 0.04);
+  --shadow-float: 0 8px 24px -8px rgb(11 27 43 / 0.14);
+  --shadow-lift: 0 24px 48px -12px rgb(11 27 43 / 0.18), 0 8px 16px -8px rgb(11 27 43 / 0.10);
+}
+
+html { scroll-behavior: smooth; }
+html, body {
+  background: var(--color-porcelain);
+  color: var(--color-navy-950);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* In the base layer so components can replace the outline with a ring (focus:outline-none + focus:ring-*). */
+@layer base {
+  :focus-visible { outline: 3px solid var(--color-teal-600); outline-offset: 2px; }
+  /* On navy surfaces the focus ring uses the light teal for ≥ 3:1 contrast. */
+  .cm-dark :focus-visible { outline-color: var(--color-teal-300); }
+}
+::selection { background: var(--color-teal-100); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Three-dot pulse, 900 ms cycle; static marks with reduced motion. */
+@keyframes cm-pulse { 0%, 80%, 100% { opacity: .25; transform: scale(.8) } 40% { opacity: 1; transform: scale(1) } }
+.cm-dot { animation: cm-pulse 900ms infinite ease-in-out; }
+.cm-dot:nth-child(2) { animation-delay: 150ms; }
+.cm-dot:nth-child(3) { animation-delay: 300ms; }
+
+@keyframes cm-fade-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.cm-fade-in { animation: cm-fade-in 180ms ease-out both; }
+
+/* Transform-only entrance: text is visible (and counts as painted) from the first frame. */
+@keyframes cm-rise { from { transform: translateY(12px) } to { transform: none } }
+.cm-rise { animation: cm-rise 520ms cubic-bezier(.2, .7, .2, 1) both; }
+
+@keyframes cm-slide-in { from { transform: translateX(-100%) } to { transform: none } }
+.cm-drawer { animation: cm-slide-in 200ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cm-dot { animation: none; opacity: 1; }
+  .cm-fade-in, .cm-drawer, .cm-rise { animation: none; }
+}
+
+dialog::backdrop { background: rgb(11 27 43 / 0.45); }

@@ -40,3 +40,8 @@ A future handoff should verify uniqueness, document links, source metadata and t
 ## Interpreting prior tests
 
 The local Part 2 audit records three complete live synthetic scenarios. Its 117 passes include 52 separate ranking checks, not just one invocation of the audit CLI. Four checks constructing temporary indexes or corpus vectors were skipped. The Batch 3.6 failure is historical: the malformed-input regression now exists and was covered by the later audit. These results are not a new run, evidence of real-world accuracy or a substitute for Part 1. See [execution instructions](../README.md) and [module behavior](Module-Wise-Split.md).
+
+
+## Module 13 — synthetic integration validation
+
+Six live synthetic Gemini scenarios completed through JSON and CSV. BM25 and semantic contributed 60 results each; 18 exact merges left 102 scenario-level results. Requested Neo4j relationships returned zero hits. Separate entity-only probes returned 10 per scenario, not used for ranking. Do not infer clinical links. Review sparse edges and Gemini type mismatches (hypertension and type 2 diabetes classified as Disease rather than RiskFactor). No clinical accuracy claim.

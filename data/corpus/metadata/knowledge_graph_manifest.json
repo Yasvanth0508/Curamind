@@ -1,0 +1,38 @@
+{
+  "target": "confirmed test",
+  "nodes": {
+    "EvidenceChunk": 1408,
+    "Disease": 11,
+    "ClinicalOutcome": 12,
+    "Treatment": 10,
+    "Symptom": 8,
+    "DiagnosticTest": 9,
+    "RiskFactor": 10,
+    "Medication": 22
+  },
+  "supported_by": 4016,
+  "mentions": 7365,
+  "clinical": {
+    "HAS_OUTCOME": 3,
+    "ASSOCIATED_WITH": 2
+  },
+  "logical_relationships": 4,
+  "created": {
+    "nodes": 1490,
+    "relationships": 4021
+  },
+  "replay": {
+    "nodes": 0,
+    "relationships": 0
+  },
+  "retriever_hits": [
+    "CAD_DOC_101_CHUNK_148",
+    "CAD_DOC_101_CHUNK_169",
+    "CAD_DOC_102_CHUNK_062",
+    "CAD_DOC_123_CHUNK_005",
+    "CAD_DOC_139_CHUNK_004"
+  ],
+  "invalid_references": 0,
+  "duplicates": 0,
+  "schema_changes": 0
+}

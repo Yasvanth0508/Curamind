@@ -408,3 +408,92 @@ class RuleBasedRelationshipExtractor(BaseRelationshipExtractor):
                             )
                         )
         return relationships
+
+
+def normalized_token(span,mention):
+    return span.start_char!=mention['start'] or span.end_char!=mention['end']
+
+
+class DependencyRelationshipExtractor(RuleBasedRelationshipExtractor):
+    """Mention-aware offline audit. Only explicit predicate links can pass."""
+    verbs = {
+        'HAS_SYMPTOM': ('present','manifest','cause','characterize'),
+        'TREATED_BY': ('treat','manage','prescribe','recommend','indicate'),
+        'HAS_TREATMENT': ('treat','manage','recommend','indicate','require'),
+        'ASSOCIATED_WITH': ('associate','link','predispose','increase','contribute'),
+        'DIAGNOSED_BY': ('diagnose','detect','confirm'),
+        'HAS_OUTCOME': ('reduce','decrease','lower','prevent','improve','increase','associate','lead','result'),
+        'INTERACTS_WITH': ('interact','potentiate','antagonize'),
+    }
+
+    @staticmethod
+    def link(left,right,kind,forward,between):
+        subject = left.root
+        obj = right.root
+        verb = subject.head
+        if subject.dep_ not in ('nsubj','nsubjpass') or not subject.i<verb.i<obj.i:
+            return None
+        lemma = verb.lemma_.lower()
+        if lemma not in DependencyRelationshipExtractor.verbs[kind.value]:
+            return None
+        if obj.dep_ not in ('dobj','obj','nmod','obl'):
+            return None
+        if obj.head!=verb and not (obj.head.lower_ in ('risk','incidence','rate','rates') and obj.head.head==verb):
+            return None
+        spec = RELATIONSHIP_CUE_SPECS[kind]
+        patterns = spec.source_before_target if forward else spec.target_before_source
+        cue = any(p.search(between) for p in patterns)
+        if kind.value=='HAS_OUTCOME' and forward:
+            cue = cue or lemma in ('reduce','decrease','lower','increase','prevent','improve') or 'associated with' in between.lower()
+        if kind.value=='ASSOCIATED_WITH' and lemma=='associate':
+            cue = bool(re.search(r'associated .{0,40}with\b',between,re.I))
+        if not cue:
+            return None
+        return dict(subject=subject.text,predicate=verb.text,object=obj.text,lemma=lemma,
+                    subject_dependency=subject.dep_,object_dependency=obj.dep_,predicate_start=verb.idx)
+
+    def candidates(self,chunk,rows,doc):
+        from itertools import combinations
+        from hashlib import sha256
+        if doc.text!=chunk.content or not doc.has_annotation('DEP'):
+            raise ValueError('Missing parse or text mismatch')
+        spans = {}
+        for m in rows:
+            span = doc.char_span(m['start'],m['end'],alignment_mode='expand')
+            if not span or m['chunk_id']!=chunk.chunk_id or m['document_id']!=chunk.document_id or chunk.content[m['start']:m['end']]!=m['original_text']:
+                raise ValueError('Invalid mention')
+            spans[m['mention_id']] = (m,span)
+        for (a,left),(b,right) in combinations(sorted(spans.values(),key=lambda v:v[0]['start']),2):
+            if left.sent!=right.sent or a['entity_id']==b['entity_id']:
+                continue
+            sentence = left.sent
+            between = doc.text[a['end']:b['start']]
+            if '|' in sentence.text or ';' in between or '\n' in between:
+                continue
+            for kind,(src,dst) in ALLOWED_RELATIONSHIP_ENDPOINTS.items():
+                forward = (a['label'],b['label'])==(src.value,dst.value)
+                if not forward and (a['label'],b['label'])!=(dst.value,src.value):
+                    continue
+                source,target = (a,b) if forward else (b,a)
+                key = ':'.join([source['entity_id'],kind.value,target['entity_id']])
+                link = self.link(left,right,kind,forward,between)
+                local = sentence.text
+                negative = bool(NEGATION_PATTERN.search(local) or re.search(r'\b(?:neither|denied|non-significant)\b',local,re.I))
+                possible = bool(SPECULATION_PATTERN.search(local) or re.search(r'\b(?:suspected|possible|potential|likely|suggests?|appears?|rule out)\b',local,re.I))
+                flags = dict(negated=negative,uncertain=possible,
+                             historical=bool(re.search(r'\b(?:previously|history of|prior|previous|historical)\b',local,re.I)),
+                             conditional=bool(re.search(r'\b(?:if|unless|would|hypothetical|should|assuming)\b|\?',local,re.I)),
+                             family_history=bool(re.search('family history|familial history',local,re.I)))
+                for flag in flags:
+                    flags[flag] |= bool(a.get(flag) or b.get(flag))
+                reason = 'no_direct_predicate' if not link else 'context_hold' if any(flags.values()) else None
+                if not reason and (normalized_token(left,a) or normalized_token(right,b)):
+                    reason='partial_token'
+                fields = dict(source_id=source['entity_id'],target_id=target['entity_id'],source_label=src.value,
+                    target_label=dst.value,relationship_type=kind.value,chunk_id=chunk.chunk_id,document_id=chunk.document_id,
+                    supporting_sentence=local,validation_method='scispacy_dependency_cue_v1')
+                rid = sha256(key.encode()).hexdigest()[:24]
+                eid = f'{rid}:{chunk.chunk_id}:{sentence.start_char}:{source["start"]}:{target["start"]}'
+                yield dict(**fields,relationship_id=rid,evidence_id=eid,source_mention=source['mention_id'],
+                           target_mention=target['mention_id'],sentence_start=sentence.start_char,sentence_end=sentence.end_char,
+                           syntax=link,**flags,rejection=reason)
