@@ -93,11 +93,22 @@ try {
   step('login logo links to landing', logoHref === '/', String(logoHref))
 
   // Hero fills the first screen (viewport minus the 72 px header) at desktop and mobile heights.
-  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844]]) {
+  // Desktop: exactly one screen (never taller) with all hero content visible; phones: at least one screen.
+  for (const [width, height] of [[1920, 1080], [1536, 815], [1440, 900], [1366, 768], [1280, 720], [390, 844]]) {
     await page.setViewport({ width, height })
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' })
-    const heroHeight = await page.$eval('section[aria-labelledby="hero-title"]', (el) => Math.round(el.getBoundingClientRect().height))
-    step(`hero fills first screen at ${width}x${height}`, heroHeight >= height - 72 - 1, `hero=${heroHeight}px`)
+    await settle(page)
+    const hero = await page.$eval('section[aria-labelledby="hero-title"]', (el) => {
+      const box = el.getBoundingClientRect()
+      const bottoms = [...el.querySelectorAll('h1, p, a, dl, img')].map((n) => n.getBoundingClientRect().bottom)
+      return { height: Math.round(box.height), contentBottom: Math.round(Math.max(...bottoms)), sectionBottom: Math.round(box.bottom) }
+    })
+    const target = height - 72
+    const ok = width >= 1024
+      ? Math.abs(hero.height - target) <= 1 && hero.contentBottom <= hero.sectionBottom + 1
+      : hero.height >= target - 1
+    step(`hero = one screen at ${width}x${height}`, ok, `hero=${hero.height}px target=${target}px content ends ${hero.contentBottom}/${hero.sectionBottom}`)
+    if (width === 1536) await page.screenshot({ path: resolve(OUT, 'hero-1536x815.png') })
   }
 
   // Split-screen sign-in: accessible at both widths, brand panel only on desktop, password toggle works.

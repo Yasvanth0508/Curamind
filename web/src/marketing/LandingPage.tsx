@@ -30,40 +30,42 @@ function Hero() {
   const me = useMe()
   const signedIn = !!me.data
   return (
-    // Fills the first screen: viewport height minus the 72 px sticky header (svh avoids mobile toolbar jumps).
-    <section aria-labelledby="hero-title" className="flex min-h-[calc(100svh-72px)] flex-col border-b border-border">
-      <div className={`${container} grid w-full flex-1 items-center gap-10 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-8`}>
-        <div className="cm-rise pb-4 lg:pb-14">
+    // Exactly one screen on desktop: viewport height minus the 72 px sticky header (svh avoids mobile toolbar jumps).
+    // Type and spacing scale with screen height (vh) so the content always fits; phones stack and scroll as usual.
+    <section aria-labelledby="hero-title"
+      className="flex min-h-[calc(100svh-72px)] flex-col overflow-hidden border-b border-border lg:h-[calc(100svh-72px)] lg:min-h-[520px]">
+      <div className={`${container} grid w-full flex-1 items-center gap-10 pt-12 lg:min-h-0 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-0`}>
+        <div className="cm-rise pb-4 lg:pb-[3vh]">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white py-1.5 pl-2 pr-3 text-[13px] font-semibold text-teal-800 shadow-card">
             <span aria-hidden="true" className="grid h-[18px] w-[18px] place-items-center rounded-full bg-teal-100">
               <span className="h-[7px] w-[7px] rounded-full bg-teal-600" />
             </span>
             Evidence retrieval for coronary care
           </span>
-          <h1 id="hero-title" className="mt-6 font-serif text-[42px] font-semibold leading-[1.06] tracking-[-0.022em] text-navy-950 sm:text-[52px] lg:text-[60px]">
+          <h1 id="hero-title" className="mt-6 font-serif text-[42px] font-semibold leading-[1.06] tracking-[-0.022em] text-navy-950 sm:text-[52px] lg:mt-[2.6vh] lg:text-[clamp(34px,min(6vh,4.1vw),60px)]">
             Clinical evidence, <em className="text-teal-700">ranked</em> and cited in seconds.
           </h1>
-          <p className="mt-6 max-w-[560px] text-[18px] leading-relaxed text-slate-700">
+          <p className="mt-6 max-w-[560px] text-[18px] leading-relaxed text-slate-700 lg:mt-[2.2vh] lg:text-[clamp(15px,2.1vh,18px)]">
             Search curated cardiology guidelines and trials. Every passage is ranked, explained and linked to its source.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3.5">
+          <div className="mt-9 flex flex-wrap gap-3.5 lg:mt-[3.2vh]">
             <Link to={signedIn ? '/app' : '/signup'} className={primary}>
               {signedIn ? 'Open workspace' : 'Start searching'} <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <a href="#how-it-works" className={secondary}>See how it works</a>
           </div>
-          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-7 sm:grid-cols-4">
+          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-7 sm:grid-cols-4 lg:mt-[3.4vh] lg:pt-[2.6vh]">
             {METRICS.map((m) => (
               <div key={m.label}>
                 <dt className="sr-only">{m.label}</dt>
-                <dd className="font-serif text-[28px] font-semibold tracking-[-0.01em] text-navy-950">{m.value}</dd>
+                <dd className="font-serif text-[28px] font-semibold tracking-[-0.01em] text-navy-950 lg:text-[clamp(22px,3.2vh,28px)]">{m.value}</dd>
                 <dd className="text-[13px] text-muted">{m.label}</dd>
               </div>
             ))}
           </dl>
         </div>
         {/* The clinician only: transparent cut-out, no frame, background, cards or text over her. */}
-        <div className="flex h-[440px] items-end justify-center self-end sm:h-[560px] lg:h-[min(700px,calc(100svh-120px))]">
+        <div className="flex h-[440px] items-end justify-center self-end sm:h-[560px] lg:h-[min(700px,calc(100svh-72px-4vh))]">
           <img
             src={clinician720}
             srcSet={`${clinician480} 480w, ${clinician720} 720w, ${clinician960} 960w`}
