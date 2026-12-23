@@ -32,21 +32,18 @@ from src.knowledge_base.entity_extractor import ENTITY_ID_PROPERTY
 from src.knowledge_base.graph_builder import Neo4jConnectionConfig, Neo4jConnectionManager
 
 # Reviewed, create-only schema files. Re-review DDL before changing these pins.
-SQL_PIN = "c91b24c89183230391b7b1531c16a77f6e3547eab02476a105267514807ec3bb"
+SQL_PIN = "866c0c580b8071e9d8a43fc5602f21f77c2dcc09bb886cc766b9d95fdc662517"
 CYPHER_PIN = "846a84af9d1d52823d75b27146dbfde766bd3284d6dc80e01e2ecf95f0b184c8"
 ENTITY_IDS = {label.value: prop for label, prop in ENTITY_ID_PROPERTY.items()}
 GRAPH_IDS = {**ENTITY_IDS, "EvidenceChunk": "chunk_id"}
 GRAPH_INDEXES = {**dict.fromkeys(ENTITY_IDS, "name"), "EvidenceChunk": "document_id"}
+# Evidence library only; legacy Part 1 tables were removed on 2026-12-24 (the app uses the `curamind` schema).
 TABLES = {
     "documents": "document_id", "evidence_chunks": "chunk_id",
-    "chunk_embeddings": "embedding_id", "patient_profiles": "patient_id",
-    "patient_context": "context_id", "clinical_queries": "query_id",
-    "retrieval_results": "retrieval_id", "evidence_ranking": "ranking_id",
+    "chunk_embeddings": "embedding_id",
 }
 UNIQUE = {
     ("documents", ("doi",)), ("chunk_embeddings", ("chunk_id",)),
-    ("retrieval_results", ("query_id", "chunk_id", "retrieval_method")),
-    ("evidence_ranking", ("query_id", "chunk_id")),
 }
 
 

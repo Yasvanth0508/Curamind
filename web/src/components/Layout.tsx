@@ -98,7 +98,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle }: { collapsed
   return (
     <div className="cm-dark flex h-full flex-col bg-navy-950 text-white">
       <div className={`flex shrink-0 items-center ${collapsed ? 'h-auto flex-col gap-2 pt-4' : 'h-16 justify-between pl-5 pr-3'}`}>
-        {collapsed ? <Link to="/" aria-label="CuraMind home" className="rounded-lg"><LogoMark size={32} tone="dark" /></Link> : <Logo tone="dark" />}
+        {collapsed ? <Link to="/app" aria-label="CuraMind workspace" className="rounded-lg"><LogoMark size={32} tone="dark" /></Link> : <Logo to="/app" tone="dark" />}
         {onToggle && (
           <button onClick={onToggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

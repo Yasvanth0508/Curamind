@@ -343,17 +343,11 @@ class TestModuleInterfacesAndStorageAlignment(unittest.TestCase):
         self.assertEqual(link.chunk_id, "CAD_DOC_001_CHUNK_001")
 
         schema_sql = (PROJECT_ROOT / "storage" / "postgres" / "schema.sql").read_text(encoding="utf-8")
-        for table in (
-            "documents",
-            "evidence_chunks",
-            "chunk_embeddings",
-            "patient_profiles",
-            "patient_context",
-            "clinical_queries",
-            "retrieval_results",
-            "evidence_ranking",
-        ):
+        for table in ("documents", "evidence_chunks", "chunk_embeddings"):
             self.assertIn(f"CREATE TABLE IF NOT EXISTS {table}", schema_sql)
+        # Legacy Part 1 tables were removed (2026-12-24); the web app stores its data in the `curamind` schema.
+        for table in ("patient_profiles", "patient_context", "clinical_queries", "retrieval_results", "evidence_ranking"):
+            self.assertNotIn(f"CREATE TABLE IF NOT EXISTS {table}", schema_sql)
         self.assertIn(f"VECTOR({dim})", schema_sql)
 
         cypher = (PROJECT_ROOT / "storage" / "knowledge_graph" / "graph_schema.cypher").read_text(
